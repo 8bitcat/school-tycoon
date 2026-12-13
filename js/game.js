@@ -67,6 +67,7 @@ export function makeGame(G) {
   // ---------- rutorna ----------
   function openPanel(p, tab = null) { st.panel = p; st.tab = tab; st.mode = null; st.ghost = null; st.sel = null; ui.resetScroll(p); play('open'); }
   game.openPanel = openPanel;
+  game.startBuild = (type) => startBuild(type);
   function closePanel() { st.panel = null; }
 
   // ---------- bygga rum ----------
@@ -316,7 +317,7 @@ export function makeGame(G) {
     const mw = Math.min(W - 160, tw(msg, true) + 16);
     chalkPanel(c, (W - mw) >> 1, 26, mw, 18);
     text(c, fit(msg, mw - 10, true), W >> 1, 32, { big: true, align: 'center', color: ok ? C.chalk : '#ff9a8a' });
-    text(c, t('Dra rummet. Dra i hörnet för storlek.'), W >> 1, 48, { align: 'center', color: C.white, shadow: C.ink });
+    { const hs = t('Dra rummet. Dra i hörnet för storlek.'), hw = tw(hs) + 10; c.fillStyle = '#2b1d2ecc'; c.fillRect((W - hw) >> 1, 45, hw, 11); text(c, hs, W >> 1, 48, { align: 'center', color: C.white }); }
     button(c, (W >> 1) - 92, y, 88, 22, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost });
     button(c, (W >> 1) + 4, y, 88, 22, t('Avbryt'), () => { st.mode = null; st.ghost = null; }, { color: 'red', icon: 'close' });
   }
@@ -342,8 +343,8 @@ export function makeGame(G) {
         const h = p.cond ? 104 : 72;
         const inner = paperPanel(c, x, y, w0, h, null, () => { st.sel = null; });
         text(c, p.name, inner.x, inner.y, { big: true });
-        const g = gradeOf(p.know);
-        c.fillStyle = GRADE_COLOR[g]; c.fillRect(inner.x + inner.w - 14, inner.y - 2, 12, 12); text(c, g, inner.x + inner.w - 8, inner.y, { big: true, align: 'center', color: '#fff' });
+        const fg = sim.forecast(p), g = fg || gradeOf(p.know);
+        if (fg) { c.fillStyle = GRADE_COLOR[fg]; c.fillRect(inner.x + inner.w - 14, inner.y - 2, 12, 12); text(c, fg, inner.x + inner.w - 8, inner.y, { big: true, align: 'center', color: '#fff' }); text(c, t('prognos'), inner.x + inner.w - 16, inner.y + 1, { align: 'right', color: C.ink2 }); }
         text(c, teacher ? t('Klass hos {0}', teacher.name.split(' ')[0]) : t('Ingen lärare'), inner.x, inner.y + 11, { color: C.ink2 });
         text(c, t('Kunskap'), inner.x, inner.y + 20); bar(c, inner.x + 40, inner.y + 19, inner.w - 42, p.know / 100, GRADE_COLOR[g]);
         text(c, t('Trivsel'), inner.x, inner.y + 29); bar(c, inner.x + 40, inner.y + 28, inner.w - 42, p.happy / 100, p.happy > 60 ? C.green2 : p.happy > 35 ? C.gold : C.red);
@@ -525,6 +526,7 @@ export function makeGame(G) {
     const sick = S.students.filter((s) => s.cond && s.cond.diag);
     const rows = [];
     rows.push({ head: t('Termin {0}, dag {1} av {2}', S.term, Math.min(S.termDay, TERM_DAYS), TERM_DAYS) });
+    rows.push({ head: t('Betygsprognos när terminen slutar') });
     for (const rm of classes) rows.push({ cls: rm });
     if (sick.length) rows.push({ head: t('Elever som behöver hjälp ({0})', sick.length) });
     for (const s of sick) rows.push({ sick: s });
@@ -540,7 +542,7 @@ export function makeGame(G) {
         // betygsfördelning som staplar
         let x = r.x + 52;
         for (const g of GRADES) {
-          const n = list0.filter((s) => gradeOf(s.know) === g).length;
+          const n = list0.filter((s) => sim.forecast(s) === g).length;
           c.fillStyle = GRADE_COLOR[g]; c.fillRect(x, y + 12, 12, 9); text(c, g, x + 3, y + 14, { color: '#fff' });
           text(c, String(n), x + 14, y + 14, { color: C.ink });
           x += 26;

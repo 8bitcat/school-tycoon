@@ -1,5 +1,5 @@
 // School Tycoon – start. En canvas i enhetens egna pixlar. Gränssnittet ritas i UI-pixlar med en HELTALSSKALA
-// (aldrig bråkskala, aldrig suddigt) så att UI-höjden blir ca 225–250 pixlar; skolan ritas med samma skala × zoom.
+// (aldrig bråkskala, aldrig suddigt) så att UI-höjden blir ca 225–250 pixlar och bredden minst ~470 (iPad: annars blir knappraden för trång); skolan ritas med samma skala × zoom.
 // Scenerna: start → skolkartan → spelet. Ovanpå ligger rutorna i menus.js.
 import { ui, text as uiText, tw } from './ui.js';
 import { loadAssets } from './assets.js';
@@ -30,7 +30,7 @@ function resize() {
   const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
   canvas.width = cw; canvas.height = ch;
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
-  S = Math.max(1, Math.floor(Math.min(ch / 225, cw / 300)));
+  S = Math.max(1, Math.floor(Math.min(ch / 225, cw / 470)));
   ui.S = S; ui.W = Math.floor(cw / S); ui.H = Math.floor(ch / S);
   const cs = getComputedStyle(probe);
   ui.safeL = Math.ceil((parseFloat(cs.paddingLeft) || 0) * dpr / S); ui.safeR = Math.ceil((parseFloat(cs.paddingRight) || 0) * dpr / S);

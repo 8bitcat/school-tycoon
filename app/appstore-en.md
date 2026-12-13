@@ -46,7 +46,7 @@ Made by 8bitcat.
 
 **Keywords**
 ```
-school,teacher,students,classroom,hospital,management,simulator,builder,pixel,retro,grades,campus,sim,idle
+school,teacher,students,classroom,management,simulator,builder,pixel,retro,grades,campus,tycoon
 ```
 
 **Support URL**

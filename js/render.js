@@ -109,7 +109,9 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   if (opt.showGrades) {
     for (const a of sim.agents.values()) {
       if (a.kind !== 's') continue;
-      const g = gradeOf(a.ref.know), gx = Math.round(a.x * T) + 4, gy = Math.round(a.y * T) - 6;
+      const g = sim.forecast ? sim.forecast(a.ref) : gradeOf(a.ref.know);
+      if (!g) continue;
+      const gx = Math.round(a.x * T) + 4, gy = Math.round(a.y * T) - 6;
       ctx.fillStyle = C.ink; ctx.fillRect(gx - 1, gy - 1, 7, 8); ctx.fillStyle = GRADE_COLOR[g]; ctx.fillRect(gx, gy, 5, 6);
       text(ctx, g, gx + 1, gy + 1, { color: '#fff' });
     }

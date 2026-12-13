@@ -9,7 +9,7 @@ School Tycoon
 
 **Subtitle**
 ```
-Bygg en pixelskola, få A i betyg
+Bygg en skola, samla A i betyg
 ```
 
 **Promotional Text**
@@ -46,5 +46,5 @@ Gjort av 8bitcat.
 
 **Keywords**
 ```
-skola,lärare,elever,klassrum,betyg,rektor,sjukhus,simulator,bygga,pixel,retro,tycoon,management,spel
+skola,lärare,elever,klassrum,betyg,rektor,simulator,bygga,pixel,retro,tycoon,management,spel
 ```

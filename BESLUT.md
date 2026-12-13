@@ -11,5 +11,5 @@
 - Statistik: `befintlig: false` – appen är ny, ingen spelare har data från före statistiken.
 - 2026-12-13 Balans: startkassa 12 000 kr i Ekbacka, inlärning 0,046 kunskap per lektionsminut. Provet (två klassrum, sköterska, personalrum) gav 3–5 A första terminen, alltså första stjärnan efter ~8 skoldagar (0,038 gav 0 A och 0,058 gav 10 A).
 - 2026-12-13 Sköterskans skåp och ikoner har ett turkost/vitt kors, inte rött kors på vitt (skyddat emblem, risk i App Review).
-- 2026-12-13 App Store-kategori: Games (Simulation + Strategy), åldersgräns 4+, pris gratis med köp. Köpen: Allt $3.99, Startpaketet/Forskningsbidraget/Toppkandidater $1.99, skolkassor $1.99/$3.99/$9.99 (samma nivåer som butiken i spelet).
+- 2026-12-13 App Store-kategori: Games (Simulation + Casual), åldersgräns 4+, pris gratis med köp. Köpen: Allt $3.99, Startpaketet/Forskningsbidraget/Toppkandidater $1.99, skolkassor $1.99/$3.99/$9.99 (samma nivåer som butiken i spelet).
 - 2026-12-13 Pushservern schooltycoon.8bitcat.io driftsatt (Cloudflare, gratisnivån), text «Eleverna saknar sin rektor!».

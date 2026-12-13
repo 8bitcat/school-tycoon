@@ -1,5 +1,6 @@
 // Skärmbilder till App Store ur riktigt spel (aldrig startskärmen, APPLE-FEL B 2.3.3), liggande, utan rubriker:
-// exakt så som spelet ser ut på enheten (heltalsskala + spelets egen ram). Upplägget följer santa-surfer/tools/storebilder.mjs.
+// exakt så som spelet ser ut på enheten. En utbyggd Norrbergs skola (labbet finns) byggs via motorn, tiden körs fram
+// och bilderna tas mitt i en lektion, i byggläget, i personalrutan, i elevrutan och på betygsskärmen.
 //   node tools/storebilder.mjs [en|sv] [iphone69|iphone65|ipad]
 //   → app/store/skarmbilder/<en|sv>/iphone69-N.png (2868×1320), iphone65-N.png (2688×1242), ipad-N.png (2752×2064)
 // Laddas upp med: node app/tools/asc-app.mjs bilder [--om]
@@ -14,80 +15,69 @@ const PORT = +(process.env.PP_PORT || 8984);
 const URL = `http://127.0.0.1:${PORT}/index.html`;
 const SPRAK = process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
 const ENHET = {
-  iphone69: { vp: [956, 440], dpr: 3, mobil: true },    // 2868×1320 – iPhone 6,9"
-  iphone65: { vp: [896, 414], dpr: 3, mobil: true },    // 2688×1242 – iPhone 6,5"
-  ipad: { vp: [1376, 1032], dpr: 2, mobil: true },      // 2752×2064 – iPad 13"
+  iphone69: { vp: [956, 440], dpr: 3 },    // 2868×1320 – iPhone 6,9"
+  iphone65: { vp: [896, 414], dpr: 3 },    // 2688×1242 – iPhone 6,5"
+  ipad: { vp: [1376, 1032], dpr: 2 },      // 2752×2064 – iPad 13"
 };
 const ENHETER = process.argv[3] ? [process.argv[3]] : Object.keys(ENHET);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function setSave(page, mod) {
-  await page.evaluate(async (src) => {
-    if (window.__pp) window.__pp.G.persist = () => {};
-    const m = await import('/js/state.js');
-    const s = m.newGame();
-    // eslint-disable-next-line no-new-func
-    new Function('s', 'm', src)(s, m);
-    m.save(s);
-  }, mod);
-  await page.reload();
-  await page.waitForFunction(() => window.__pp && window.__pp.scene);
+// bygger skolan (samma vägar som knapparna) och kör fram till dag 3, mitt i en lektion
+async function byggSkola(page) {
+  return page.evaluate(async () => {
+    const { G } = window.__st;
+    G.persist = () => {};
+    G.levelOpen = () => true;   // bara bildtagningen: Norrbergs skola utan att klara de två första
+    G.playLevel(2, true);
+    await new Promise((r) => setTimeout(r, 300));
+    const sim = G.sim, w = sim.w, S = sim.S, W = await import('/js/world.js');
+    S.cash = 99999;
+    const out = {};
+    const bygg = (namn, type, x, y, ww, hh) => { const c = W.canPlaceRoom(w, type, w.bx + x, w.by + y, ww, hh); if (!c.ok) { out[namn] = c.why; return; } W.buildRoom(w, type, w.bx + x, w.by + y, ww, hh); sim.afterBuild(); out[namn] = 'ok'; };
+    bygg('klass1', 'class', 1, 0, 7, 6);
+    bygg('klass2', 'class', 9, 0, 7, 6);
+    bygg('skoterska', 'nurse', 17, 0, 4, 5);
+    bygg('kurator', 'counsel', 22, 0, 4, 4);
+    bygg('rektor', 'principal', 26, 0, 4, 4);
+    bygg('toa', 'toilet', 1, 9, 4, 4);
+    bygg('labb', 'lab', 6, 10, 6, 5);
+    bygg('psykolog', 'psych', 22, 7, 4, 4);
+    bygg('personal', 'staff', 26, 12, 4, 4);
+    bygg('klass3', 'class', 14, 10, 7, 6);
+    const anst = (role, n = 1) => { for (let i = 0; i < n; i++) { const cs = sim.candidates(role); const c = cs.reduce((a, b) => (b.skill > a.skill ? b : a), cs[0]); sim.hire(c); } };
+    anst('teacher', 3); anst('nurse'); anst('counselor'); anst('principal'); anst('psychologist'); anst('researcher'); anst('janitor');
+    // lite inredning i korridoren
+    for (const [k, x, y] of [['plant', 8, 7], ['bench', 13, 8], ['lockers_red', 17, 7], ['lockers_blue', 18, 7], ['vending', 21, 12], ['plant', 13, 13], ['trash_bin', 20, 8]]) {
+      try { W.placeDecor ? W.placeDecor(w, k, w.bx + x, w.by + y) : W.tryPlace(w, k, w.bx + x, w.by + y); } catch { /* upptagen ruta */ }
+    }
+    sim.afterBuild();
+    out.elever = S.students.length;
+    return out;
+  });
 }
-async function goto(page, scene, opts = {}) {
-  await page.evaluate(([sc, o]) => window.__pp.G.goto(sc, o), [scene, opts]);
-  await wait(150);
+async function korDagar(page, n) {
+  await page.evaluate((n) => {
+    const sim = window.__st.G.sim; sim.speed = 3;
+    for (let d = 0; d < n; d++) { for (let i = 0; i < 1600 && sim.S.phase === 'day'; i++) sim.update(0.05); for (let i = 0; i < 40; i++) sim.update(0.05); }
+  }, n);
 }
-// två egna drycker på menyn (spelarens namn, därför per språk)
-const MENY = (l) => `s.menu.push({id:"x4",name:"${l === 'en' ? 'Caramel Cloud' : 'Karamellmoln'}",base:"bonor",milk:true,syrup:"karamell",top:"gradde",price:40},{id:"x5",name:"${l === 'en' ? 'Cinnamon Chai' : 'Kanelchai'}",base:"te",milk:true,syrup:null,top:"kanel",price:30});`;
-const HIST = 's.history = [{day:1,stage:1,guests:20,happy:19,left:1,wrong:0,revenue:780,tips:64,used:210,rent:150,wages:0,profit:484,stars:4},{day:2,stage:1,guests:21,happy:21,left:0,wrong:0,revenue:842,tips:77,used:226,rent:150,wages:0,profit:543,stars:5}]; s.last = s.history[1];';
-
-// i den ordning de visas i App Store: det första som syns ska vara kaféet i full gång
-const SCENER = [
-  async function kafe(page, l) {
-    await setSave(page, `s.day = 14; s.phase = "day"; s.stage = 2; s.cash = 3100; s.happyTotal = 160; ${MENY(l)} for (const k in s.stock) s.stock[k] = 30; s.staff.push({id:"st1",role:"kassor",nameIx:5,lookSeed:991,speed:4,friendly:3,wage:170,hiredDay:12});`);
-    await goto(page, 'day');
-    await page.evaluate(() => {
-      const d = window.__pp.scene._debug;
-      d.calm(); d.setTime(80);
-      d.forceCustomer(3, -1); d.forceCustomer(1, 0); d.forceCustomer(4, -1);
-      d.freeze('anga', 0, 0.5);
-    });
-    await wait(900);
-  },
-  async function lucka(page) {
-    await setSave(page, 's.day = 2; s.phase = "day";');
-    await goto(page, 'day');
-    await page.evaluate(() => {
-      const d = window.__pp.scene._debug;
-      d.calm(); d.setTime(64);
-      d.forceCustomer(2, 0); d.freeze('brygg', 0, 0.4);
-    });
-    await wait(1200);
-  },
-  async function designer(page) {
-    await setSave(page, 's.day = 9; s.phase = "evening"; s.stage = 2; s.cash = 900; for (const k in s.stock) s.stock[k] = 20;');
-    await goto(page, 'designer', { slot: 3 });
-    await page.evaluate(() => { const sc = window.__pp.scene; sc.click({ id: 'base:bonor', data: 'bonor' }); sc.click({ id: 'milk:1', data: true }); sc.click({ id: 'syrup:hassel', data: 'hassel' }); sc.click({ id: 'top:gradde', data: 'gradde' }); });
-    await wait(200);
-  },
-  async function provpanel(page) {
-    await setSave(page, 's.day = 9; s.phase = "evening"; s.stage = 2; for (const k in s.stock) s.stock[k] = 20;');
-    await goto(page, 'designer', { slot: 3 });
-    await page.evaluate(() => { const sc = window.__pp.scene; sc.click({ id: 'base:kakao', data: 'kakao' }); sc.click({ id: 'milk:1', data: true }); sc.click({ id: 'syrup:vanilj', data: 'vanilj' }); sc.click({ id: 'top:gradde', data: 'gradde' }); sc._debug.runPanel(); });
-    await wait(200);
-  },
-  async function kvall(page) {
-    await setSave(page, 's.day = 3; s.phase = "evening"; s.cash = 1240; s.happyTotal = 40; s.stock.bulle = 2; ' + HIST);
-    await goto(page, 'evening');
-    await wait(200);
-  },
-  async function anstall(page) {
-    await setSave(page, 's.day = 12; s.phase = "evening"; s.stage = 2; s.cash = 5200; s.happyTotal = 160; s.history = [9,10,11].map((d) => ({day:d,stage:2,guests:20,happy:19,left:1,wrong:0,revenue:1100,tips:90,used:380,rent:300,wages:0,profit:510,stars:4})); s.last = s.history[2];');
-    await goto(page, 'evening');
-    await page.evaluate(() => window.__pp.scene._debug.openHire());
-    await wait(200);
-  },
-];
+async function tillLektion(page) {
+  // in i dagen tills andra lektionen pågår och några elever har krämpor
+  await page.evaluate(() => {
+    const sim = window.__st.G.sim; sim.speed = 3;
+    for (let i = 0; i < 1400; i++) {
+      sim.update(0.05);
+      const p = sim.periodNow?.(); if (i < 200 || !p || p.kind !== 'lesson') continue;
+      // de flesta eleverna sitter i bänkarna och minst en har en krämpa (bubbla eller på väg till hjälp)
+      const ag = sim.S.students.map((s) => sim.agents.get('s' + s.id)).filter(Boolean);
+      const vidBank = ag.filter((a) => a.goal === 'desk' && !a.path).length;
+      if (vidBank >= ag.length * 0.75 && sim.S.students.some((s) => s.cond)) break;
+    }
+    sim.speed = 1; sim.S.cash = 18450;
+    const g = window.__st.G.game; g.st.toast = null; g.st.report = null; g.st.star = null; g.st.panel = null;
+  });
+  await wait(900);
+}
 
 const fel = [];
 const srv = await startServer(PORT);
@@ -97,22 +87,43 @@ try {
     const E = ENHET[id];
     const ut = path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
     fs.mkdirSync(ut, { recursive: true });
-    const ctx = await browser.newContext({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, isMobile: E.mobil, hasTouch: true, locale: lang === 'en' ? 'en-US' : 'sv-SE' });
+    const ctx = await browser.newContext({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-US' : 'sv-SE' });
     const page = await ctx.newPage();
-    page.on('console', (m) => { if (m.type() === 'error') fel.push(`[${lang}/${id}] ${m.text()}`); });
+    page.on('console', (m) => { if (m.type() === 'error' && !/manifest|404/.test(m.text())) fel.push(`[${lang}/${id}] ${m.text()}`); });
     page.on('pageerror', (e) => fel.push(`[${lang}/${id}] ${e.message}`));
     // stats8 får inte skicka något från bildtagningen
     await page.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-    await page.addInitScript((l) => { try { localStorage.setItem('schooltycoon.lang', l); } catch { /* */ } }, lang);
+    await page.addInitScript((l) => { try { localStorage.clear(); localStorage.setItem('schooltycoon.lang', l); } catch { /* */ } }, lang);
     await page.goto(URL);
-    await page.waitForFunction(() => window.__pp && window.__pp.scene);
-    let n = 0;
-    for (const scen of SCENER) {
-      await scen(page, lang);
-      const fil = path.join(ut, `${id}-${++n}.png`);
-      await page.screenshot({ path: fil });
-      console.log(`${lang}/${id}-${n} (${scen.name})`);
-    }
+    await page.waitForFunction(() => window.__st?.scene === 'start', null, { timeout: 20000 });
+    const b = await byggSkola(page);
+    if (lang === SPRAK[0] && id === ENHETER[0]) console.log('skolan:', JSON.stringify(b));
+    await korDagar(page, 2);
+    await tillLektion(page);
+    const ta = async (n, namn) => { await page.screenshot({ path: path.join(ut, `${id}-${n}.png`) }); console.log(`${lang}/${id}-${n} (${namn})`); };
+    // 1: hela skolan i full gång
+    await page.evaluate(() => { const g = window.__st.G.game, w = window.__st.G.sim.w; g.cam.z = 1; g.centerOn(w.bx + w.bw / 2 - 0.5, w.by + w.bh / 2 - 1.6); });
+    await wait(400); await ta(1, 'skolan');
+    // 2: inzoomat på klassrummet och skolsköterskan
+    await page.evaluate(() => { const g = window.__st.G.game, w = window.__st.G.sim.w; g.cam.z = 2; g.centerOn(w.bx + 13, w.by + 3.5); });
+    await wait(500); await ta(2, 'nära');
+    // 4: personal – anställ lärare
+    await page.evaluate(() => window.__st.G.game.openPanel('staff', 'teacher'));
+    await wait(400); await ta(5, 'personal');
+    // 5: byggläget – ett bibliotek dras ut
+    await page.evaluate(() => { const g = window.__st.G.game; g.st.panel = null; g.startBuild('library'); });
+    await wait(400); await ta(6, 'bygga');
+    // 6: betygsskärmen efter terminen (sist i tid, nummer 3 i butiken)
+    await page.evaluate(() => { const g = window.__st.G.game; g.st.mode = null; g.st.ghost = null; });
+    // elever och betygsprognos en bit in i terminen (dag 6)
+    await korDagar(page, 3);
+    await tillLektion(page);
+    await page.evaluate(() => { const g = window.__st.G.game, w = window.__st.G.sim.w; g.cam.z = 1; g.centerOn(w.bx + w.bw / 2 - 0.5, w.by + w.bh / 2 - 1.6); g.openPanel('students'); });
+    await wait(400); await ta(4, 'elever');
+    await page.evaluate(() => { window.__st.G.game.st.panel = null; });
+    await korDagar(page, 3);
+    await page.evaluate(() => { const g = window.__st.G.game; g.st.star = null; g.st.panel = null; g.st.toast = null; });
+    await wait(500); await ta(3, 'betyg');
     await ctx.close();
   }
 } finally {

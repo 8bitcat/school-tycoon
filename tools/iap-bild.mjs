@@ -16,10 +16,12 @@ try {
   await page.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('schooltycoon.lang', 'en'); } catch { /* */ } });
   await page.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await page.goto(`http://127.0.0.1:${PORT}/index.html?testkop=1`);
-  await page.waitForFunction(() => window.__pp?.scene?.name === 'start');
-  // ett spel på gång (kassan syns i butiken), sedan butiken från kvällsmenyn
-  await page.evaluate(() => { const G = window.__pp.G; G.newGame(); G.save.phase = 'evening'; G.save.day = 4; G.save.cash = 1460; G.goto('evening'); G.butik.show('kvall'); });
-  await page.waitForTimeout(600);
+  await page.waitForFunction(() => window.__st?.scene === 'start', null, { timeout: 15000 });
+  // en skola på gång i bakgrunden, sedan butiken (väskan uppe till höger)
+  await page.evaluate(() => window.__st.G.playLevel(0));
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.__st.G.menus.show('shop'));
+  await page.waitForTimeout(800);
   await page.screenshot({ path: UT, type: 'jpeg', quality: 92 });
   console.log('✓', UT);
 } finally { await browser.close(); srv.close?.(); }

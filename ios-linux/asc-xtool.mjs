@@ -68,16 +68,30 @@ async function signering(ut) {
 
   const bid = (await call('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}&limit=5`)).data.find((b) => b.attributes.identifier === BUNDLE);
   if (!bid) throw new Error(`inget App ID ${BUNDLE}`);
+  // App ID:ts förmågor styr vad profilen tillåter: push (aps-environment i App.entitlements) och köp i appen.
+  // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (School Tycoon bygge 1, 13 dec).
+  const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
+  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE']) {
+    if (har.has(typ)) continue;
+    await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
+    console.log(`förmåga påslagen på App ID: ${typ}`);
+  }
   const profiler = await alla(`/v1/bundleIds/${bid.id}/profiles?limit=50`);
   let prof = null;
   for (const p of profiler) {
     if (p.attributes.profileType !== 'IOS_APP_STORE' || p.attributes.profileState !== 'ACTIVE') continue;
+    // en profil gjord innan push slogs på saknar aps-environment → ta bort den, en ny skapas nedan
+    if (!Buffer.from(p.attributes.profileContent || '', 'base64').toString('latin1').includes('aps-environment')) {
+      await call('DELETE', `/v1/profiles/${p.id}`);
+      console.log(`profil utan aps-environment borttagen: ${p.attributes.name} (${p.id})`);
+      continue;
+    }
     const cs = await call('GET', `/v1/profiles/${p.id}/certificates?limit=50`);
     if (cs.data.some((c) => c.id === cert.id)) { prof = p; break; }
   }
   if (!prof) {
     console.log('ingen aktiv App Store-profil med certifikatet – skapar en');
-    prof = (await call('POST', '/v1/profiles', { data: { type: 'profiles', attributes: { name: `${BUNDLE} xtool ${new Date().toISOString().slice(0, 10)}`, profileType: 'IOS_APP_STORE' }, relationships: { bundleId: rel('bundleIds', bid.id), certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
+    prof = (await call('POST', '/v1/profiles', { data: { type: 'profiles', attributes: { name: `${BUNDLE} xtool ${new Date().toISOString().slice(0, 16).replace(":", "")}`, profileType: 'IOS_APP_STORE' }, relationships: { bundleId: rel('bundleIds', bid.id), certificates: { data: [{ type: 'certificates', id: cert.id }] } } } })).data;
   }
   fs.writeFileSync(path.join(ut, 'profil.mobileprovision'), Buffer.from(prof.attributes.profileContent, 'base64'));
   console.log(`profil: ${prof.attributes.name} (${prof.id}) ${prof.attributes.profileType} giltig till ${prof.attributes.expirationDate}`);

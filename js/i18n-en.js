@@ -36,6 +36,8 @@ export const EN = {
   'Avskeda': 'Fire',
   'Behandlar krämpor i kroppen.': 'Treats ailments of the body.',
   'Behandlingen av {0} misslyckades – försöker igen.': "{0}'s treatment failed – trying again.",
+  'Betygsprognos när terminen slutar': 'Grade forecast at the end of term',
+  'prognos': 'forecast',
   'Betyg termin {0}': 'Grades term {0}',
   'Betygsbonus från kommunen: +{0} kr': 'Grade bonus from the town: +{0} kr',
   'Betygsätt': 'Rate',

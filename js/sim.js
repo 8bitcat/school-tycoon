@@ -111,7 +111,7 @@ export function makeSim(S, hooks = {}) {
   function fillRate() { return clamp(0.6 + S.rep / 220, 0.6, 1); }
   function makeStudent(cls) {
     return {
-      id: nid(), name: pick(FIRST), sprite: pick(STUDENT_SPRITES), cls, know: 0, apt: 0.8 + rnd() * 0.45, happy: 62,
+      id: nid(), name: pick(FIRST), sprite: pick(STUDENT_SPRITES), cls, know: 0, k0: 0, p0: sim.termProgress(), apt: 0.8 + rnd() * 0.45, happy: 62,
       cond: null, absent: 0, toilet: rnd() * 0.3, joined: S.day,
     };
   }
@@ -448,6 +448,14 @@ export function makeSim(S, hooks = {}) {
     if (t.energy < 0.3) m *= 0.75;
     return m;
   };
+  // hur långt terminen har kommit (0–1) och betygsprognosen: elevens takt hittills framräknad till terminens slut.
+  // Utan prognos visar elevrutan bara E och F mitt i terminen (kunskapen växer ju hela terminen).
+  sim.termProgress = () => Math.min(1, ((S.termDay - 1) + Math.max(0, Math.min(1, (S.min - DAY_START) / (DAY_END - DAY_START)))) / TERM_DAYS);
+  sim.forecast = (st) => {
+    const p0 = st.p0 || 0, k0 = st.k0 || 0, gick = sim.termProgress() - p0;
+    if (gick < 0.06) return null;
+    return gradeOf(Math.min(100, k0 + (st.know - k0) * (1 - p0) / gick));
+  };
   const BASE_LEARN = 0.046;   // kunskap per lektionsminut vid faktor 1 (≈ 80 över en termin)
   function tickLearning(dm, per) {
     if (per.kind !== 'lesson') return;
@@ -598,7 +606,7 @@ export function makeSim(S, hooks = {}) {
     if (S.term === 1) st8('termin1_klar');
     // ny termin: en del elever slutar, alla börjar om på ny kurs
     S.students = S.students.filter(() => rnd() > 0.2);
-    for (const st of S.students) { st.know = st.know * 0.25; st.cond = null; st.absent = 0; }
+    for (const st of S.students) { st.know = st.know * 0.25; st.k0 = st.know; st.p0 = 0; st.cond = null; st.absent = 0; }
     S.term++; S.termDay = 1;
     checkGoals();
     return rep;
