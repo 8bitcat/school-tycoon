@@ -273,7 +273,7 @@ export function makeGame(G) {
   sim.hooks.onDayEnd = (sum, report) => {
     toast(t('Dag {0}: +{1} kr skolpeng, -{2} kr löner', sum.day, fmt(sum.income), fmt(sum.salaries)), 3.5);
     play('coin');
-    if (report) { st.report = report; st.panel = null; st.mode = null; play('report'); if (report.count.A > 0) G.happy('a_betyg'); }
+    if (report) { st.report = report; st.panel = null; st.mode = null; play('report'); if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
     G.dayDone?.({ profit: sum.income - sum.salaries });
     G.persist();
   };

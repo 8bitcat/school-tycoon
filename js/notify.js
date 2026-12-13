@@ -101,11 +101,19 @@ export function startNotify(G) {
     // först skolans egen ruta (varför), sedan Apples ruta (askOnce) om spelaren säger ja
     if (row?.profit > 0 && !N.asked && LN()) G.notisAsk = true;
   };
+  // när man blir kompisar: be om lov för push (så att man får veta när en kompis går om en), annars skicka koden
+  G.pushTill = () => { if (!N.asked) askOnce(); else if (N.on !== false) registerPush(); };
+  if (N.token) G.V?.token(N.token);
   const ln = LN(), pn = PN();
   if (ln) ln.addListener?.('localNotificationActionPerformed', () => st8('notis_oppnad'));
   if (pn) {
-    pn.addListener?.('registration', (tok) => { if (tok?.value) { N.token = tok.value; persistN(); tellServer(); } });
-    pn.addListener?.('pushNotificationActionPerformed', () => st8('notis_oppnad'));
+    pn.addListener?.('registration', (tok) => { if (tok?.value) { N.token = tok.value; persistN(); tellServer(); G.V?.token(tok.value); } });
+    // en push om en kompis (online, vänförfrågan, gick om dig i betyg) öppnar «Tävla med kompisar»
+    pn.addListener?.('pushNotificationActionPerformed', (a) => {
+      st8('notis_oppnad');
+      const typ = a?.notification?.data?.typ;
+      if (['online', 'fraga', 'forbi'].includes(typ)) setTimeout(() => G.menus?.show('tavla'), 300);
+    });
     if (N.asked) registerPush();
   }
   if (!ln && !pn) return;

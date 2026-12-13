@@ -4,7 +4,7 @@
 import { ui, text as uiText, tw } from './ui.js';
 import { loadAssets } from './assets.js';
 import { unlockAudio, play } from './sound.js';
-import { t } from './i18n.js';
+import { t, LANG } from './i18n.js';
 import { LEVELS } from './data.js';
 import { newSave, makeSim } from './sim.js';
 import { makeGame } from './game.js';
@@ -16,6 +16,9 @@ import { bindSave, claimPendingCash, owns } from './kop.js';
 import { startShop } from './shop.js';
 import { startNotify } from './notify.js';
 import { buildRoom, placeDecor } from './world.js';
+import { makeVanner } from './vanner.js';
+import { SERVER } from './notify.js';
+import { makeTavla } from './tavla.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -137,6 +140,45 @@ const G = {
   },
 };
 window.__st = { G, scene: null, prog };
+
+// ---------- tävla med kompisar (1.3): vänkoder, vännernas skolor och topplistan (js/tavla.js, server/src/skolor.js) ----------
+// Den bästa terminen i någon av skolorna: snittbetyget (A = 20, B = 17,5, C = 15, D = 12,5, E = 10, F = 0) × 10.
+// Terminer med minst 10 elever går före (världslistan kräver 10), annars den bästa av de mindre.
+const POANG = { A: 200, B: 175, C: 150, D: 125, E: 100, F: 0 };
+G.basta = () => {
+  let best = null;
+  LEVELS.forEach((L, i) => {
+    const s = G.sim?.S?.level === i ? G.sim.S : readJSON(saveKey(i), null);
+    for (const term of s?.stats?.terms || []) {
+      const n = Object.values(term.count || {}).reduce((a, b) => a + b, 0);
+      if (!n) continue;
+      const b = Math.round(Object.entries(term.count).reduce((a, [g, k]) => a + (POANG[g] || 0) * k, 0) / n);
+      const kand = { s: i, b, e: n, t: term.term }, stor = n >= 10, bstor = best && best.e >= 10;
+      if (!best || (stor && !bstor) || (stor === bstor && (b > best.b || (b === best.b && n > best.e)))) best = kand;
+    }
+  });
+  return best;
+};
+G.V = makeVanner({ server: SERVER, key: 'schooltycoon.van', lang: () => LANG });
+G.V.extra = () => { const s = G.basta(); return s ? { skola: s } : {}; };
+G.V.narvaro(() => null);
+G.tavla = makeTavla(G);
+// textfältet för vänkoden: ett osynligt <input> som tar fram tangentbordet (canvas har inget eget)
+G.editText = (init, max, onChange, onDone) => {
+  let el = document.getElementById('st-input');
+  if (!el) {
+    el = document.createElement('input');
+    el.id = 'st-input'; el.autocomplete = 'off'; el.spellcheck = false; el.setAttribute('autocapitalize', 'characters'); el.setAttribute('autocorrect', 'off');
+    el.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0';
+    document.body.appendChild(el);
+  }
+  el.maxLength = max; el.value = init;
+  el.oninput = () => onChange(el.value);
+  el.onblur = () => onDone?.();
+  el.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') el.blur(); };
+  el.focus();
+};
+G.editDone = () => { document.getElementById('st-input')?.blur(); };
 G.menus = makeMenus(G);
 bindSave(() => G.activeSave(), () => G.persist());
 resize();
@@ -222,7 +264,7 @@ canvas.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); ui.po
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toUi(e); const s = ui.scrollAt(x, y); if (s) { s.y = Math.max(0, Math.min(s.max, s.y + e.deltaY * 0.3)); return; } G.scene?.wheel?.(e.deltaY); }, { passive: false });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (G.menus.open) G.menus.hide(); else if (G.sceneName === 'game') G.openPause(); }
-  if (e.key === ' ' && G.sim) G.sim.paused = !G.sim.paused;
+  if (e.key === ' ' && G.sim && e.target?.tagName !== 'INPUT') G.sim.paused = !G.sim.paused;
 });
 
 // ---------- appen kommer fram / går undan ----------

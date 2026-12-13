@@ -12,6 +12,11 @@ routes = [{ pattern = "schooltycoon.8bitcat.io", custom_domain = true }]
 TEAM_ID = "GYTVJ3CTBJ"
 TOPIC = "io.eightbitcat.schooltycoon"
 APNS_KEY_ID = "LSUKCX663J"
+SPELNAMN = "School Tycoon"
+STANDARDNAMN = "Rektor"
+DEMO = "1"
+DEMO_KOD = "SKLADEMA"
+DEMO_NAMN = "Demo Rektor"
 
 [triggers]
 crons = ["23 * * * *"]
@@ -24,3 +29,12 @@ class_name = "Hub"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Hub"]
+
+# Vanner: vänkoderna, vännerna och topplistan (src/skolor.js), en instans 'alla'.
+[[durable_objects.bindings]]
+name = "VANNER"
+class_name = "Vanner"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Vanner"]

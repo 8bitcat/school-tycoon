@@ -58,23 +58,24 @@ function openUrl(u) {
 // ---------- rutorna ovanpå (modal) ----------
 export function makeMenus(G) {
   const M = { open: null, data: null };
-  M.show = (kind, data = null) => { M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') G.st8('fler_spel'); };
+  M.show = (kind, data = null) => { if (kind === 'tavla') { G.tavla.open(); G.st8('tavla'); } M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') G.st8('fler_spel'); };
   M.hide = () => { M.open = null; M.data = null; };
 
   M.draw = (c) => {
     if (!M.open) return;
     ui.block(0, 0, ui.W, ui.H, M.open === 'reward' ? M.hide : null);
     c.fillStyle = 'rgba(29,21,32,0.6)'; c.fillRect(0, 0, ui.W, ui.H);
-    ({ pause: drawPause, settings: drawSettings, gift: drawGift, shop: drawShop, more: drawMore, notis: drawNotis, reward: drawReward })[M.open]?.(c);
+    ({ pause: drawPause, settings: drawSettings, gift: drawGift, shop: drawShop, more: drawMore, notis: drawNotis, reward: drawReward, tavla: (cc) => G.tavla.draw(cc, panel) })[M.open]?.(c);
   };
   const panel = (w, h, title, close = true) => { const W = ui.W, H = ui.H; w = Math.min(w, W - ui.safeL - ui.safeR - 8); h = Math.min(h, H - 20); return paperPanel(ui.ctx, (W - w) >> 1, Math.max(12, (H - h) >> 1), w, h, title, close ? M.hide : null); };
 
   function drawPause(c) {
-    const r = panel(200, 170, t('Paus'));
+    const r = panel(200, 194, t('Paus'));
     const bw = r.w, bh = 20; let y = r.y + 2;
     const b = (label, ic, f, color = 'yellow') => { button(c, r.x, y, bw, bh, label, f, { icon: ic, color }); y += bh + 4; };
     b(t('Fortsätt'), 'play', M.hide, 'green');
     b(t('Alla skolor'), 'trophy', () => { M.hide(); G.goto('map'); });
+    b(t('Tävla med kompisar'), 'friends', () => M.show('tavla'));
     b(t('Inställningar'), 'gear', () => M.show('settings'));
     b(t('Fler spel'), 'games', () => M.show('more'));
     b(t('Till start'), 'arrow_up', () => { M.hide(); G.goto('start'); }, 'blue');
@@ -210,6 +211,9 @@ export function makeStart(G) {
       const has = G.lastLevel() !== null;
       button(c2, x, y, bw, 26, has ? t('Fortsätt') : t('Spela'), () => G.play(), { color: 'green', icon: 'play' }); y += 30;
       button(c2, x, y, bw, 20, t('Skolor'), () => G.goto('map'), { icon: 'trophy' }); y += 23;
+      button(c2, x, y, bw, 20, t('Tävla'), () => G.menus.show('tavla'), { icon: 'friends', color: 'blue' });
+      if (G.V.state.fragor.length) { c2.fillStyle = C.ink; c2.fillRect(x + bw - 7, y - 1, 7, 7); c2.fillStyle = C.red; c2.fillRect(x + bw - 6, y, 5, 5); }
+      y += 23;
       const half = (bw - 3) >> 1;
       const gr = giftReady();
       iconButton(c2, x, y, 22, 'gift', () => G.menus.show('gift'), { dot: gr });

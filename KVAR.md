@@ -13,3 +13,4 @@
 6. **1.1.2** (13 dec): gatan med skolbussen, cyklister och de som går. Prov: `node tools/gata-prov.mjs`.
 7. **1.2.0 släppt 13 dec** (commit a90afcb): högstadium, gymnasium och universitet (föreläsningssal, professorer). Prov: `node tools/stadier-prov.mjs`.
 8. **Kvar för de äldre:** större bänkar till tonåringarna (nu skymmer de bänkarna lite), egna repliker för tonåringar och studenter (pratbubblorna är barnens), egna lekplatser för gymnasiet och universitetet (t.ex. utegym, hängmattor, kafé).
+9. **1.3.0** (14 dec): tävla med kompisar, med vänkod, kompislistan, hela världen och push när någon går om en. Servern: `bash tools/server-deploy.sh` (Vanner i server/src/skolor.js). Prov: `node server/test-skolor.mjs` och `node tools/tavla-prov.mjs` (mot den riktiga servern, städar själv). App Privacy uppdaterad med `ruby app/tools/apple-privacy.rb satt`. Senare: Game Center-topplistor när det ändå blir ett nytt bygge.

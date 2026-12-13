@@ -12,7 +12,12 @@
 //   POST /test/stada {nyckel, tokens:[]}   → tar bort testkoder
 //   GET  /                                 → {ok, tjanst, koder}
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
+//
+// Vänner och topplistan (1.3): POST /van/… → Durable Object Vanner (src/skolor.js ovanpå vanner.js och demo.js;
+// kontrakten står där). Skicka ALDRIG /intern/… vidare: den adressen litar på att anropet kommer inifrån.
 import { DurableObject } from 'cloudflare:workers';
+import { Vanner } from './skolor.js';
+export { Vanner };
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 const svar = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS } });
@@ -73,6 +78,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname.startsWith('/van/')) return env.VANNER.get(env.VANNER.idFromName('alla')).fetch(req);
     if (req.method === 'GET' && url.pathname === '/') return svar({ ok: true, tjanst: 'School Tycoon', koder: await hubOf(env).antal() });
     if (req.method !== 'POST') return svar({ ok: false, fel: 'bara POST' }, 405);
     let d;
