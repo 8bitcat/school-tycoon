@@ -37,13 +37,13 @@ check(r.rides.bus > 0 && r.rides.bike > 0 && r.rides.walk > 0, 'eleverna åker b
 r = await page.evaluate(() => {
   const { G } = window.__st, sim = G.sim, S = sim.S, B = sim.street.B;
   const seen = new Set(); let maxLoad = 0, bikes = 0;
-  for (let i = 0; i < 400 && !(B.phase === 'stop' && B.load.length < B.load.length + 1 && B.wait > 1); i++) { sim.update(0.05); seen.add(B.phase); maxLoad = Math.max(maxLoad, B.load.length); }
-  for (const a of sim.agents.values()) if (a.bike) bikes++;
+  for (let i = 0; i < 400 && !(B.phase === 'stop' && B.load.length < B.load.length + 1 && B.wait > 1); i++) { sim.update(0.05); seen.add(B.phase); maxLoad = Math.max(maxLoad, B.load.length); for (const x of sim.agents.values()) if (x.bike && x.path && Math.round(x.y) === sim.street.Y) bikes++; }
   G.game.cam.z = 3; G.game.centerOn(sim.street.stopX - 2, sim.street.Y + 1.5);
   return { phases: [...seen], phase: B.phase, load: B.load.length, maxLoad, bikes, min: Math.round(S.min) };
 });
 console.log('bussen kommer:', JSON.stringify(r));
 check(r.phases.includes('in') && r.phase === 'stop', 'morgonbussen kör in och stannar vid hållplatsen');
+check(r.bikes > 0, 'cyklister cyklar längs trottoaren');
 await shot('01-bussen-stannar');
 r = await page.evaluate(() => { const { G } = window.__st, sim = G.sim; for (let i = 0; i < 6; i++) sim.update(0.05); return 0; });
 await shot('02-barnen-kliver-av');
@@ -51,7 +51,7 @@ await shot('02-barnen-kliver-av');
 await page.evaluate(() => { const { G } = window.__st, sim = G.sim; for (let i = 0; i < 300 && sim.S.min < 8 * 60 && ![...sim.agents.values()].some((x) => x.bike && x.path); i++) sim.update(0.05); const a = [...sim.agents.values()].find((x) => x.bike && x.path); if (a) G.game.centerOn(a.x, a.y - 1.5); window.__biker = !!a; window.__bk = [...sim.agents.values()].filter((x) => x.kind === 's').map((x) => [x.id, x.bike || '-', x.goal, +x.x.toFixed(1), +x.y.toFixed(1)]).slice(0, 17); window.__bmin = sim.S.min; });
 await shot('03-cyklist');
 console.log(JSON.stringify(await page.evaluate(() => [window.__bmin, window.__bk])));
-check(await page.evaluate(() => window.__biker), 'en cyklist syns på trottoaren');
+
 // en cyklist mitt i farten (tvingad, för bilden)
 await page.evaluate(() => {
   const { G } = window.__st, sim = G.sim, st = sim.street;

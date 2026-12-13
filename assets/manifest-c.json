@@ -227,6 +227,51 @@
    "h": 28,
    "fw": 1,
    "fh": 1
+  },
+  "lecture_board": {
+   "file": "lecture/lecture_board.png",
+   "w": 64,
+   "h": 26,
+   "fw": 4,
+   "fh": 0,
+   "wall": true
+  },
+  "lecture_board_clean": {
+   "file": "lecture/lecture_board_clean.png",
+   "w": 64,
+   "h": 26,
+   "fw": 4,
+   "fh": 0,
+   "wall": true
+  },
+  "projector_screen": {
+   "file": "lecture/projector_screen.png",
+   "w": 48,
+   "h": 26,
+   "fw": 3,
+   "fh": 0,
+   "wall": true
+  },
+  "lectern": {
+   "file": "lecture/lectern.png",
+   "w": 16,
+   "h": 24,
+   "fw": 1,
+   "fh": 1
+  },
+  "lecture_row": {
+   "file": "lecture/lecture_row.png",
+   "w": 48,
+   "h": 22,
+   "fw": 3,
+   "fh": 1
+  },
+  "lecture_row_back": {
+   "file": "lecture/lecture_row_back.png",
+   "w": 48,
+   "h": 22,
+   "fw": 3,
+   "fh": 1
   }
  },
  "floors": {
@@ -244,5 +289,29 @@
   "bike_rack_full": "street/bike_rack_full.png",
   "bus_stop": "street/bus_stop.png",
   "puff": "street/puff.png"
+ },
+ "chars": {
+  "teen_01": "chars/teen_01.png",
+  "teen_02": "chars/teen_02.png",
+  "teen_03": "chars/teen_03.png",
+  "teen_04": "chars/teen_04.png",
+  "teen_05": "chars/teen_05.png",
+  "teen_06": "chars/teen_06.png",
+  "teen_07": "chars/teen_07.png",
+  "teen_08": "chars/teen_08.png",
+  "teen_09": "chars/teen_09.png",
+  "teen_10": "chars/teen_10.png",
+  "uni_01": "chars/uni_01.png",
+  "uni_02": "chars/uni_02.png",
+  "uni_03": "chars/uni_03.png",
+  "uni_04": "chars/uni_04.png",
+  "uni_05": "chars/uni_05.png",
+  "uni_06": "chars/uni_06.png",
+  "uni_07": "chars/uni_07.png",
+  "uni_08": "chars/uni_08.png",
+  "professor_01": "chars/professor_01.png",
+  "professor_02": "chars/professor_02.png",
+  "professor_03": "chars/professor_03.png",
+  "professor_04": "chars/professor_04.png"
  }
 }

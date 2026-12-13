@@ -77,11 +77,11 @@ check(r.lock > 0 && r.open > 0, 'eleverna går till skåpen och dörren öppnas'
 await page.evaluate(() => { const { G } = window.__st, sim = G.sim, S = sim.S; S.snow = S.day; S.snowCalm = 0; S.min = 8 * 60 + 58; S.evAt = 0; if (sim.events.card) sim.events.choose(0); sim.paused = false; sim.life.L.nFights = 0; S.students.forEach((s) => { s.friends = []; s.foe = 0; }); });
 r = await page.evaluate(() => {
   const { G } = window.__st, sim = G.sim, S = sim.S;
-  for (let i = 0; i < 700; i++) { if (sim.events.card) sim.events.choose(0); sim.update(0.05); }
+  for (let i = 0; i < 4000 && S.min < 12 * 60 + 25; i++) { if (sim.events.card) sim.events.choose(0); sim.update(0.05); }
   const fr = S.students.reduce((n, s) => n + (s.friends?.length || 0), 0) / 2;
   return { min: Math.round(S.min), friendPairs: fr, fights: sim.life.L.nFights, snowballs: 0 };
 });
-console.log('rasten med snö:', JSON.stringify(r));
+console.log('rasten och lunchen med snö:', JSON.stringify(r));
 check(r.friendPairs >= 2, `eleverna blir kompisar (${r.friendPairs} par)`);
 check(r.fights >= 1, `det blir bråk på rasten (${r.fights})`);
 await page.evaluate(() => { const g = window.__st.G.game, w = g.sim.w; g.st.toast = null; g.cam.z = 2; g.centerOn(w.ex, w.by + w.bh + 4); });

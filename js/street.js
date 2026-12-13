@@ -11,12 +11,14 @@ const BUS = { w: 96, h: 40, windows: [[5, 9, 10, 10], [17, 9, 10, 10], [29, 9, 1
 const HAIR = ['#3b2a20', '#e8c46a', '#8a4b2a', '#2b1d2e', '#c46a3a', '#f0d890', '#5a3a28'];
 const SKIN = ['#f6c9a3', '#e0a878', '#c4885c', '#8a5a3c'];
 const hash = (n) => ((n + 7) * 2654435761) >>> 0;
-export const rideOf = (st) => { const h = hash(st.id) % 100; return h < 45 ? 'bus' : h < 65 ? 'bike' : 'walk'; };
+// universitetet har ingen skolbuss: de som annars åkt buss går
+export const rideOf = (st, noBus = false) => { const h = hash(st.id) % 100; return h < 45 ? (noBus ? 'walk' : 'bus') : h < 65 ? 'bike' : 'walk'; };
 export const bikeOf = (st) => (hash(st.id) >> 8) % 2 ? 'red' : 'blue';
 const look = (st) => { const h = hash(st.id * 13); return { hair: HAIR[h % HAIR.length], skin: SKIN[(h >> 4) % SKIN.length] }; };
 
 export function makeStreet(sim) {
   const w = sim.w, S = sim.S;
+  const ride = (st) => rideOf(st, !!sim.stage?.noBus);
   const Y = w.street;                        // trottoaren
   const stopX = w.ex + 4;                    // hållplatsen (rutan där man väntar och kliver av)
   const rackX = w.ex - 6;                    // cykelstället står på gräset bakom trottoaren
@@ -30,14 +32,15 @@ export function makeStreet(sim) {
 
   const kids = () => [...sim.agents.values()].filter((a) => a.kind === 's');
   // bussbarn som är kvar i skolan och ännu inte sitter på bussen
-  const riders = () => kids().filter((a) => rideOf(a.ref) === 'bus' && a.ref.missed !== S.day);
+  const riders = () => kids().filter((a) => ride(a.ref) === 'bus' && a.ref.missed !== S.day);
   const atStop = () => kids().filter((a) => a.goal === 'busstop' && !a.path);
-  const edge = () => [Math.random() < 0.5 ? 0 : w.W - 1, Y];
+  // från vänster eller höger längs trottoaren, högst 16 rutor från gången (de stora skolorna har bred tomt)
+  const edge = () => [Math.max(0, Math.min(w.W - 1, w.ex + (Math.random() < 0.5 ? -16 : 16))), Y];
 
   function start(trip) {
     B.trip = trip; B.phase = 'in'; B.x = -BUS.w - 10; B.v = 70; B.next = 0.4; B.honked = false; B.aboard = [];
     if (trip === 'am') {
-      B.load = S.students.filter((st) => !st.absent && rideOf(st) === 'bus' && !sim.agents.has('s' + st.id));
+      B.load = S.students.filter((st) => !st.absent && ride(st) === 'bus' && !sim.agents.has('s' + st.id));
       if (!B.load.length) { B.phase = 'gone'; B.done.am = S.day; }
     }
   }
@@ -102,16 +105,16 @@ export function makeStreet(sim) {
 
   // ----- för simuleringen -----
   // bussbarnen kommer med bussen (om den inte redan har gått)
-  E.hold = (st) => rideOf(st) === 'bus' && st.bus !== S.day && S.min < DAY_START + 26;
+  E.hold = (st) => ride(st) === 'bus' && st.bus !== S.day && S.min < DAY_START + 26;
   // var en elev dyker upp när den kommer gående eller cyklande
-  E.spawn = (st) => (rideOf(st) === 'bus' ? [stopX, Y] : edge());
+  E.spawn = (st) => (ride(st) === 'bus' ? [stopX, Y] : edge());
   E.startOf = (a) => {
     if (a.kind !== 's') return;
-    if (rideOf(a.ref) === 'bike') { a.bike = bikeOf(a.ref); sim.goTo(a, rackX + 1 + Math.floor(Math.random() * 2), Y, 'park'); }
+    if (ride(a.ref) === 'bike') { a.bike = bikeOf(a.ref); sim.goTo(a, rackX + 1 + Math.floor(Math.random() * 2), Y, 'park'); }
   };
   // hemfärden: buss, cykel eller till fots. → true om eleven fick ett mål här
   E.goHome = (a) => {
-    const r = rideOf(a.ref);
+    const r = ride(a.ref);
     if (r === 'bus' && a.ref.missed !== S.day && S.min < DAY_END + 38) {
       const n = atStop().length + kids().filter((b) => b.goal === 'busstop' && b.path).length;
       return sim.goTo(a, stopX + 1 + (n % 4), Y, 'busstop');
@@ -136,7 +139,7 @@ export function makeStreet(sim) {
       const g = floorImg('grass', x, y);
       if (g) ctx.drawImage(g, x * T, y * T); else { ctx.fillStyle = '#6cc05a'; ctx.fillRect(x * T, y * T, T, T); }
     }
-    const parked = kids().some((a) => rideOf(a.ref) === 'bike' && !a.bike);
+    const parked = kids().some((a) => ride(a.ref) === 'bike' && !a.bike);
     const rk = streetImg(parked ? 'bike_rack_full' : 'bike_rack');
     if (rk) ctx.drawImage(rk, rackX * T - 4, Y * T - rk.height + 4);
     const sg = streetImg('bus_stop');

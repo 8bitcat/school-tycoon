@@ -53,7 +53,9 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   // väggföremål
   for (const o of w.objs.values()) {
     if (!o.wall) continue;
-    const im = objImg(o.key, t) || (o.key === 'wall_window' ? wallImg('wall_window') : null);
+    // föreläsningstavlan: formlerna kommer upp under lektionen, ren tavla annars
+    const key = o.key === 'lecture_board' && sim.periodNow?.().kind !== 'lesson' ? 'lecture_board_clean' : o.key;
+    const im = objImg(key, t) || (o.key === 'wall_window' ? wallImg('wall_window') : null);
     if (im) ctx.drawImage(im, o.x * T, o.y * T + T - im.height);
     else { ctx.fillStyle = '#5c3524'; ctx.fillRect(o.x * T + 2, o.y * T + 3, o.fw * T - 4, 10); }
   }
@@ -165,13 +167,19 @@ function drawAgent(ctx, a, sim, opt) {
   if (moving) { const ph = Math.floor((a.walk || 0) * (a.run ? 2.4 : 1.6)) % 4; col = [1, 0, 2, 0][ph]; }
   else if (pose === 'sit' || pose === 'lie') col = 3;
   if (!moving && pose === 'stand' && a.kind === 'p' && a.spot && ['treat', 'research'].includes(a.spot.use)) col = 3;
-  const face = a.faceT || a.face || 'down';
-  const row = ROW[face];
+  let face = a.faceT || a.face || 'down';
+  let row = ROW[face];
+  // professorn vid katedern: skriver på tavlan en stund (rad 3, bakifrån) och vänder sig sedan mot salen
+  if (/^professor_/.test(sprite) && a.goal === 'teach' && !moving && sim.periodNow?.().kind === 'lesson') {
+    const ph = (sim.t * 0.6 + (p.id || 0) * 1.7) % 10;
+    if (ph < 5.5) { face = 'up'; row = 3; col = Math.floor(sim.t * 3) % 4; }
+  }
   const gy = Math.round((a.y + (a.oy || 0)) * T);
   // cellens höjd: barnen 24, tonåringar 28, studenter och professorer 30 (Fables ark, 3 eller 4 rader)
   const CH = cellH(sprite);
   let x = Math.round((a.x + (a.ox || 0)) * T) + (a.shake || 0), y = gy + T - CH - Math.round(a.hop || 0);
   if (pose === 'sit' && !moving) y -= a.spot?.use === 'sitbench' && a.spot.face === 'up' ? 7 : 3;   // bänk bakifrån: huvudet över ryggstödet
+  if (pose === 'sit' && !moving && a.spot?.use === 'student' && a.spot.rowX == null) y += CH - 24;   // längre elever sjunker ner i den lilla stolen (annars skymmer de bänken framför)
   if (pose === 'lie' && !moving) y -= 6;
   // eleverna i bänkarna skriver: en liten nick då och då
   if (a.kind === 's' && a.goal === 'desk' && !moving && ((sim.t * 1.3 + p.id * 0.37) % 3) < 0.22) y += 1;
@@ -197,6 +205,11 @@ function drawAgent(ctx, a, sim, opt) {
     ctx.fillStyle = C.ink; ctx.fillRect(x + 4, y + 4, 8, 19);
     ctx.fillStyle = a.kind === 's' ? '#5fa8e0' : '#d9493d'; ctx.fillRect(x + 5, y + 12, 6, 10);
     ctx.fillStyle = '#f6c9a3'; ctx.fillRect(x + 5, y + 5, 6, 6);
+  }
+  // föreläsningssalen: stolsryggarna ritas över den som sitter (Fables lecture_row_back)
+  if (a.spot?.rowX != null && pose === 'sit' && !moving && !a.path) {
+    const bk = objImg('lecture_row_back', 0);
+    if (bk) ctx.drawImage(bk, (a.spot.x - a.spot.rowX) * 16, 0, 16, bk.height, a.spot.x * T, (a.spot.y + 1) * T - bk.height, 16, bk.height);
   }
   if (opt.selAgent === a.id) {
     ctx.fillStyle = C.gold; ctx.fillRect(x + 6, y - 5, 4, 1); ctx.fillRect(x + 7, y - 4, 2, 2);

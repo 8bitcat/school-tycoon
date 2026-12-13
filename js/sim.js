@@ -1,7 +1,7 @@
 // Simuleringen: klockan, eleverna, personalen, krämporna, forskningen, ekonomin, terminer och mål.
 // Allt som sparas ligger i S (sparfilen). Figurernas positioner (agents) räknas fram igen vid start.
 import {
-  DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, FIRST, LAST, STUDENT_SPRITES,
+  DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, FIRST, LAST, STUDENT_SPRITES, applyStage,
   CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD,
 } from './data.js';
 import { makeLife } from './life.js';
@@ -30,11 +30,17 @@ export function newSave(levelIx) {
 
 export function makeSim(S, hooks = {}) {
   const L = LEVELS[S.level];
+  const stage = applyStage(L);   // lågstadium, högstadium, gymnasium eller universitet
   const w = makeWorld(L, S.world);
-  const sim = { S, L, w, agents: new Map(), msgs: [], floats: [], hooks, speed: 1, paused: false, night: 0, t: 0 };
+  const sim = { S, L, stage, w, agents: new Map(), msgs: [], floats: [], hooks, speed: 1, paused: false, night: 0, t: 0 };
   sim.T = (s, ...v) => s.replace(/\{(\d)\}/g, (_, i) => String(v[+i] ?? ''));   // main.js byter till i18n
   const say = (text, kind = 'info', at = null) => { sim.msgs.unshift({ text, kind, at, t: performance.now() }); if (sim.msgs.length > 30) sim.msgs.pop(); hooks.onMsg?.(text, kind, at); };
   sim.say = say;
+  // äldre sparfiler: elever och lärare får stadiets figurer (samma figur varje gång, efter id)
+  for (const st of S.students) if (!stage.students.includes(st.sprite)) st.sprite = stage.students[st.id % stage.students.length];
+  const tsp = ROLES.teacher.sprites;
+  for (const p of S.staff) if (p.role === 'teacher' && !tsp.includes(p.sprite)) p.sprite = tsp[p.id % tsp.length];
+  if (S.cands?.teacher?.some((c) => !tsp.includes(c.sprite))) delete S.cands.teacher;
   const float = (x, y, text, color) => sim.floats.push({ x, y, text, color, life: 1.6 });
   sim.float = float;
   const sound = (n) => hooks.sound?.(n);
@@ -109,14 +115,14 @@ export function makeSim(S, hooks = {}) {
   }
   sim.assignStaff = assignStaff;
   const researchSpots = (r) => r.items.map((id) => w.objs.get(id)).filter(Boolean).flatMap((o) => o.spots.filter((s) => s.use === 'research'));
-  const deskSpots = (r) => r.items.map((id) => w.objs.get(id)).filter((o) => o && o.key === 'desk_student').map((o) => o.spots[0]);
+  const deskSpots = (r) => r.items.map((id) => w.objs.get(id)).filter((o) => o && (o.key === 'desk_student' || o.key === 'lecture_row')).flatMap((o) => (o.key === 'lecture_row' ? o.spots : [o.spots[0]]));
   sim.deskCount = (r) => deskSpots(r).length;
 
   // ---------- elever ----------
   function fillRate() { return clamp(0.6 + S.rep / 220, 0.6, 1); }
   function makeStudent(cls) {
     return {
-      id: nid(), name: pick(FIRST), sprite: pick(STUDENT_SPRITES), cls, know: 0, k0: 0, p0: sim.termProgress(), apt: 0.8 + rnd() * 0.45, happy: 62,
+      id: nid(), name: pick(FIRST), sprite: pick(stage.students), cls, know: 0, k0: 0, p0: sim.termProgress(), apt: 0.8 + rnd() * 0.45, happy: 62,
       cond: null, absent: 0, toilet: rnd() * 0.3, joined: S.day,
     };
   }
@@ -420,7 +426,7 @@ export function makeSim(S, hooks = {}) {
   // ---------- rörelse ----------
   function moveAgent(a, dm) {
     if (!a.path || !a.path.length) return true;
-    let budget = a.bike ? WALK * dm * 3.2 : WALK * dm * (a.kind === 'p' ? 1 + fx(a.ref, 'speed') * 0.5 : 1) * (a.run === 2 ? 2.4 : a.run ? 1.5 : 1) * (outside(a.x, a.y) ? 1.4 : 1) * (a.kind === 's' && (sim.rast || a.run === 2) ? RUSH : 1) * (Math.round(a.y) === w.street ? 1.5 : 1);
+    let budget = a.bike ? WALK * dm * 3.2 : WALK * dm * (a.kind === 'p' ? 1 + fx(a.ref, 'speed') * 0.5 : 1) * (a.run === 2 ? 2.4 : a.run ? 1.5 : 1) * (outside(a.x, a.y) ? 1.4 : 1) * (a.kind === 's' && (sim.rast || a.run === 2) ? RUSH : 1) * (Math.round(a.y) === w.street ? 2.2 : 1);
     while (budget > 0 && a.path.length) {
       const [tx, ty] = a.path[0];
       // vägen kan ha blivit blockerad (nytt rum): räkna om
@@ -497,7 +503,7 @@ export function makeSim(S, hooks = {}) {
     // morgon: in kommer de
     if (per.kind !== 'home') {
       // morgonen: eleverna droppar in under en kvart (sist kvar kommer direkt, så att ingen blir sen)
-      const rate = S.min < DAY_START + 16 ? 0.13 : 1;
+      const rate = S.min < DAY_START + 8 ? 0.35 : 1;
       for (const st of S.students) if (!st.absent && !sim.agents.has('s' + st.id) && rnd() < dm * rate && !st.left && !sim.street?.hold(st)) spawnStudent(st, true);
       for (const p of S.staff) if (!sim.agents.has('p' + p.id) && rnd() < dm * 0.6 && !p.left) spawnStaff(p, true);
     }

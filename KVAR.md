@@ -11,4 +11,5 @@
 4. **1.1.0 släppt 13 dec** (självuppdatering, commit 065032c): livet i skolan, skolgården, större klassrum, köpa bänkar, vrida rum och saker, snackpengar. Prov: `node tools/liv-prov.mjs <mapp>` och `node tools/rum-prov.mjs <mapp>`. Släpps med `node tools/slapp.mjs 1.1.0 "Livet i skolan och skolgården"`. AI-ljuden släpps nu som 1.1.3.
 5. **1.1.1** (13 dec): kompisar, slagsmål på rasten, skåpen används, önskemål och händelsekort, versionsraden, nya rasttider. Prov: `node tools/handelse-prov.mjs <mapp>`.
 6. **1.1.2** (13 dec): gatan med skolbussen, cyklister och de som går. Prov: `node tools/gata-prov.mjs`.
-7. **Nästa (1.2):** äldre elever: Norrberg = högstadium, Stadsparken = gymnasium (tonåringar 16x28), Kronhöjden = universitet (studenter och professorer 16x30, föreläsningssal med kateder, tavla och bänkrader, professorn skriver på tavlan). Fable ritar i tools/pix/c/older.py.
+7. **1.2.0** (13 dec): högstadium, gymnasium och universitet (föreläsningssal, professorer). Prov: `node tools/stadier-prov.mjs`.
+8. **Kvar för de äldre:** större bänkar till tonåringarna (nu skymmer de bänkarna lite), egna repliker för tonåringar och studenter (pratbubblorna är barnens), egna lekplatser för gymnasiet och universitetet (t.ex. utegym, hängmattor, kafé).

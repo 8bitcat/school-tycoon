@@ -1,7 +1,7 @@
 // Skolans karta: rutnät, rum, dörrar, möbler, var man får gå och vägen dit (BFS).
 // Koordinater i rutor. Byggnaden ligger mitt på tomten med gräs runt om. Byggnadens översta rad är väggrad
 // (väggframsidor), och varje rums översta rad är rummets egen väggrad. Övriga väggar är tunna kanter.
-import { ROOMS, DECOR, ECON, YARD, YARD_ROWS, STREET_ROWS } from './data.js';
+import { ROOMS, DECOR, ECON, YARD, YARD_ROWS, STREET_ROWS, STAGES } from './data.js';
 
 export const T = 16;
 
@@ -21,6 +21,7 @@ export function makeWorld(level, saved) {
   };
   w.ey = by + bh - 1;                  // ingångens ruta (nedersta raden inne)
   w.street = H - STREET_ROWS;          // trottoarens rad; under den trottoarkant och väg
+  w.lecture = !!STAGES[level.stage || 'lag']?.lecture;   // universitetet: föreläsningssalar i stället för klassrum
   if (saved) {
     w.nextId = saved.nextId;
     for (const r of saved.rooms) addRoomRaw(w, r);
@@ -296,6 +297,9 @@ function spotsFor(w, o) {
   const front = (use) => add(o.x + fx, o.y + fy, 'stand', ff, use);
   switch (o.key) {
     case 'desk_student': add(o.x, o.y, 'sit', 'up', 'student'); break;
+    // föreläsningssalen: tre platser i varje bänkrad, och katedern med professorn under tavlan
+    case 'lecture_row': for (let i = 0; i < 3; i++) { add(o.x + i, o.y, 'sit', 'up', 'student'); s[s.length - 1].rowX = o.x; } break;
+    case 'lectern': add(o.x + 1, o.y, 'stand', 'down', 'teach'); add(o.x - 1, o.y, 'stand', 'down', 'teach'); break;
     case 'teacher_desk': add(o.x + 2, o.y, 'stand', 'down', 'teach'); add(o.x - 1, o.y, 'stand', 'down', 'teach'); break;
     case 'nurse_bed': add(o.x, o.y + 1, 'lie', 'down', 'patient'); add(o.x + 1, o.y + 1, 'stand', 'left', 'treat'); add(o.x + 1, o.y, 'stand', 'left', 'treat'); break;
     case 'principal_desk': add(o.x, o.y - 1, 'stand', 'down', 'treat'); add(o.x + 1, o.y - 1, 'stand', 'down', 'treat'); add(o.x, o.y + 1, 'stand', 'up', 'patient'); add(o.x + 1, o.y + 1, 'stand', 'up', 'patient'); break;
@@ -368,6 +372,16 @@ function furnish(w, r) {
   const windows = () => { for (let x = x0; x <= x1; x++) if ((x - x0) % 3 === 1) wallPut('wall_window', x); };
   switch (r.type) {
     case 'class': {
+      if (w.lecture) {
+        // föreläsningssal: stor tavla, kateder, bänkrader med tre platser och en gång mellan raderna
+        wallPut('lecture_board', cx - 2, 4) || wallPut('lecture_board', cx - 1, 4) || wallPut('blackboard', cx, 2);
+        if (r.w >= 10) wallPut('projector_screen', x1 - 2, 3);
+        put('lectern', cx, y0) || put('lectern', cx - 1, y0) || fill('lectern', tiles, 1, 1, 1);
+        const rows = []; for (let y = y0 + 2; y <= y1; y += 2) for (let x = x0; x + 2 <= x1; x += 4) rows.push([x, y]);
+        fill('lecture_row', rows, 3, 1);
+        put('plant', x1, y0) || put('plant', x0, y0);
+        break;
+      }
       wallPut('blackboard', cx, 2) || wallPut('blackboard', cx - 1, 2);
       put('teacher_desk', cx, y0, 2, 1) || put('teacher_desk', cx - 1, y0, 2, 1) || fill('teacher_desk', tiles, 2, 1, 1);
       // bänkrader med gångar: var tredje kolumn är gång (två bänkar mellan gångarna), så alla når sin bänk

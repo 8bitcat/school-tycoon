@@ -142,7 +142,7 @@ export function makeLife(sim) {
       case 'pep': say(a, pick(LINES.pep)); if (p.trait === 'peppig' || rnd() < 0.3) icon(a, pick(['e_heart', 'e_sparkle', 'e_thumb']), { dx: 9 }); break;
       case 'chalk': {
         a.faceT = 'up'; a.faceTT = 1.5;
-        const bb = room.items.map((id) => w.objs.get(id)).find((o) => o && o.key === 'blackboard');
+        const bb = room.items.map((id) => w.objs.get(id)).find((o) => o && (o.key === 'blackboard' || o.key === 'lecture_board'));
         const [hx, hy] = bb ? [bb.x * T + 8 + rnd() * 16, bb.y * T + 7] : head(a);
         for (let i = 0; i < 4; i++) later(i * 0.3, () => burst(hx + (rnd() - 0.5) * 8, hy + rnd() * 4, 'dot', 3, { colors: ['#f4f1e6', '#ffffff', '#ffe680'], sp: 6, up: 0, g: 18, life: 0.7 }));
         break;

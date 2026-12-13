@@ -121,6 +121,26 @@ export const TRAITS = [
 export const FIRST = ['Alva', 'Bo', 'Cecilia', 'David', 'Elin', 'Farid', 'Greta', 'Hugo', 'Ines', 'Jonas', 'Karin', 'Leo', 'Maja', 'Nils', 'Olivia', 'Per', 'Rut', 'Sami', 'Tove', 'Ulf', 'Vera', 'Yusuf', 'Åsa', 'Ebba', 'Anton', 'Linnea', 'Omar', 'Signe', 'Viktor', 'Wilma', 'Amir', 'Klara', 'Theo', 'Nora', 'Emil', 'Saga', 'Ali', 'Freja', 'Milo', 'Stina'];
 export const LAST = ['Ek', 'Lind', 'Berg', 'Strand', 'Holm', 'Dahl', 'Sjö', 'Ström', 'Lund', 'Björk', 'Nord', 'Ås', 'Vik', 'Hed', 'Mark', 'Kvist', 'Falk', 'Gran', 'Rönn', 'Alm'];
 export const STUDENT_SPRITES = ['student_01', 'student_02', 'student_03', 'student_04', 'student_05', 'student_06', 'student_07', 'student_08', 'student_09', 'student_10', 'student_11', 'student_12'];
+// Skolstadierna (Carl 13 dec: «barnen ser så små ut … highschool när de är äldre … och university med större aulor och
+// professorer som skriver på tavlan»). Varje skola har ett stadium. Äldre elever är längre (Fables ark, cellH i assets.js).
+const range = (p, n) => Array.from({ length: n }, (_, i) => `${p}_${String(i + 1).padStart(2, '0')}`);
+export const STAGES = {
+  lag: { name: 'Lågstadium', students: STUDENT_SPRITES },
+  hog: { name: 'Högstadium', students: range('teen', 10) },
+  gym: { name: 'Gymnasium', students: range('teen', 10) },
+  uni: { name: 'Universitet', students: range('uni', 8), teachers: range('professor', 4), lecture: true, noBus: true },
+};
+// byter namn och figurer för skolans stadium (anropas när en skola startas eller laddas)
+const BASE = { cls: { ...ROOMS.class }, tch: { ...ROLES.teacher } };
+export function applyStage(level) {
+  const st = STAGES[level.stage || 'lag'];
+  Object.assign(ROOMS.class, BASE.cls); Object.assign(ROLES.teacher, BASE.tch);
+  if (st.lecture) {
+    Object.assign(ROOMS.class, { name: 'Föreläsningssal', desc: 'Här föreläser en professor. Fler platser = fler studenter.', min: [7, 6], start: [8, 6], max: [13, 10] });
+    Object.assign(ROLES.teacher, { name: 'Professor', plural: 'Professorer', sprites: st.teachers, desc: 'Föreläser i en sal. Skickligare professorer ger högre betyg.' });
+  }
+  return st;
+}
 
 // ---------- krämpor ----------
 // role: vem som behandlar. research: måste forskas fram först (id i RESEARCH). pen: hur mycket mindre eleven lär
@@ -187,24 +207,24 @@ export const LEVELS = [
     goals: [{ t: 'aTerm', n: 6 }, { t: 'cured', n: 40 }, { t: 'aTerm', n: 12 }],
   },
   {
-    id: 'norrberg', name: 'Norrbergs skola', cash: 18000, size: [30, 18], out: 5, rep: 35,
+    id: 'norrberg', name: 'Norrbergs högstadium', stage: 'hog', cash: 18000, size: [30, 18], out: 5, rep: 35,
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: ['sniffles', 'scrape', 'sugar', 'prank', 'doodle', 'feud', 'lonely', 'testjitters', 'mathpanic', 'daydream', 'screen', 'forget'],
-    intro: 'Skärmögon och läxglömska! Bygg labbet och forska fram botemedel.',
+    intro: 'Högstadiet! Skärmögon och läxglömska. Bygg labbet och forska fram botemedel.',
     goals: [{ t: 'research', n: 2 }, { t: 'aTerm', n: 12 }, { t: 'rep', n: 75 }],
   },
   {
-    id: 'stadspark', name: 'Stadsparkens skola', cash: 24000, size: [34, 20], out: 5, rep: 35,
+    id: 'stadspark', name: 'Stadsparkens gymnasium', stage: 'gym', cash: 24000, size: [34, 20], out: 5, rep: 35,
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 4),
-    intro: 'En stor skola mitt i stan. Matsal och bibliotek – och fnissattacker.',
+    intro: 'Ett stort gymnasium mitt i stan. Matsal och bibliotek – och fnissattacker.',
     goals: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 20 }, { t: 'cash', n: 60000 }],
   },
   {
-    id: 'kronhojden', name: 'Akademin på Kronhöjden', cash: 30000, size: [38, 22], out: 5, rep: 40,
+    id: 'kronhojden', name: 'Kronhöjdens universitet', stage: 'uni', cash: 30000, size: [38, 22], out: 5, rep: 40,
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS),
-    intro: 'Landets finaste skola. Allt ska vara A!',
+    intro: 'Universitetet! Bygg föreläsningssalar och anställ professorer. Allt ska vara A!',
     goals: [{ t: 'aTerm', n: 30 }, { t: 'rep', n: 90 }, { t: 'research', n: 8 }],
   },
 ];
