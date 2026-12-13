@@ -267,6 +267,7 @@ export function makeGame(G) {
   // ---------- toast ----------
   function toast(txt, life = 2.6) { st.toast = { txt, life }; }
   game.toast = toast;
+  sim.hooks.onToast = (txt) => toast(txt, 3.2);
 
   // dagens slut / terminens slut / stjärnor (från sim)
   sim.hooks.onDayEnd = (sum, report) => {
@@ -320,6 +321,16 @@ export function makeGame(G) {
       // stjärnorna i den här skolan
       stars(c, L0 + nw + 4, 24, S.stars.filter(Boolean).length, 3, 12);
       ui.hit(L0 + nw + 4, 24, 40, 14, () => openPanel('goals'));
+      // önskemålet: en rosa lapp med hur många dagar som är kvar
+      const wt = sim.events?.wishText();
+      if (wt) {
+        const d = sim.events.wishDays(), s = `${wt} (${d === 1 ? t('sista dagen') : t('{0} dagar', d)})`;
+        const ww = Math.min(220, tw(s) + 22);
+        c.fillStyle = C.ink; c.fillRect(L0 - 1, 41, ww + 2, 16); c.fillStyle = d === 1 ? '#ffb3a8' : '#f9c8dc'; c.fillRect(L0, 42, ww, 14);
+        icon(c, 'heart', L0 + 1, 41);
+        text(c, fit(s, ww - 20), L0 + 17, 47, { color: C.ink });
+        ui.hit(L0, 41, ww, 16, () => openPanel(S.wish.go));
+      }
     }
     // ---- knapparna längst ner ----
     if (!st.mode) {
@@ -367,6 +378,7 @@ export function makeGame(G) {
     }
     if (st.report) drawReport(c);
     else if (st.star) drawStar(c);
+    else if (sim.events?.card) drawCard(c);
   }
   function chip(c, x, y, ic, s, color = C.ink, w0 = 0) {
     const w1 = w0 || tw(s) + 24;
@@ -423,7 +435,9 @@ export function makeGame(G) {
       if (!a) { st.sel = null; return; }
       if (a.kind === 's') {
         const p = a.ref, r = w.rooms.get(p.cls), teacher = r && S.staff.find((q) => q.room === r.id);
-        const h = p.cond ? 104 : 72;
+        const mates = (p.friends || []).map((id) => S.students.find((q) => q.id === id)?.name).filter(Boolean);
+        const fy = mates.length || p.foe ? 9 : 0;   // en rad för kompisarna
+        const h = (p.cond ? 104 : 72) + fy;
         const inner = paperPanel(c, x, y, w0, h, null, () => { st.sel = null; });
         text(c, p.name, inner.x, inner.y, { big: true });
         const fg = sim.forecast(p), g = fg || gradeOf(p.know);
@@ -433,16 +447,21 @@ export function makeGame(G) {
         text(c, t('Kunskap'), inner.x, inner.y + 20); bar(c, inner.x + 40, inner.y + 19, inner.w - 42, p.know / 100, GRADE_COLOR[g]);
         text(c, t('Trivsel'), inner.x, inner.y + 29); bar(c, inner.x + 40, inner.y + 28, inner.w - 42, p.happy / 100, p.happy > 60 ? C.green2 : p.happy > 35 ? C.gold : C.red);
         text(c, t('Toa'), inner.x, inner.y + 38); bar(c, inner.x + 40, inner.y + 37, inner.w - 42, Math.min(1, p.toilet), p.toilet > 0.9 ? C.red : C.blue);
+        if (fy) {
+          const foe = p.foe && S.students.find((q) => q.id === p.foe)?.name;
+          const s0 = mates.length ? t('Kompisar: {0}', mates.join(', ')) : t('Osams med {0}', foe || '?');
+          text(c, fit(s0, inner.w), inner.x, inner.y + 47, { color: mates.length ? C.green : C.red });
+        }
         if (p.cond) {
           const Cd = CONDITIONS[p.cond.id];
           if (p.cond.diag) {
-            icon(c, Cd.icon, inner.x, inner.y + 47);
-            text(c, t(Cd.name), inner.x + 15, inner.y + 49, { color: C.red });
+            icon(c, Cd.icon, inner.x, inner.y + 47 + fy);
+            text(c, t(Cd.name), inner.x + 15, inner.y + 49 + fy, { color: C.red });
             const tr = sim.treatRoomFor(p.cond.id);
             const where = tr.room ? t('Går till {0}', t(ROOMS[tr.room.type].name)) : tr.why === 'research' ? t('Botemedel saknas – forska!') : tr.why === 'room' ? t('Bygg {0}!', t(ROOMS[tr.type].name)) : t('Anställ: {0}', t(ROLES[tr.role].name));
-            para(c, t(Cd.desc), inner.x, inner.y + 59, inner.w, { color: C.ink2 });
-            text(c, fit(where, inner.w), inner.x, inner.y + 75, { color: tr.room ? C.green : C.red });
-          } else text(c, t('Mår inte bra – läraren undersöker'), inner.x, inner.y + 49, { color: C.ink2 });
+            para(c, t(Cd.desc), inner.x, inner.y + 59 + fy, inner.w, { color: C.ink2 });
+            text(c, fit(where, inner.w), inner.x, inner.y + 75 + fy, { color: tr.room ? C.green : C.red });
+          } else text(c, t('Mår inte bra – läraren undersöker'), inner.x, inner.y + 49 + fy, { color: C.ink2 });
         }
       } else {
         const p = a.ref, R = ROLES[p.role], tr = TRAITS.find((q) => q.id === p.trait);
@@ -704,6 +723,24 @@ export function makeGame(G) {
     const prog = S.stats.terms.length ? S.stats.terms[S.stats.terms.length - 1] : null;
     if (prog) text(c, t('Förra terminen: {0} A, {1} B, {2} C', prog.count.A, prog.count.B, prog.count.C), r.x, y + 12, { color: C.ink2 });
     button(c, r.x, r.y + r.h - 20, 110, 20, t('Alla skolor'), () => G.goto('map'), { color: 'blue', icon: 'trophy' });
+  }
+
+  // ---- händelsekortet (ett val mitt i terminen) ----
+  function drawCard(c) {
+    const e = sim.events.card, W = ui.W, H = ui.H;
+    ui.block();
+    c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
+    const pw = Math.min(W - 40, 290), txt = t(e.text, ...e.v.map((x) => t(String(x))));
+    const lines = wrap(txt, pw - 24, true), bh = 24;
+    const ph = 44 + lines.length * 10 + e.opts.length * (bh + 4);
+    const px = (W - pw) >> 1, py = Math.max(14, (H - ph) >> 1);
+    const r = paperPanel(c, px, py, pw, ph, t(e.title), null);
+    lines.forEach((l, i) => text(c, l, r.x, r.y + 4 + i * 10, { big: true }));
+    let y = r.y + 10 + lines.length * 10;
+    e.opts.forEach((o, i) => {
+      button(c, r.x, y, r.w, bh, t(o.label), () => { play('tap'); sim.events.choose(i); G.persist(); }, { color: i === 0 ? 'green' : 'yellow', sub: o.sub ? t(o.sub) : null, sound: false });
+      y += bh + 4;
+    });
   }
 
   // ---- betygsrapporten (terminens slut) ----

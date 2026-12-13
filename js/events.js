@@ -1,0 +1,175 @@
+// Mitt i terminen: önskemål och händelser, så att det finns saker att bestämma och bygga även när skolan står klar.
+//  - Önskemål (S.wish): elever eller lärare önskar sig något (en lekplats, en automat, en jordglob i klassrummet, ett
+//    klassrum till …). Tre skoldagar på sig. Uppfyllt: pengar, rykte och glada elever. Missat: lite sämre rykte.
+//  - Händelser (sim.events.card): ungefär en gång per skoldag ett kort med två val (studiebesök, föräldramöte,
+//    skolinspektion, snöfall, sjuk lärare, snuva som går runt, disco, kurs för en lärare …). Spelet pausar medan kortet visas.
+// Allt som ska sparas ligger i S (wish, ev, insp, snow, sub, sanit). Texterna är svenska nycklar som översätts vid visning.
+import { YARD, DECOR, ROOMS, ROLES, DAY_START } from './data.js';
+import { roomsOf } from './world.js';
+
+const rnd = Math.random;
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export function makeEvents(sim) {
+  const S = sim.S, w = sim.w, L = sim.L;
+  const E = { card: null };
+  const T = (s, ...v) => sim.T(s, ...v);
+  const kids = () => S.students;
+  const happyAll = (n) => { for (const st of kids()) st.happy = clamp(st.happy + n, 0, 100); };
+  const rep = (n) => { S.rep = clamp(S.rep + n, 0, 100); };
+  const cash = (n) => { S.cash += n; };
+  const classes = () => roomsOf(w, 'class').filter((r) => S.staff.some((p) => p.room === r.id && p.role === 'teacher'));
+  const teacherOf = (r) => S.staff.find((p) => p.room === r.id && p.role === 'teacher');
+  const decoCount = (key, room = null) => [...w.objs.values()].filter((o) => o.deco === key && (room === null || o.room === room)).length;
+  const cheer = () => {   // eleverna jublar
+    const ag = [...sim.agents.values()].filter((a) => a.kind === 's' && !a.hide);
+    for (let i = 0; i < Math.min(5, ag.length); i++) { const a = pick(ag); sim.life?.say(a, pick(['Jaa!', 'Tack!', 'Yes!']), { force: true }); sim.life?.icon(a, 'e_heart'); }
+  };
+
+  // ---------- önskemål ----------
+  function wishPool() {
+    const out = [];
+    const has = (t) => roomsOf(w, t).length > 0;
+    const yardsNow = new Set([...w.objs.values()].filter((o) => o.yard).map((o) => o.yard));
+    for (const k of Object.keys(YARD)) if (!yardsNow.has(k)) out.push({ kind: 'yard', key: k, t: 'Eleverna önskar sig {0} på skolgården', v: [YARD[k].name], go: 'build', pay: Math.round(YARD[k].price * 0.5) + 150 });
+    for (const k of ['vending', 'water_fountain', 'bench', 'plant', 'beanbag']) out.push({ kind: 'deco', key: k, base: decoCount(k), t: 'Eleverna önskar sig: {0}', v: [DECOR[k].name], go: 'decor', pay: Math.round(DECOR[k].price * 0.6) + 120 });
+    for (const r of classes()) {
+      const tch = teacherOf(r);
+      for (const k of ['globe', 'bookshelf_tall', 'plant', 'floor_lamp']) out.push({ kind: 'deco', key: k, room: r.id, base: decoCount(k, r.id), t: 'Klassen hos {0} önskar sig: {1} i klassrummet', v: [tch.name.split(' ')[0], DECOR[k].name], go: 'decor', pay: Math.round(DECOR[k].price * 0.6) + 120 });
+      out.push({ kind: 'desks', room: r.id, base: sim.deskCount(r), t: 'Fler vill gå i klassen hos {0}: köp två elevbänkar', v: [tch.name.split(' ')[0]], go: 'decor', pay: 300 });
+    }
+    for (const t0 of ['staff', 'cafe', 'library']) if (L.rooms.includes(t0) && !has(t0)) out.push({ kind: 'room', key: t0, t: t0 === 'staff' ? 'Lärarna önskar sig: {0}' : 'Eleverna önskar sig: {0}', v: [ROOMS[t0].name], go: 'build', pay: 500 });
+    if (classes().length >= 1) out.push({ kind: 'class', base: roomsOf(w, 'class').length, t: 'Fler familjer vill börja hos er: bygg ett klassrum till', v: [], go: 'build', pay: 700 });
+    return out;
+  }
+  function wishDone(wi) {
+    if (wi.kind === 'yard') return [...w.objs.values()].some((o) => o.yard === wi.key);
+    if (wi.kind === 'deco') return decoCount(wi.key, wi.room ?? null) > wi.base;
+    if (wi.kind === 'desks') { const r = w.rooms.get(wi.room); return !r || sim.deskCount(r) >= wi.base + 2; }
+    if (wi.kind === 'room') return roomsOf(w, wi.key).length > 0;
+    if (wi.kind === 'class') return roomsOf(w, 'class').length > wi.base;
+    return false;
+  }
+  function newWish() {
+    const pool = wishPool().filter((p) => !(S.wishSeen || []).includes(p.kind + (p.key || '') + (p.room || '')) && !wishDone(p));
+    if (!pool.length) return;
+    const wi = pick(pool);
+    wi.until = S.day + 2;   // i dag + två dagar till
+    S.wish = wi;
+    (S.wishSeen ||= []).push(wi.kind + (wi.key || '') + (wi.room || '')); if (S.wishSeen.length > 8) S.wishSeen.shift();
+    sim.say(T('Ny önskan: {0}', T(wi.t, ...wi.v.map((x) => T(x)))), 'good');
+    sim.hooks.sound?.('open');
+  }
+  function checkWish() {
+    const wi = S.wish; if (!wi) return;
+    if (wishDone(wi)) {
+      S.wish = null; cash(wi.pay); rep(2); happyAll(4); cheer();
+      sim.hooks.sound?.('coin');
+      sim.hooks.onToast?.(T('Önskan uppfylld! +{0} kr och +2 rykte', wi.pay));
+      S.stats.wishes = (S.stats.wishes || 0) + 1;
+    }
+  }
+  E.wishText = () => (S.wish ? T(S.wish.t, ...S.wish.v.map((x) => T(x))) : null);
+  E.wishDays = () => (S.wish ? Math.max(0, S.wish.until - S.day) + 1 : 0);
+
+  // ---------- händelser med val ----------
+  // varje händelse: ok() om den passar nu, make() → { title, text, v, opts: [{ label, sub, run() → resultattext }] }
+  const EVENTS = {
+    museum: { ok: () => classes().length && S.cash >= 400, make() {
+      const r = pick(classes()), tch = teacherOf(r).name.split(' ')[0];
+      return { title: 'Studiebesök', text: 'Muséet bjuder in klassen hos {0}. Bussen kostar 400 kr.', v: [tch], opts: [
+        { label: 'Åk!', sub: '-400 kr · +kunskap · +trivsel', run() { cash(-400); for (const st of kids()) if (st.cls === r.id) { st.know = Math.min(100, st.know + 3); st.happy = clamp(st.happy + 8, 0, 100); } return T('Klassen hos {0} kom hem full av dinosaurier!', tch); } },
+        { label: 'Tacka nej', sub: '', run() { return null; } }] };
+    } },
+    homework: { ok: () => kids().length > 3, make() { return { title: 'Föräldramöte', text: 'Föräldrarna vill att eleverna får mer läxor.', v: [], opts: [
+      { label: 'Mer läxor', sub: '+kunskap · -trivsel', run() { for (const st of kids()) { st.know = Math.min(100, st.know + 2); st.happy = clamp(st.happy - 6, 0, 100); } return T('Suck … men betygen blir bättre.'); } },
+      { label: 'Mer rast', sub: '+trivsel', run() { happyAll(6); return T('Eleverna jublar!'); } }] }; } },
+    inspection: { ok: () => S.insp == null && kids().length > 3, make() { return { title: 'Skolinspektionen', text: 'Skolinspektionen kommer på besök i morgon. Se till att det är rent och lugnt!', v: [], opts: [
+      { label: 'Vi är redo!', sub: '+rykte om skolan är fin', run() { S.insp = S.day + 1; return null; } }] }; } },
+    snow: { ok: () => S.snow !== S.day, make() { return { title: 'Snöfall!', text: 'Det har snöat i natt. Får eleverna ha snöbollskrig på rasten?', v: [], opts: [
+      { label: 'Ja, snöbollskrig!', sub: '+trivsel · fler bråk', run() { S.snow = S.day; happyAll(8); return T('Snöbollar överallt!'); } },
+      { label: 'Nej, bygg snögubbar', sub: '+lite trivsel', run() { S.snow = S.day; S.snowCalm = S.day; happyAll(3); return null; } }] }; } },
+    sick: { ok: () => classes().length > 0, make() {
+      const r = pick(classes()), tch = teacherOf(r);
+      return { title: 'Sjuk lärare', text: '{0} är förkyld i dag. Vill ni ta in en vikarie för 150 kr?', v: [tch.name.split(' ')[0]], opts: [
+        { label: 'Ta in en vikarie', sub: '-150 kr', run() { cash(-150); return null; } },
+        { label: 'Klassen läser själv', sub: 'halv lärtakt i dag', run() { S.sub = { day: S.day, room: r.id }; return null; } }] };
+    } },
+    cold: { ok: () => kids().length > 4 && L.conds.includes('sniffles'), make() { return { title: 'Snuvan går runt', text: 'Flera elever snörvlar. Köp handsprit till alla klassrum för 200 kr?', v: [], opts: [
+      { label: 'Köp handsprit', sub: '-200 kr · ingen snuva på tre dagar', run() { cash(-200); S.sanit = S.day + 3; return null; } },
+      { label: 'Det går över', sub: 'några blir snuviga', run() { const ok = kids().filter((st) => !st.cond && !st.absent); for (let i = 0; i < 3 && ok.length; i++) sim.giveCondition(ok.splice(Math.floor(rnd() * ok.length), 1)[0], 'sniffles'); return T('Atjoo!'); } }] }; } },
+    bakery: { ok: () => true, make() { return { title: 'Sponsor', text: 'Bageriet vill ge skolan 600 kr om de får sätta upp en reklamskylt.', v: [], opts: [
+      { label: 'Ja tack', sub: '+600 kr · -1 rykte', run() { cash(600); rep(-1); return null; } },
+      { label: 'Nej tack', sub: '+1 rykte', run() { rep(1); return null; } }] }; } },
+    disco: { ok: () => kids().length > 4 && S.cash >= 300, make() { return { title: 'Disco!', text: 'Eleverna vill ha disco i korridoren efter skolan.', v: [], opts: [
+      { label: 'Ordna disco', sub: '-300 kr · ++trivsel · skräp', run() { cash(-300); happyAll(12); for (let i = 0; i < 4; i++) { const p = sim.randomFloor?.(); if (p) sim.dropLitter(p[0], p[1]); } return T('Discot var en succé!'); } },
+      { label: 'Inte nu', sub: '-trivsel', run() { happyAll(-3); return null; } }] }; } },
+    photo: { ok: () => kids().length > 3 && S.cash >= 250, make() { return { title: 'Skolfoto', text: 'Skolfotografen är här. Klassfoton för 250 kr?', v: [], opts: [
+      { label: 'Ja, säg omelett!', sub: '-250 kr · +3 rykte', run() { cash(-250); rep(3); return null; } },
+      { label: 'Nästa år', sub: '', run() { return null; } }] }; } },
+    gift: { ok: () => S.day > 4, make() { const n = 300 + Math.round(rnd() * 5) * 100; return { title: 'En gåva', text: 'En gammal elev skänker {0} kr till skolan. Tack!', v: [n], opts: [
+      { label: 'Tack!', sub: '+' + n + ' kr', run() { cash(n); return null; } }] }; } },
+    talent: { ok: () => kids().length > 5 && S.cash >= 350, make() { return { title: 'Talangshow', text: 'Eleverna vill ha talangshow. Hyra ljud och ljus för 350 kr?', v: [], opts: [
+      { label: 'Kör!', sub: '-350 kr · +trivsel · +2 rykte', run() { cash(-350); happyAll(10); rep(2); return T('Applåder!'); } },
+      { label: 'Inte i år', sub: '', run() { return null; } }] }; } },
+    course: { ok: () => S.cash >= 500 && S.staff.some((p) => p.role === 'teacher' && p.skill < 5), make() {
+      const p = pick(S.staff.filter((q) => q.role === 'teacher' && q.skill < 5));
+      return { title: 'Lärarkurs', text: '{0} vill gå en kurs i bättre undervisning för 500 kr.', v: [p.name.split(' ')[0]], opts: [
+        { label: 'Skicka på kurs', sub: '-500 kr · +1 stjärna · högre lön', run() { cash(-500); p.skill++; p.salary += ROLES.teacher.per; return T('{0} är nu ännu bättre!', p.name.split(' ')[0]); } },
+        { label: 'Inte nu', sub: '', run() { return null; } }] };
+    } },
+    sports: { ok: () => sim.yards().length >= 2 && S.cash >= 200, make() { return { title: 'Idrottsdag', text: 'Idrottsdag på skolgården! Bjuda in föräldrarna med saft och bullar för 200 kr?', v: [], opts: [
+      { label: 'Ja!', sub: '-200 kr · +3 rykte · +trivsel', run() { cash(-200); rep(3); happyAll(6); return null; } },
+      { label: 'Bara eleverna', sub: '+trivsel', run() { happyAll(3); return null; } }] }; } },
+    dog: { ok: () => true, make() { return { title: 'En hund!', text: 'En glad hund har sprungit in på skolgården.', v: [], opts: [
+      { label: 'Ring ägaren', sub: '+1 rykte', run() { rep(1); return null; } },
+      { label: 'Låt eleverna klappa den', sub: '+trivsel', run() { happyAll(5); return T('Voff!'); } }] }; } },
+  };
+  function showEvent() {
+    const ids = Object.keys(EVENTS).filter((k) => !(S.evSeen || []).includes(k) && EVENTS[k].ok());
+    if (!ids.length) { S.evSeen = []; return; }
+    const id = pick(ids);
+    (S.evSeen ||= []).push(id); if (S.evSeen.length > 7) S.evSeen.shift();
+    const c = EVENTS[id].make();
+    E.card = { id, ...c, wasPaused: sim.paused };
+    sim.paused = true;
+    sim.hooks.sound?.('open');
+  }
+  E.choose = (i) => {
+    const c = E.card; if (!c) return;
+    const res = c.opts[i]?.run?.();
+    sim.paused = c.wasPaused; E.card = null;
+    if (res) sim.hooks.onToast?.(res);
+  };
+
+  // ---------- varje steg och varje morgon ----------
+  let acc = 0;
+  E.tick = (dt) => {
+    acc += dt; if (acc < 0.5) return; acc = 0;
+    if (S.phase !== 'day' || E.card) return;
+    checkWish();
+    // händelsen för i dag
+    if (S.evAt && S.min >= S.evAt && S.evDay !== S.day) { S.evDay = S.day; S.evAt = 0; showEvent(); }
+    // skolinspektionen vid lunch
+    if (S.insp && S.insp <= S.day && S.min >= 12 * 60) {
+      S.insp = null;
+      const n = Math.max(1, kids().length), clean = w.litter.size <= Math.max(2, n / 8), calm = kids().filter((st) => sim.unruly(st)).length <= n * 0.15;
+      if (clean && calm) { rep(4); cash(300); sim.hooks.onToast?.(T('Inspektionen: Mycket bra skola! +4 rykte och 300 kr')); }
+      else { rep(-3); sim.hooks.onToast?.(T('Inspektionen: {0}. -3 rykte', T(!clean ? 'För mycket skräp' : 'För stökigt'))); }
+    }
+  };
+  E.dayStart = () => {
+    if (S.wish && S.day > S.wish.until) { sim.say(T('Önskan hann inte uppfyllas: {0}', E.wishText()), 'bad'); S.wish = null; rep(-1); happyAll(-2); }
+    if (!S.wish && S.day >= 3 && rnd() < 0.6) newWish();
+    // en händelse om dagen (inte de första dagarna, då spelaren lär sig bygga)
+    S.evAt = S.day >= 3 && classes().length && rnd() < 0.9 ? DAY_START + 60 + Math.floor(rnd() * 300) : 0;
+  };
+  // påverkan på simuleringen
+  E.learnMul = (r) => (S.sub && S.sub.day === S.day && S.sub.room === r.id ? 0.5 : 1);
+  E.blockSniffles = () => S.sanit && S.day < S.sanit;
+  E.snowy = () => S.snow === S.day;
+  E.newWish = newWish; E.show = showEvent;   // för proven
+  E.snowFights = () => S.snow === S.day && S.snowCalm !== S.day;
+  return E;
+}

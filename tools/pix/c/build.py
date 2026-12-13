@@ -125,8 +125,32 @@ def preview_rot(man):
     sheet.save(os.path.join(PREV, 'c_rot.png'))
 
 
+def preview_open(man):
+    """Per farg: stangt och oppet framifran, stangt och oppet fran sidan, och oppet spegelvant."""
+    cols = ('red', 'blue', 'green')
+    cw, ch = 138, 46
+    bg = tiled('floors/wood_a.png', cw, ch * len(cols))
+    labels = []
+    for i, col in enumerate(cols):
+        key = 'locker_' + col
+        so = load(man[key + '_side_open']['file'])
+        ims = [load('objects/%s.png' % key), load(man[key + '_open']['file']),
+               load(man[key + '_side']['file']), so, so.transpose(Image.FLIP_LEFT_RIGHT)]
+        x, y0 = 6, i * ch
+        for im, t in zip(ims, ('fram', 'oppen', 'sida', 'oppen', 'spegel')):
+            bg.alpha_composite(im, (x + 4, y0 + ch - 3 - im.height))
+            labels.append(((x + 1) * K, (y0 + 1) * K - 2, t))
+            x += 26
+        labels.append((6 * K, (y0 + 1) * K + 9, key))
+    sheet = up(bg)
+    d = ImageDraw.Draw(sheet)
+    for x, y, t in labels:
+        d.text((x, y), t, fill=(43, 29, 46, 255), font=font(11))
+    sheet.save(os.path.join(PREV, 'c_open.png'))
+
+
 def main():
-    man = {'tile': 16, 'emotes': emotes.build(), 'yard': yard.build(), 'objects': rot.build()}
+    man ={'tile': 16, 'emotes': emotes.build(), 'yard': yard.build(), 'objects': rot.build()}
     n = 0
     for name, e in man['emotes'].items():
         w, h, nf = emotes.SIZES[name]
@@ -144,6 +168,7 @@ def main():
     preview_emotes(man['emotes'])
     preview_yard(man['yard'])
     preview_rot(man['objects'])
+    preview_open(man['objects'])
     print('klart: %d emotes (%d bilder totalt), %d lekredskap, %d vridna foremal'
           % (len(man['emotes']), n, len(man['yard']), len(man['objects'])))
 

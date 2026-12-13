@@ -9,13 +9,13 @@ export const TERM_DAYS = 8;
 // Schemat: lektion / rast / lunch. Lektionstid räknas mot kunskap.
 export const SCHEDULE = [
   { from: 7 * 60 + 40, to: 8 * 60 + 10, kind: 'arrive' },
-  { from: 8 * 60 + 10, to: 10 * 60, kind: 'lesson' },
-  { from: 10 * 60, to: 10 * 60 + 25, kind: 'break' },
-  { from: 10 * 60 + 25, to: 11 * 60 + 40, kind: 'lesson' },
+  { from: 8 * 60 + 10, to: 9 * 60, kind: 'lesson' },
+  { from: 9 * 60, to: 9 * 60 + 20, kind: 'break' },
+  { from: 9 * 60 + 20, to: 11 * 60 + 40, kind: 'lesson' },
   { from: 11 * 60 + 40, to: 12 * 60 + 25, kind: 'lunch' },
-  { from: 12 * 60 + 25, to: 14 * 60 + 10, kind: 'lesson' },
-  { from: 14 * 60 + 10, to: 14 * 60 + 20, kind: 'break' },
-  { from: 14 * 60 + 20, to: 15 * 60, kind: 'lesson' },
+  { from: 12 * 60 + 25, to: 14 * 60, kind: 'lesson' },
+  { from: 14 * 60, to: 14 * 60 + 25, kind: 'break' },
+  { from: 14 * 60 + 25, to: 15 * 60, kind: 'lesson' },
 ];
 export const periodAt = (min) => SCHEDULE.find((p) => min >= p.from && min < p.to) || { kind: 'home', from: DAY_END, to: 24 * 60 };
 

@@ -11,6 +11,17 @@ import { buy, restore, priceText, canBuy } from './shop.js';
 import { APP_STORE_ID, VERSION } from './config.js';
 import { uiImg } from './assets.js';
 import { drawWorld } from './render.js';
+import { appinfo, vidAppinfo } from './appupdate.js';
+
+// versionsraden: spelets version, appens bygge och om en uppdatering väntar på omstart
+const APP = { spel: VERSION, app: null, paket: null, vantar: null };
+const hamtaInfo = () => appinfo().then((i) => Object.assign(APP, i)).catch(() => {});
+hamtaInfo(); vidAppinfo(hamtaInfo);
+export function versionText() {
+  let s = t('Version {0}', APP.spel);
+  if (APP.app) s += ` · ${t('app {0}', APP.app)}`;
+  return s;
+}
 
 // «Fler spel från 8bitcat»: allt som är ute i App Store (2026-12-13), namnen på svenska och engelska och ikonerna i
 // img/more/<id>.jpg (ligger i appen, fungerar utan nät). Appen själv står aldrig här. bara = visas bara på det språket.
@@ -84,7 +95,8 @@ export function makeMenus(G) {
     y += 22;
     button(c, r.x, y, (r.w >> 1) - 2, 18, t('Integritet'), () => openUrl('https://8bitcat.github.io/school-tycoon/privacy.html'), { color: 'yellow', big: false });
     button(c, r.x + (r.w >> 1) + 2, y, (r.w >> 1) - 2, 18, t('Fler spel'), () => M.show('more'), { color: 'yellow', big: false, icon: 'games' });
-    text(c, `School Tycoon ${VERSION}`, r.x + (r.w >> 1), r.y + r.h - 6, { align: 'center', color: C.grey });
+    text(c, `School Tycoon · ${versionText()}`, r.x + (r.w >> 1), r.y + r.h - 6, { align: 'center', color: C.ink2 });
+    if (APP.vantar) text(c, t('Version {0} är hämtad – starta om appen', APP.vantar), r.x + (r.w >> 1), r.y + r.h - 15, { align: 'center', color: C.green });
   }
   function drawGift(c) {
     const r = panel(330, 176, t('Dagens belöning'));
@@ -207,7 +219,8 @@ export function makeStart(G) {
       const sn = gr ? streakNow() : gv.streak;
       if (sn > 0) { icon(c2, 'fire', x + 101, y + 3); text(c2, String(sn), x + 118, y + 9, { big: true, color: C.gold }); }
       void half;
-      text(c2, `v${VERSION}`, L0 + pw - 6, H - 16, { align: 'right', color: C.chalkDim });
+      text(c2, versionText(), L0 + (pw >> 1), H - 16, { align: 'center', color: C.chalk });
+      if (APP.vantar) text(c2, t('Version {0} är hämtad – starta om appen', APP.vantar), L0 + (pw >> 1), H - 26, { align: 'center', color: C.gold });
     });
   };
   return sc;

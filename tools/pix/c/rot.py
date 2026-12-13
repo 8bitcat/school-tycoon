@@ -296,6 +296,97 @@ def bench_back():
     return c
 
 
+# ================================================================ oppna skap 16 x 28
+def _locker_inside(c, x0, x1):
+    """Morkt innanmate mellan x0 och x1: hyllplan med bocker, en krok och en vaska pa botten."""
+    c.rect(x0, 4, x1, 23, OUT2); c.hl(x0, x1, 4, OUT)
+    c.hl(x0, x1, 10, W4)                                       # hyllplan
+    for x, (col, top) in zip(range(x0, x1 + 1), ((Y1, 7), (R1, 6), (TQ2, 7), (W2, 8))):
+        c.vl(x, top, 9, col)
+    c.px(min(x0 + 1, x1), 7, W1)
+    c.px(x1, 12, W4)                                           # krok
+    c.rect(x0, 19, x1, 23, PU2); c.hl(x0, x1, 19, PU1)         # vaska
+    if x1 - x0 >= 3:
+        c.hl(x0 + 1, x1 - 1, 18, PU2); c.hl(x0 + 1, x1 - 1, 21, PU1); c.px(x0 + 1, 22, Y1)
+    else:
+        c.px(x0, 18, PU2); c.px(x1, 21, Y1)
+
+
+def _locker_open(hi, mid, dk):
+    """Framifran: vanstra skapet stangt, hogra oppet. Dorren ar uppslagen mot oss och syns som en smal
+    panel (x 12-14) som hanger 2 px lagre an dorrhalet. Allt ryms inom x 1-14."""
+    c = C(16, 28)
+    c.rect(1, 1, 14, 2, hi)
+    c.rect(1, 3, 14, 25, mid); c.hl(1, 14, 3, dk)
+    c.vl(1, 4, 23, hi); c.vl(7, 4, 25, dk)
+    for y in (6, 8, 10):
+        c.hl(3, 5, y, dk)
+    c.rect(3, 13, 4, 13, W1)
+    c.px(6, 15, W2); c.px(6, 16, W4)
+    c.rect(1, 24, 14, 25, dk)
+    c.rect(1, 26, 2, 26, W5); c.rect(13, 26, 14, 26, W5)
+    _locker_inside(c, 8, 11)
+    # dorrens insida: ljus kant mot ljuset, mork ytterkant, en lapp och ett klistermarke
+    c.rect(12, 5, 14, 25, mid); c.vl(12, 5, 25, hi); c.vl(14, 5, 25, dk)
+    c.px(13, 5, hi)
+    c.px(13, 9, W1); c.px(13, 10, W2); c.px(13, 13, Y1)
+    c.outline()
+    return c
+
+
+def _locker_side_open(hi, mid, dk):
+    """Sidovy (framsidan at hoger): dorrhalet ar morkt (x 10-11) och dorren star uppslagen narmast oss
+    langs hogerkanten (x 12-14), 1-2 px lagre an halet. Allt ryms inom x 1-14."""
+    c = C(16, 28)
+    c.rect(1, 1, 14, 2, hi)
+    c.rect(1, 3, 14, 25, mid); c.hl(1, 14, 3, dk)
+    c.vl(1, 4, 23, hi)
+    c.hl(2, 9, 14, dk); c.hl(2, 9, 15, hi)
+    c.pts([(3, 6), (8, 6), (3, 22), (8, 22)], dk)
+    c.rect(1, 24, 14, 25, dk)
+    c.rect(1, 26, 2, 26, W5); c.rect(13, 26, 14, 26, W5)
+    _locker_inside(c, 10, 11)
+    # dorrens utsida, sedd snett: galler, etikett och handtag
+    c.rect(12, 5, 14, 25, mid); c.vl(12, 5, 25, hi); c.vl(14, 5, 25, dk)
+    c.px(13, 5, hi)
+    for y in (7, 9, 11):
+        c.px(13, y, dk)
+    c.px(13, 14, W1)
+    c.px(13, 17, W2); c.px(13, 18, W4)
+    c.outline()
+    return c
+
+
+@rot(16, 28)
+def locker_red_open():
+    return _locker_open(O1, R1, R2)
+
+
+@rot(16, 28)
+def locker_blue_open():
+    return _locker_open(B1, B2, B3)
+
+
+@rot(16, 28)
+def locker_green_open():
+    return _locker_open(G1, G2, G3)
+
+
+@rot(16, 28)
+def locker_red_side_open():
+    return _locker_side_open(O1, R1, R2)
+
+
+@rot(16, 28)
+def locker_blue_side_open():
+    return _locker_side_open(B1, B2, B3)
+
+
+@rot(16, 28)
+def locker_green_side_open():
+    return _locker_side_open(G1, G2, G3)
+
+
 def build():
     man = {}
     for name, fn, w, h, fw, fh in REG:

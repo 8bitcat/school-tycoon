@@ -54,6 +54,19 @@ export const LINES = {
   oops: ['Oj!'], again: ['Igen!'], jumpIn: ['Hoppa in!'],
   heja: ['Heja!'], swing: ['Wiii!', 'Högre!'], castle: ['Ett slott!'], swish: ['Swish!'], almost: ['Nästan!'],
   climb: ['Wiii!', 'Titta!'], queue: ['Snart?'], candy: ['Godis!'], bell: ['RIIING!'],
+  // kompisar och bråk
+  meet: ['Vill du vara kompis?', 'Ska vi leka?', 'Vad heter du?', 'Får jag vara med?'],
+  yes: ['Ja!', 'Gärna!', 'Okej!', 'Klart!'],
+  no: ['Nej!', 'Inte nu.'],
+  buddy: ['Kompis!', 'Bästis!', 'Vi är ett gäng!'],
+  fchat: ['Har du sett...?', 'Vet du vad?', 'Lyssna!', 'Imorgon då?', 'Kul!', 'Psst...'],
+  fwow: ['Va?!', 'Nej!', 'Seriöst?', 'Haha!'],
+  five: ['High five!', 'Gimme five!', 'Yes!'],
+  sing: ['La la la!', 'Dansa!'],
+  sorry: ['Förlåt!', 'Förlåt för innan.'],
+  okay: ['Det är lugnt!', 'Kompisar igen?'],
+  argue: ['Det var min plats!', 'Du fuskade!', 'Sluta!', 'Det var jag först!', 'Ge tillbaka!'],
+  pow: ['POW!', 'BONK!', 'KAPOW!', 'SMACK!', 'BAM!', 'ZONK!'],
 };
 // krämpornas beteende i klassrummet
 const COND_FX = {
@@ -72,7 +85,7 @@ const TRAIT_W = {   // vikter för lärarens påhitt under lektionen
 
 export function makeLife(sim) {
   const w = sim.w, S = sim.S;
-  const L = { t: 0, parts: [], later: [], fights: [], fightCd: 20, zones: new Map(), fixed: [], bell: 0, birds: [], birdT: 12, flies: null };
+  const L = { t: 0, parts: [], later: [], fights: [], open: new Set(), fightCd: 20, zones: new Map(), fixed: [], bell: 0, birds: [], birdT: 12, flies: null };
   const tr = (s, ...v) => sim.T(s, ...v);
   let nBub = 0;
   const MAXB = 12;
@@ -299,7 +312,8 @@ export function makeLife(sim) {
       const X = o.x * T, Y = o.y * T;
       const cells = [[24, 68], [24, 57], [24, 46], [24, 35], [24, 24], [24, 13], [24, 24], [24, 35], [24, 46], [24, 57], [24, 68]];
       if (s.cur === undefined || !pl[s.cur]) { s.cur = ps[0]; s.k = 0; s.pause = 0.4; }
-      for (const i of ps) { const base = slotPx(o, i); if (i !== s.cur) { put(s, pl[i], i, base[0], base[1], base, dt); pl[i].faceT = 'up'; pl[i].faceTT = 0.3; if (rnd() < dt * 0.15) say(pl[i], 'Heja!', { life: 1.2 }); } }
+      // de som väntar på sin tur studsar lite och hejar
+      for (const i of ps) { const base = slotPx(o, i); if (i !== s.cur) { put(s, pl[i], i, base[0], base[1], base, dt); pl[i].faceT = 'up'; pl[i].faceTT = 0.3; pl[i].hop = Math.max(0, Math.sin(L.t * 8 + i * 2.1)) * 2; if (rnd() < dt * 0.25) say(pl[i], pick(['Heja!', 'Bra!', 'Min tur sen!']), { life: 1.2 }); } }
       const a = pl[s.cur], base = slotPx(o, s.cur);
       if (s.pause > 0) { s.pause -= dt; put(s, a, s.cur, base[0], base[1], base, dt); return; }
       s.k += dt / 0.32;
@@ -400,23 +414,102 @@ export function makeLife(sim) {
   };
 
   // ---------- slagsmål på rasten ----------
-  function tryFight(a) {
-    if (L.fightCd > 0 || L.fights.length >= 2) return;
-    let best = null, bd = 2.3;
-    for (const b of sim.agents.values()) {
+  function tryFight(a, target = null) {
+    if (L.fightCd > 0 || L.fights.length >= 2) return false;
+    let best = target, bd = 2.3;
+    if (!best) for (const b of sim.agents.values()) {
       if (b === a || b.kind !== 's' || b.path || b.task || ['fight', 'patient', 'toilet', 'desk', 'home', 'play'].includes(b.goal)) continue;
       const d = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
       if (d < bd) { bd = d; best = b; }
     }
-    if (!best) return;
-    L.fightCd = 22 + rnd() * 20;
+    if (!best) return false;
+    L.fightCd = 14 + rnd() * 14; L.nFights = (L.nFights || 0) + 1;
     say(a, pick(LINES.fight), { force: true }); icon(best, 'e_anger');
     later(0.5, () => {
       if (a.path || best.path) return;
       for (const x of [a, best]) { sim.releaseSpot(x); x.path = null; x.goal = 'fight'; x.wait = 6 + rnd() * 4; x.think = 0; }
-      L.fights.push({ a, b: best, x: (a.x + best.x) / 2, y: (a.y + best.y) / 2, t: 0, staff: null, stop: 0 });
+      L.fights.push({ a, b: best, x: (a.x + best.x) / 2, y: (a.y + best.y) / 2, t: 0, staff: null, stop: 0, pow: 0.3 });
       sim.hooks.sound?.('fight');
     });
+    return true;
+  }
+
+  // ---------- kompisar ----------
+  // eleverna blir kompisar på rasterna (sparas i eleven: friends = id:n, foe = den man bråkat med)
+  const fr = (st) => (st.friends ||= []);
+  const areFriends = (a, b) => fr(a.ref).includes(b.ref.id);
+  function befriend(a, b) {
+    for (const [x, y] of [[a, b], [b, a]]) {
+      const l = fr(x.ref); if (!l.includes(y.ref.id)) { l.push(y.ref.id); if (l.length > 4) l.shift(); }
+      if (x.ref.foe === y.ref.id) x.ref.foe = 0;
+      x.ref.happy = clamp(x.ref.happy + 3, 0, 100);
+    }
+  }
+  function unfriend(a, b) {
+    for (const [x, y] of [[a, b], [b, a]]) { x.ref.friends = fr(x.ref).filter((i) => i !== y.ref.id); x.ref.foe = y.ref.id; }
+  }
+  const mid = (a, b) => { const [x1, y1] = head(a), [x2, y2] = head(b); return [(x1 + x2) / 2, (y1 + y2) / 2]; };
+  function hearts(a, b) {
+    const [x, y] = mid(a, b);
+    for (let i = 0; i < 3; i++) later(i * 0.18, () => floatIcon(x + (rnd() - 0.5) * 12, y + 2, emoteImg('e_heart'), { up: 14, life: 1.1 }));
+  }
+  // vad två kompisar gör när de möts
+  const FRIEND_ACTS = [
+    (a, b) => {   // high five: båda hoppar, stjärnor och en klapp
+      say(a, pick(LINES.five), { force: true });
+      later(0.45, () => { a.hopT = b.hopT = 0.35; const [x, y] = mid(a, b); burst(x, y + 8, 'dot', 7, { colors: ['#ffd95c', '#fff3a8', '#ffffff'], sp: 22, up: 16, life: 0.6 }); sayAt(x, y - 2, 'KLAPP!', { gold: true, life: 0.7 }); });
+    },
+    (a, b) => { say(a, pick(LINES.fchat), { force: true }); later(1.1, () => { say(b, pick(LINES.fwow), { force: true }); icon(b, 'e_exclaim'); }); },
+    (a, b) => { say(a, pick(LINES.laugh), { force: true }); a.hopT = 0.5; later(0.4, () => { say(b, pick(LINES.laugh), { force: true }); b.hopT = 0.5; }); },
+    (a, b) => { icon(a, 'e_heart'); icon(b, 'e_heart'); say(a, pick(LINES.buddy), { force: true }); hearts(a, b); },
+    (a, b) => {   // dansar och sjunger
+      say(a, pick(LINES.sing), { force: true }); a.shakeT = b.shakeT = 1.2;
+      for (let i = 0; i < 4; i++) later(i * 0.3, () => { const [x, y] = mid(a, b); floatIcon(x + (rnd() - 0.5) * 16, y, emoteImg('e_note'), { up: 12, life: 0.9 }); });
+    },
+    (a, b) => { say(a, 'Psst...', { force: true }); later(1, () => { icon(b, 'e_exclaim'); say(b, 'Va?!', { force: true }); b.hopT = 0.3; }); },
+  ];
+  function social(a, breakTime) {
+    if (L.t - (a.socT || -99) < 7) return;
+    let b = null, bd = 3.6;
+    for (const c of sim.agents.values()) {
+      if (c === a || c.kind !== 's' || c.path || c.hide || !['bench', 'wander', 'out', 'locker', 'vend', 'drink', 'admire'].includes(c.goal) || L.t - (c.socT || -99) < 7) continue;
+      const d = Math.abs(c.x - a.x) + Math.abs(c.y - a.y);
+      if (d < bd) { bd = d; b = c; }
+    }
+    if (!b) return;
+    a.socT = b.socT = L.t;
+    faceTo(a, b); faceTo(b, a);
+    if (areFriends(a, b)) { pick(FRIEND_ACTS)(a, b); a.ref.happy = clamp(a.ref.happy + 1, 0, 100); b.ref.happy = clamp(b.ref.happy + 1, 0, 100); return; }
+    const foes = a.ref.foe === b.ref.id || b.ref.foe === a.ref.id;
+    const grumpy = sim.unruly(a.ref) || sim.unruly(b.ref);
+    const r = rnd();
+    if (foes) {   // bråkat förut: bli sams eller bråka igen
+      if (r < 0.45) { say(a, pick(LINES.sorry), { force: true }); later(1.1, () => { say(b, pick(LINES.okay), { force: true }); icon(a, 'e_heart'); icon(b, 'e_heart'); hearts(a, b); befriend(a, b); }); }
+      else if (breakTime) { say(a, pick(LINES.argue), { force: true }); icon(b, 'e_anger'); later(0.9, () => tryFight(b, a)); }
+      return;
+    }
+    const outside = !inBuilding(w, Math.round(a.x), Math.round(a.y)) && !inBuilding(w, Math.round(b.x), Math.round(b.y));
+    if (breakTime && outside && sim.events?.snowFights() && r < 0.6) {   // snöbollskrig: kasta och träffa
+      say(a, pick(['Fånga!', 'Snöboll!', 'Haha!']), { force: true });
+      const [x0, y0] = head(a), [x1, y1] = head(b);
+      L.parts.push({ kind: 'snow', x: x0, y: y0, x0, y0, x1, y1, k: 0, dur: 0.5, life: 0.5, max: 0.5, vx: 0, vy: 0, g: 0 });
+      later(0.5, () => { burst(x1, y1 + 6, 'dot', 6, { colors: ['#ffffff', '#e6e0d4'], sp: 18, up: 10, life: 0.5 }); say(b, pick(['Träff!', 'Aj, kallt!', 'Hämnd!']), { force: true }); b.shakeT = 0.4; if (rnd() < 0.15) later(0.8, () => tryFight(b, a)); });
+      return;
+    }
+    if (breakTime && r < (grumpy ? 0.45 : sim.events?.snowFights() ? 0.3 : 0.18)) {   // gräl som kan bli slagsmål
+      say(a, pick(LINES.argue), { force: true }); icon(b, 'e_anger');
+      later(0.9, () => { if (rnd() < 0.7) tryFight(b, a); else say(b, 'Hmpf!', { force: true }); });
+      return;
+    }
+    if (r < 0.7) {   // nya kompisar
+      say(a, pick(LINES.meet), { force: true });
+      later(1.2, () => {
+        if (rnd() < 0.85) { say(b, pick(LINES.yes), { force: true }); later(0.6, () => { icon(a, 'e_heart'); icon(b, 'e_heart'); hearts(a, b); a.hopT = b.hopT = 0.3; befriend(a, b); }); }
+        else { say(b, pick(LINES.no), { force: true }); icon(a, 'e_rain'); }
+      });
+      return;
+    }
+    say(a, pick(LINES.chat), { life: 1.5 });
   }
   function tickFights(dt) {
     for (const f of L.fights) {
@@ -435,6 +528,14 @@ export function makeLife(sim) {
         }
       } else if ((f.stop -= dt) <= 0) { f.a.wait = Math.min(f.a.wait, 0.01); f.b.wait = Math.min(f.b.wait, 0.01); }
       if (rnd() < dt * 4) burst(f.x * T + 8 + (rnd() - 0.5) * 20, f.y * T + 8, 'dot', 2, { colors: ['#e6e0d4', '#c4bdb0'], sp: 16, life: 0.5 });
+      // som i tecknat: POW! och BONK! och stjärnor som flyger ur molnet
+      if ((f.pow -= dt) <= 0) {
+        f.pow = 0.45 + rnd() * 0.35;
+        const px = f.x * T + 8 + (rnd() - 0.5) * 26, py = f.y * T - 10 + (rnd() - 0.5) * 10;
+        sayAt(px, py, pick(LINES.pow), { gold: true, life: 0.5 });
+        burst(px, py + 10, 'dot', 4, { colors: ['#ffd95c', '#ffffff', '#d9493d'], sp: 26, up: 18, life: 0.5 });
+        if (rnd() < 0.5) floatIcon(px, py + 6, emoteImg('e_sparkle', L.t), { up: 18, life: 0.6 });
+      }
     }
     for (const f of L.fights.filter((x) => x.done)) {
       for (const x of [f.a, f.b]) {
@@ -442,6 +543,8 @@ export function makeLife(sim) {
         x.hide = false;
         if (sim.agents.has(x.id)) { icon(x, 'e_anger', { life: 1.4 }); x.ref.happy = clamp(x.ref.happy - 4, 0, 100); }
       }
+      unfriend(f.a, f.b);
+      if (f.staff) later(1.2, () => { say(f.a, pick(LINES.sorry), { force: true }); });
       say(pick([f.a, f.b]), 'Hmpf!', { force: true });
       if (!f.staff) { S.rep = clamp(S.rep - 0.15, 0, 100); sim.dropLitter(f.x, f.y); }
     }
@@ -492,8 +595,9 @@ export function makeLife(sim) {
         } else if (g === 'eat') { if (ch(0.04)) { icon(a, 'e_apple'); if (rnd() < 0.5) say(a, 'Mums!', { life: 1.2 }); } }
         else if (g === 'read') { if (ch(0.03)) icon(a, 'e_book'); }
         else if (g === 'bench' || g === 'wander' || g === 'out') {
-          if (ch(0.025)) say(a, pick(LINES.chat), { life: 1.5 });
-          if (breakTime && sim.unruly(st) && !roomAt(w, Math.round(a.x), Math.round(a.y)) && ch(0.02)) tryFight(a);
+          if (ch(breakTime || per.kind === 'arrive' ? 0.6 : 0.03)) social(a, breakTime);
+          else if (ch(0.015)) say(a, pick(LINES.chat), { life: 1.5 });
+          if (breakTime && sim.unruly(st) && ch(0.02)) tryFight(a);
         } else if (g === 'queue') { if (ch(0.008)) { say(a, 'Snart?', { life: 1.3 }); icon(a, 'e_sweat', { dx: 8 }); } }
       } else {
         const p = a.ref;
@@ -521,17 +625,48 @@ export function makeLife(sim) {
       }
     }
     // lekarna
-    for (const o of zoneList()) { const s = zstate(o); s.t += dt; ZONE[o.yard]?.(o, s, players(o), dt); }
+    for (const o of zoneList()) {
+      const s = zstate(o), pl = players(o); s.t += dt; ZONE[o.yard]?.(o, s, pl, dt);
+      // de som leker ihop blir kompisar – eller blir osams om vem som fuskade
+      const ps = pl.filter(Boolean);
+      // den som just kommit fram hälsar på de andra – rasterna är korta, så det första mötet räknas
+      const seen = s.seen || (s.seen = new Set()), fresh = ps.find((x) => !seen.has(x.id));
+      for (const id of seen) if (!ps.some((x) => x.id === id)) seen.delete(id);
+      for (const x of ps) seen.add(x.id);
+      if (fresh && ps.length >= 2) s.soc = Math.min(s.soc ?? 9, 0.6 + rnd() * 0.6);
+      if (ps.length >= 2 && (s.soc = (s.soc ?? 1 + rnd() * 1.5) - dt) <= 0) {
+        s.soc = 1.6 + rnd() * 2.2;
+        const a = fresh || pick(ps), b = pick(ps.filter((x) => x !== a));
+        if (!areFriends(a, b) && rnd() < 0.75) { say(a, pick(['Bra spelat!', 'Du är bra!', 'Kompis?']), { force: true }); later(0.8, () => { say(b, pick(LINES.yes), { force: true }); icon(a, 'e_heart'); icon(b, 'e_heart'); hearts(a, b); befriend(a, b); }); }
+        else if (areFriends(a, b)) { say(a, pick(LINES.five), { force: true }); later(0.4, () => { a.hopT = b.hopT = 0.35; const [x, y] = mid(a, b); sayAt(x, y - 2, 'KLAPP!', { gold: true, life: 0.7 }); }); }
+        else if (breakTime) { say(a, pick(['Du fuskade!', 'Det var ut!', 'Min tur!']), { force: true }); icon(b, 'e_anger'); later(0.9, () => { if (rnd() < 0.6) tryFight(b, a); else say(b, 'Hmpf!', { force: true }); }); }
+      }
+    }
     // slagsmål
+    for (const o of L.open) { o.openT -= dt; if (o.openT <= 0 || !w.objs.has(o.id)) { o.openT = 0; L.open.delete(o); } }
     L.fightCd -= dt * spd;
+    if (breakTime && L.fightPlan > 0 && (L.fightPlan -= dt) <= 0) {
+      L.fightPlan = 0.5;   // försök igen om en halv sekund om ingen står nära någon
+      const idle = [...sim.agents.values()].filter((x) => x.kind === 's' && !x.path && !x.hide && !x.task && ['wander', 'out', 'bench', 'play', 'locker', 'vend', 'drink'].includes(x.goal)).sort(() => rnd() - 0.5);
+      outer: for (const a of idle) for (const b of idle) {
+        if (a === b || areFriends(a, b) || Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 4) continue;
+        faceTo(a, b); faceTo(b, a);
+        say(a, pick(LINES.argue), { force: true }); icon(b, 'e_anger');
+        later(0.9, () => { L.fightCd = 0; tryFight(b, a); });
+        L.fightsLeft--; L.fightPlan = L.fightsLeft > 0 ? 3 + rnd() * 3 : 0;
+        break outer;
+      }
+    }
+    if (!breakTime) L.fightPlan = 0;
     tickFights(dt);
     // planerade småhändelser
     for (const e of L.later) e.t -= dt;
     const due = L.later.filter((e) => e.t <= 0); L.later = L.later.filter((e) => e.t > 0);
-    for (const e of due) { try { e.f(); } catch { /* figuren kan ha gått hem */ } }
+    for (const e of due) { try { e.f(); } catch (err) { if (window.__lifeDebug) console.log('later-fel', String(err.stack || err)); } }   // figuren kan ha gått hem
     // partiklar
     for (const q of L.parts) {
       q.life -= dt;
+      if (q.kind === 'snow') { q.k += dt / q.dur; const k = Math.min(1, q.k); q.x = lerp(q.x0, q.x1, k); q.y = lerp(q.y0, q.y1, k) - Math.sin(Math.PI * k) * 12; continue; }
       if (q.kind === 'plane') {
         q.k += dt / q.dur; const k = Math.min(1, q.k);
         q.x = lerp(q.x0, q.x1, k); q.y = lerp(q.y0, q.y1, k) - Math.sin(Math.PI * k) * 10;
@@ -575,6 +710,12 @@ export function makeLife(sim) {
         if (rnd() < 0.45) say(a, pick(['Godis!', 'Mums!', 'Chips!', 'Kaching!']), { life: 1.3 });
         if (L.t - (L.coinT || -9) > 1.2) { L.coinT = L.t; sim.sfx?.('coin'); }
       }
+      else if (a.goal === 'locker') {   // skåpdörren öppnas en stund
+        const o = [...w.objs.values()].find((q) => q.spots?.includes(a.spot));
+        if (o) { o.openT = 1.6; L.open.add(o); }
+        if (rnd() < 0.3) say(a, pick(['Var är min bok?', 'Klonk!', 'Gympapåsen!', 'Hittade den!']), { life: 1.3 });
+        else if (rnd() < 0.3) icon(a, 'e_book');
+      } else if (a.goal === 'admire') { say(a, pick(['Wow!', 'Snygg pokal!', 'Vi vann!']), { life: 1.4 }); icon(a, 'e_sparkle'); }
       else if (a.goal === 'drink') { const [x, y] = head(a); burst(x, y + 6, 'dot', 4, { colors: ['#a6d8f0', '#5fa8e0'], sp: 10, up: 14, g: 50, life: 0.5 }); }
       else if (a.goal === 'play' && rnd() < 0.25) icon(a, pick(['e_sparkle', 'e_heart']));
     } else if (a.goal === 'duty') { say(a, 'Priiip!', { force: true }); icon(a, 'e_whistle', { dx: 9 }); }
@@ -589,6 +730,9 @@ export function makeLife(sim) {
     L.bell = 1.8;
     sayAt((w.bx + w.bw / 2) * T, w.by * T - 14, 'RIIING!', { gold: true, life: 1.6 });
     if (per.kind === 'break' || per.kind === 'lunch') {
+      // de flesta raster blir det ett bråk någonstans (snödag: två)
+      const snow = sim.events?.snowFights();
+      L.fightPlan = rnd() < (snow ? 1 : 0.7) ? 1.5 + rnd() * 4 : 0; L.fightsLeft = snow ? 2 : 1;
       const kids = [...sim.agents.values()].filter((a) => a.kind === 's').sort(() => rnd() - 0.5).slice(0, 4);
       kids.forEach((k, i) => later(0.2 + i * 0.25, () => say(k, pick(per.kind === 'lunch' ? LINES.lunch : LINES.recess), { force: true })));
     } else if (per.kind === 'lesson') {
@@ -601,6 +745,13 @@ export function makeLife(sim) {
   // ---------- ritning ----------
   // marken under lekarna (direkt efter golvet)
   function ground(ctx) {
+    // snödag: ett vitt täcke på gräset utanför skolan
+    if (sim.events?.snowy()) {
+      ctx.fillStyle = 'rgba(251,247,239,0.55)';
+      const bx0 = w.bx * T, by0 = w.by * T - 4, bx1 = (w.bx + w.bw) * T, by1 = (w.by + w.bh) * T + 2;
+      ctx.fillRect(0, 0, w.W * T, by0); ctx.fillRect(0, by1, w.W * T, w.H * T - by1);
+      ctx.fillRect(0, by0, bx0 - 4, by1 - by0); ctx.fillRect(bx1 + 4, by0, w.W * T - bx1 - 4, by1 - by0);
+    }
     for (const o of zoneList()) GROUND[o.yard]?.(ctx, o);
   }
   // saker som ska djupsorteras med figurerna: mål, ställningar, korgen, matsalspersonalen, slagsmålsmoln
@@ -626,6 +777,15 @@ export function makeLife(sim) {
   }
   // ovanpå allt utom bubblorna: bollar, partiklar, fjärilar, fåglar, skolklockan
   function top(ctx) {
+    // snöflingor över hela tomten
+    if (sim.events?.snowy()) {
+      const Wp = w.W * T, Hp = w.H * T, n = Math.floor(w.W * w.H / 5);
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < n; i++) {
+        const sp = 10 + (i % 5) * 4, x = (i * 97.3 + Math.sin(L.t * 0.8 + i) * 6 + L.t * 4) % Wp, y = (i * 53.7 + L.t * sp) % Hp;
+        ctx.fillRect(Math.round(x), Math.round(y), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
+      }
+    }
     for (const o of zoneList()) {
       const s = L.zones.get(o.id);
       if (!s || !s.ballOn || !s.ball) continue;
@@ -635,6 +795,7 @@ export function makeLife(sim) {
     }
     for (const q of L.parts) {
       const a = Math.min(1, q.life / (q.max * 0.4));
+      if (q.kind === 'snow') { ctx.fillStyle = C.ink; ctx.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 2, 5, 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 3, 3); continue; }
       if (q.kind === 'plane') { const im = emoteImg('e_plane'); if (im) { if (q.x1 < q.x0) { ctx.save(); ctx.translate(Math.round(q.x) + 4, 0); ctx.scale(-1, 1); ctx.drawImage(im, -4, Math.round(q.y) - 3); ctx.restore(); } else ctx.drawImage(im, Math.round(q.x) - 4, Math.round(q.y) - 3); } else { ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 1, 5, 2); ctx.fillStyle = C.ink; ctx.fillRect(Math.round(q.x) - 2, Math.round(q.y) + 1, 5, 1); } continue; }
       if (q.kind === 'img') { if (q.img) { ctx.globalAlpha = a; ctx.drawImage(q.img, Math.round(q.x - q.img.width / 2), Math.round(q.y - q.img.height)); ctx.globalAlpha = 1; } continue; }
       ctx.globalAlpha = a; ctx.fillStyle = q.color; ctx.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); ctx.globalAlpha = 1;

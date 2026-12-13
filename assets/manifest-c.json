@@ -185,6 +185,48 @@
       "h": 16,
       "fw": 2,
       "fh": 1
+    },
+    "locker_red_open": {
+      "file": "objects_rot/locker_red_open.png",
+      "w": 16,
+      "h": 28,
+      "fw": 1,
+      "fh": 1
+    },
+    "locker_blue_open": {
+      "file": "objects_rot/locker_blue_open.png",
+      "w": 16,
+      "h": 28,
+      "fw": 1,
+      "fh": 1
+    },
+    "locker_green_open": {
+      "file": "objects_rot/locker_green_open.png",
+      "w": 16,
+      "h": 28,
+      "fw": 1,
+      "fh": 1
+    },
+    "locker_red_side_open": {
+      "file": "objects_rot/locker_red_side_open.png",
+      "w": 16,
+      "h": 28,
+      "fw": 1,
+      "fh": 1
+    },
+    "locker_blue_side_open": {
+      "file": "objects_rot/locker_blue_side_open.png",
+      "w": 16,
+      "h": 28,
+      "fw": 1,
+      "fh": 1
+    },
+    "locker_green_side_open": {
+      "file": "objects_rot/locker_green_side_open.png",
+      "w": 16,
+      "h": 28,
+      "fw": 1,
+      "fh": 1
     }
   }
 }

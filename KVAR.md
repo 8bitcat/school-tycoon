@@ -5,7 +5,9 @@
    - `cd D:\GamesProjects\ai-ljud && venv-ace\Scripts\python.exe st_valj.py auto` (väljer och kodar till
      `school-tycoon\audio\sfx\*.m4a` och `audio\music\dag.m4a`, `meny.m4a`), sedan `st_valj.py kontroll`.
    - Ta bort raden «School-ljud» i KO.md och skriv «din tur» till nästa.
-   - Släpp som självuppdatering: `node tools/slapp.mjs 1.1.1 "Musik och ljud"` (webben + appen, inget nytt bygge).
+   - Släpp som självuppdatering: `node tools/slapp.mjs 1.1.2 "Musik och ljud"` (webben + appen, inget nytt bygge).
 2. **Cafe Tycoon i «Fler spel»** när det är ute (id 6846571385, ikon i img/more/).
 3. **Efter godkännande:** kolla statistiken för `school-tycoon` på stats.8bitcat.io (intro_klar, forsta_vinst, termin1_klar).
-4. **1.1.0 släppt 13 dec** (självuppdatering, commit 065032c): livet i skolan, skolgården, större klassrum, köpa bänkar, vrida rum och saker, snackpengar. Prov: `node tools/liv-prov.mjs <mapp>` och `node tools/rum-prov.mjs <mapp>`. Släpps med `node tools/slapp.mjs 1.1.0 "Livet i skolan och skolgården"`. AI-ljuden släpps nu som 1.1.1 (inte 1.0.1).
+4. **1.1.0 släppt 13 dec** (självuppdatering, commit 065032c): livet i skolan, skolgården, större klassrum, köpa bänkar, vrida rum och saker, snackpengar. Prov: `node tools/liv-prov.mjs <mapp>` och `node tools/rum-prov.mjs <mapp>`. Släpps med `node tools/slapp.mjs 1.1.0 "Livet i skolan och skolgården"`. AI-ljuden släpps nu som 1.1.2.
+5. **1.1.1** (13 dec): kompisar, slagsmål på rasten, skåpen används, önskemål och händelsekort, versionsraden, nya rasttider. Prov: `node tools/handelse-prov.mjs <mapp>`.
+6. **Nästa (1.2):** skolbuss som stannar vid busshållplatsen (skakar, avgaser, barn i fönstren, kliver av och på), elever som går och cyklar till skolan, cykelställ, väg. Sedan högstadium/gymnasium och universitet med äldre elever, större aulor och professorer vid tavlan.

@@ -304,6 +304,8 @@ function spotsFor(w, o) {
     case 'reading_table': add(o.x, o.y, 'sit', 'up', 'read'); add(o.x + 1, o.y, 'sit', 'up', 'read'); break;
     case 'bookshelf_tall': if (o.room) front('read'); break;
     case 'bench': for (let y = o.y; y < o.y + o.fh; y++) for (let x = o.x; x < o.x + o.fw; x++) add(x, y, 'sit', dir, 'sitbench'); break;
+    case 'locker_red': case 'locker_blue': case 'locker_green': front('locker'); break;
+    case 'trophy_case': if (o.deco) front('admire'); break;
     case 'vending': {   // tre köplatser: rakt framför och snett framför (en liten kö)
       front('vend');
       const [sx, sy] = fy ? [1, 0] : [0, 1];
