@@ -1,0 +1,214 @@
+// Ritar skolan: golv, väggrader, tunna väggar, möbler och figurer i djupordning, pratbubblor, byggrutan.
+import { T, floorAt, roomAt, isBuildingWall, inBuilding, idx } from './world.js';
+import { ROOMS, CONDITIONS, DAY_END, GRADE_COLOR, gradeOf } from './data.js';
+import { floorImg, wallImg, objImg, objDef, charImg, iconImg, uiDef } from './assets.js';
+import { text, C } from './ui.js';
+
+const FLOOR_FALL = { corridor: '#e6e0d4', wood: '#d9a066', carpet_blue: '#3b6fc2', carpet_green: '#6cc05a', carpet_red: '#d9493d', tile_white: '#fbf7ef', tile_blue: '#5fa8e0', checker: '#3aa89a', lab: '#c4bdb0', staff: '#ee7b3a', grass: '#6cc05a', paving: '#c4bdb0' };
+const ROW = { down: 0, up: 1, right: 2, left: 2 };
+
+function drawFloor(ctx, w, x, y) {
+  const name = floorAt(w, x, y);
+  const im = floorImg(name, x, y);
+  if (im) ctx.drawImage(im, x * T, y * T);
+  else { ctx.fillStyle = FLOOR_FALL[name] || '#888'; ctx.fillRect(x * T, y * T, T, T); }
+}
+function wallFace(ctx, name, x, y) {
+  const im = wallImg(name);
+  if (im) ctx.drawImage(im, x * T, y * T);
+  else { ctx.fillStyle = '#e6e0d4'; ctx.fillRect(x * T, y * T, T, T); ctx.fillStyle = '#615a52'; ctx.fillRect(x * T, y * T, T, 3); }
+}
+// tunn vägg ovanifrån: lodrät (x i px, y0..y1) eller vågrät
+function thinV(ctx, x, y0, y1, col = '#c4bdb0') { ctx.fillStyle = C.ink; ctx.fillRect(x - 2, y0, 4, y1 - y0); ctx.fillStyle = col; ctx.fillRect(x - 1, y0, 2, y1 - y0); }
+function thinH(ctx, x0, x1, y, col = '#c4bdb0') { ctx.fillStyle = C.ink; ctx.fillRect(x0, y - 4, x1 - x0, 5); ctx.fillStyle = col; ctx.fillRect(x0, y - 3, x1 - x0, 2); ctx.fillStyle = '#948c80'; ctx.fillRect(x0, y - 1, x1 - x0, 1); }
+
+export function drawWorld(ctx, sim, cam, view, opt = {}) {
+  const w = sim.w, t = sim.t;
+  const x0 = Math.max(0, Math.floor(cam.x / T)), y0 = Math.max(0, Math.floor(cam.y / T));
+  const x1 = Math.min(w.W - 1, Math.ceil((cam.x + view.w) / T)), y1 = Math.min(w.H - 1, Math.ceil((cam.y + view.h) / T) + 1);
+  // 1. golv
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawFloor(ctx, w, x, y);
+  // skräp
+  for (const [k, v] of w.litter) {
+    const x = k % w.W, y = (k / w.W) | 0;
+    if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+    ctx.fillStyle = '#fbf7ef'; ctx.fillRect(x * T + 4, y * T + 9, 3, 2); ctx.fillStyle = '#d9493d'; ctx.fillRect(x * T + 9, y * T + 6, 2, 3);
+    if (v > 0.6) { ctx.fillStyle = '#ffd95c'; ctx.fillRect(x * T + 6, y * T + 12, 3, 2); }
+  }
+  // 2. väggrader: byggnadens norra vägg och varje rums översta rad
+  for (let x = w.bx; x < w.bx + w.bw; x++) {
+    if (roomAt(w, x, w.by)) continue;
+    wallFace(ctx, 'wall_corridor', x, w.by);
+  }
+  for (const r of w.rooms.values()) {
+    const def = ROOMS[r.type];
+    for (let x = r.x; x < r.x + r.w; x++) {
+      if (r.door.y === r.y && r.door.x === x) { wallFace(ctx, def.wall, x, r.y); wallFace(ctx, 'wall_door_open', x, r.y); continue; }
+      wallFace(ctx, def.wall, x, r.y);
+    }
+  }
+  // väggföremål
+  for (const o of w.objs.values()) {
+    if (!o.wall) continue;
+    const im = objImg(o.key, t) || (o.key === 'wall_window' ? wallImg('wall_window') : null);
+    if (im) ctx.drawImage(im, o.x * T, o.y * T + T - im.height);
+    else { ctx.fillStyle = '#5c3524'; ctx.fillRect(o.x * T + 2, o.y * T + 3, o.fw * T - 4, 10); }
+  }
+  // korridorens fönster
+  for (let x = w.bx + 1; x < w.bx + w.bw - 1; x += 4) if (!roomAt(w, x, w.by) && ![...w.objs.values()].some((o) => o.wall && o.y === w.by && x >= o.x && x < o.x + o.fw)) wallFace(ctx, 'wall_window', x, w.by);
+  // 3. tunna väggar
+  for (const r of w.rooms.values()) {
+    const d = r.door, px0 = r.x * T, px1 = (r.x + r.w) * T, py0 = (r.y + 1) * T, py1 = (r.y + r.h) * T;
+    const side = (x, isDoorSide, dy) => {
+      if (!isDoorSide) { thinV(ctx, x, py0 - 2, py1); return; }
+      thinV(ctx, x, py0 - 2, dy * T); thinV(ctx, x, (dy + 1) * T, py1);
+      ctx.fillStyle = '#8f5a32'; ctx.fillRect(x - 2, dy * T, 4, 2); ctx.fillRect(x - 2, (dy + 1) * T - 2, 4, 2);
+    };
+    side(px0 + 2, d.x === r.x && d.ox < r.x, d.y);
+    side(px1 - 2, d.x === r.x + r.w - 1 && d.ox > d.x, d.y);
+    if (d.oy > d.y && d.y === r.y + r.h - 1) {
+      thinH(ctx, px0, d.x * T, py1); thinH(ctx, (d.x + 1) * T, px1, py1);
+      ctx.fillStyle = '#8f5a32'; ctx.fillRect(d.x * T, py1 - 4, 2, 5); ctx.fillRect((d.x + 1) * T - 2, py1 - 4, 2, 5);
+    } else thinH(ctx, px0, px1, py1);
+  }
+  // byggnadens ytterväggar (väster, öster, söder med ingången)
+  const bx0 = w.bx * T, bx1 = (w.bx + w.bw) * T, by0 = w.by * T, by1 = (w.by + w.bh) * T;
+  const brick = '#a8323a';
+  ctx.fillStyle = C.ink; ctx.fillRect(bx0 - 4, by0, 4, by1 - by0); ctx.fillRect(bx1, by0, 4, by1 - by0);
+  ctx.fillStyle = brick; ctx.fillRect(bx0 - 3, by0, 2, by1 - by0); ctx.fillRect(bx1 + 1, by0, 2, by1 - by0);
+  ctx.fillStyle = C.ink; ctx.fillRect(bx0 - 4, by1 - 1, w.ex * T - bx0 + 4, 5); ctx.fillRect((w.ex + 1) * T, by1 - 1, bx1 - (w.ex + 1) * T + 4, 5);
+  ctx.fillStyle = brick; ctx.fillRect(bx0 - 3, by1, w.ex * T - bx0 + 3, 2); ctx.fillRect((w.ex + 1) * T, by1, bx1 - (w.ex + 1) * T + 3, 2);
+  ctx.fillStyle = '#8f5a32'; ctx.fillRect(w.ex * T - 2, by1 - 6, 3, 9); ctx.fillRect((w.ex + 1) * T - 1, by1 - 6, 3, 9);
+  // takkant ovanför väggraden
+  ctx.fillStyle = C.ink; ctx.fillRect(bx0 - 4, by0 - 4, bx1 - bx0 + 8, 4); ctx.fillStyle = brick; ctx.fillRect(bx0 - 3, by0 - 3, bx1 - bx0 + 6, 2);
+
+  // 4. möbler och figurer i djupordning
+  const list = [];
+  for (const o of w.objs.values()) {
+    if (o.wall) continue;
+    if (o.x + o.fw < x0 - 1 || o.x > x1 + 1 || o.y > y1 + 1 || o.y + o.fh < y0 - 2) continue;
+    list.push({ k: (o.y + o.fh) * T, o });
+  }
+  for (const a of sim.agents.values()) {
+    if (a.x < x0 - 1 || a.x > x1 + 1 || a.y < y0 - 1 || a.y > y1 + 2) continue;
+    list.push({ k: (a.y + 1) * T + 0.5, a });
+  }
+  list.sort((p, q) => p.k - q.k);
+  for (const it of list) {
+    if (it.o) drawObj(ctx, it.o, t, opt);
+    else drawAgent(ctx, it.a, sim, opt);
+  }
+  // 5. bubblor ovanpå allt
+  for (const a of sim.agents.values()) {
+    if (a.kind !== 's') continue;
+    const st = a.ref;
+    if (!st.cond) continue;
+    const bx = Math.round(a.x * T), by = Math.round(a.y * T) - 22;
+    bubble(ctx, bx, by, st.cond.diag ? CONDITIONS[st.cond.id].icon : null, t);
+  }
+  if (opt.showGrades) {
+    for (const a of sim.agents.values()) {
+      if (a.kind !== 's') continue;
+      const g = gradeOf(a.ref.know), gx = Math.round(a.x * T) + 4, gy = Math.round(a.y * T) - 6;
+      ctx.fillStyle = C.ink; ctx.fillRect(gx - 1, gy - 1, 7, 8); ctx.fillStyle = GRADE_COLOR[g]; ctx.fillRect(gx, gy, 5, 6);
+      text(ctx, g, gx + 1, gy + 1, { color: '#fff' });
+    }
+  }
+  for (const f of sim.floats) text(ctx, f.text, Math.round(f.x * T + 8), Math.round(f.y * T), { align: 'center', color: f.color, shadow: C.ink });
+  // kvällsdunkel
+  const S = sim.S;
+  let dark = 0;
+  if (S.phase === 'night') dark = 0.55 - Math.abs(sim.night - 0.7) / 0.7 * 0.55 + 0.25;
+  else if (S.min > DAY_END) dark = Math.min(0.35, (S.min - DAY_END) / 50 * 0.35);
+  if (dark > 0) { ctx.fillStyle = `rgba(20,16,40,${dark.toFixed(3)})`; ctx.fillRect(cam.x, cam.y, view.w + T, view.h + T); }
+}
+
+function drawObj(ctx, o, t, opt) {
+  const im = objImg(o.key, t);
+  const bx = o.x * T, bottom = (o.y + o.fh) * T;
+  if (im) ctx.drawImage(im, bx + ((o.fw * T - im.width) >> 1), bottom - im.height);
+  else {
+    ctx.fillStyle = C.ink; ctx.fillRect(bx + 1, bottom - 14, o.fw * T - 2, 13);
+    ctx.fillStyle = '#b87a45'; ctx.fillRect(bx + 2, bottom - 13, o.fw * T - 4, 11);
+  }
+  if (opt.selObj === o.id) { ctx.strokeStyle = C.gold; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, (o.y) * T + 0.5, o.fw * T - 1, o.fh * T - 1); }
+}
+
+function drawAgent(ctx, a, sim, opt) {
+  const p = a.ref;
+  const sprite = p.sprite;
+  const im = charImg(sprite);
+  let col = 0;
+  const moving = !!a.path;
+  if (moving) { const ph = Math.floor((a.walk || 0) * 1.6) % 4; col = [1, 0, 2, 0][ph]; }
+  else if (a.pose === 'sit' || a.pose === 'lie' || (a.spot && ['teach', 'treat', 'research'].includes(a.spot.use) && a.kind === 'p' && a.pose === 'sit')) col = 3;
+  if (!moving && a.pose === 'stand' && a.kind === 'p' && a.spot && ['treat', 'research'].includes(a.spot.use)) col = 3;
+  const face = a.face || 'down';
+  const row = ROW[face];
+  let x = Math.round(a.x * T), y = Math.round(a.y * T) + T - 24;
+  if (a.pose === 'sit' && !moving) y -= 3;
+  if (a.pose === 'lie' && !moving) y -= 6;
+  // skugga
+  ctx.fillStyle = 'rgba(43,29,46,0.25)'; ctx.fillRect(x + 4, Math.round(a.y * T) + T - 3, 8, 2);
+  if (im) {
+    if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * 24, 16, 24, 0, 0, 16, 24); ctx.restore(); }
+    else ctx.drawImage(im, col * 16, row * 24, 16, 24, x, y, 16, 24);
+  } else {
+    ctx.fillStyle = C.ink; ctx.fillRect(x + 4, y + 4, 8, 19);
+    ctx.fillStyle = a.kind === 's' ? '#5fa8e0' : '#d9493d'; ctx.fillRect(x + 5, y + 12, 6, 10);
+    ctx.fillStyle = '#f6c9a3'; ctx.fillRect(x + 5, y + 5, 6, 6);
+  }
+  if (opt.selAgent === a.id) {
+    ctx.fillStyle = C.gold; ctx.fillRect(x + 6, y - 5, 4, 1); ctx.fillRect(x + 7, y - 4, 2, 2);
+  }
+  // personal som är trött: zzz
+  if (a.kind === 'p' && p.energy < 0.3 && Math.floor(sim.t * 2) % 2) text(ctx, 'Z', x + 12, y - 2, { color: C.blue });
+}
+
+function bubble(ctx, x, y, iconName, t) {
+  const bob = Math.round(Math.sin(t * 3 + x) * 1);
+  y += bob;
+  const def = uiDef('bubble');
+  if (def?.img) {
+    const im = def.img, s = def.slice || 5, W = 18, H = 17;
+    // enkel 9-slice med spets: rita hela bilden uttöjd i mitten
+    ctx.drawImage(im, 0, 0, s, s, x - 1, y, s, s);
+    ctx.drawImage(im, im.width - s, 0, s, s, x + W - 1 - s, y, s, s);
+    ctx.drawImage(im, 0, im.height - s, s, s, x - 1, y + H - s, s, s);
+    ctx.drawImage(im, im.width - s, im.height - s, s, s, x + W - 1 - s, y + H - s, s, s);
+    ctx.drawImage(im, s, 0, im.width - 2 * s, s, x - 1 + s, y, W - 2 * s, s);
+    ctx.drawImage(im, s, im.height - s, im.width - 2 * s, s, x - 1 + s, y + H - s, W - 2 * s, s);
+    ctx.drawImage(im, 0, s, s, im.height - 2 * s, x - 1, y + s, s, H - 2 * s);
+    ctx.drawImage(im, im.width - s, s, s, im.height - 2 * s, x + W - 1 - s, y + s, s, H - 2 * s);
+    ctx.drawImage(im, s, s, im.width - 2 * s, im.height - 2 * s, x - 1 + s, y + s, W - 2 * s, H - 2 * s);
+  } else {
+    ctx.fillStyle = C.ink; ctx.fillRect(x - 1, y, 18, 15); ctx.fillStyle = '#fff'; ctx.fillRect(x, y + 1, 16, 13);
+    ctx.fillStyle = C.ink; ctx.fillRect(x + 7, y + 15, 3, 2);
+  }
+  if (iconName) { const im = iconImg(iconName); if (im) ctx.drawImage(im, x + 2, y + 2); }
+  else text(ctx, '?', x + 8, y + 4, { big: true, align: 'center', color: C.red });
+}
+
+// byggrutan (spöket) när ett rum placeras
+export function drawGhost(ctx, g, ok, t) {
+  const x = g.x * T, y = g.y * T, w = g.w * T, h = g.h * T;
+  ctx.fillStyle = ok ? 'rgba(108,192,90,0.35)' : 'rgba(217,73,61,0.35)';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = ok ? 'rgba(62,143,74,0.5)' : 'rgba(168,50,58,0.5)';
+  ctx.fillRect(x, y, w, T);    // väggraden
+  const blink = Math.floor(t * 4) % 2 ? C.gold : '#fff';
+  ctx.fillStyle = blink;
+  ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
+  // dörren
+  if (ok && g.door) { ctx.fillStyle = '#8f5a32'; ctx.fillRect(g.door.x * T + 4, g.door.y * T + 4, 8, 8); }
+  // handtaget i hörnet (ändra storlek)
+  ctx.fillStyle = C.ink; ctx.fillRect(x + w - 9, y + h - 9, 10, 10); ctx.fillStyle = C.gold; ctx.fillRect(x + w - 8, y + h - 8, 8, 8);
+  ctx.fillStyle = C.ink; ctx.fillRect(x + w - 6, y + h - 4, 5, 1); ctx.fillRect(x + w - 4, y + h - 6, 1, 5);
+}
+export function drawTileCursor(ctx, x, y, fw, ok, t) {
+  ctx.fillStyle = ok ? 'rgba(108,192,90,0.45)' : 'rgba(217,73,61,0.45)';
+  ctx.fillRect(x * T, y * T, fw * T, T);
+  const def = uiDef('cursor_tile');
+  if (def?.img) for (let i = 0; i < fw; i++) ctx.drawImage(def.img, (x + i) * T, y * T);
+}
+export { inBuilding, isBuildingWall, idx };

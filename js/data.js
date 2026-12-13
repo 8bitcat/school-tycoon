@@ -1,0 +1,191 @@
+// School Tycoon – spelets innehåll: rum, inredning, krämpor, personal, forskning och banorna (skolorna).
+// Allt som går att balansera ligger här. Texterna är svenska nycklar som i18n.js översätter.
+
+// ---------- tid ----------
+// En skoldag går 07:40–15:00 (+ hemgång). 1× = 6 spelminuter per sekund → en dag ≈ 80 s.
+export const DAY_START = 7 * 60 + 40, DAY_END = 15 * 60;
+export const MIN_PER_SEC = 6;
+export const TERM_DAYS = 8;
+// Schemat: lektion / rast / lunch. Lektionstid räknas mot kunskap.
+export const SCHEDULE = [
+  { from: 7 * 60 + 40, to: 8 * 60 + 10, kind: 'arrive' },
+  { from: 8 * 60 + 10, to: 10 * 60, kind: 'lesson' },
+  { from: 10 * 60, to: 10 * 60 + 25, kind: 'break' },
+  { from: 10 * 60 + 25, to: 11 * 60 + 40, kind: 'lesson' },
+  { from: 11 * 60 + 40, to: 12 * 60 + 25, kind: 'lunch' },
+  { from: 12 * 60 + 25, to: 14 * 60 + 10, kind: 'lesson' },
+  { from: 14 * 60 + 10, to: 14 * 60 + 20, kind: 'break' },
+  { from: 14 * 60 + 20, to: 15 * 60, kind: 'lesson' },
+];
+export const periodAt = (min) => SCHEDULE.find((p) => min >= p.from && min < p.to) || { kind: 'home', from: DAY_END, to: 24 * 60 };
+
+// ---------- ekonomi ----------
+export const ECON = {
+  skolpeng: 34,          // kr per elev och dag (staten betalar)
+  gradeBonus: { A: 400, B: 200, C: 80, D: 0, E: 0, F: 0 },   // kommunens betygsbonus vid terminsslut
+  vendingIncome: 6,      // kr per köp i automaten
+  tilePrice: 25,         // kr per ruta golv i ett nytt rum
+  refund: 0.5,           // andel tillbaka när man river
+};
+
+// ---------- rum ----------
+// min: minsta storlek inklusive väggraden överst (rummets översta rad är väggframsidan).
+// staff: vilken roll som arbetar där (null = ingen). treats: rollens krämpor behandlas här.
+export const ROOMS = {
+  class: { name: 'Klassrum', icon: 'room_class', floor: 'wood', wall: 'wall_class', min: [4, 4], max: [9, 8], base: 1200, staff: 'teacher', color: '#e8c25a', desc: 'Här går en klass med sin lärare. Fler bänkar = fler elever.' },
+  nurse: { name: 'Skolsköterskan', icon: 'room_nurse', floor: 'tile_white', wall: 'wall_nurse', min: [3, 4], max: [6, 6], base: 1400, staff: 'nurse', color: '#7fd8c8', desc: 'Skolsköterskan tar hand om snuva, skrubbsår och annat i kroppen.' },
+  toilet: { name: 'Toaletter', icon: 'room_toilet', floor: 'tile_blue', wall: 'wall_toilet', min: [3, 3], max: [6, 5], base: 700, staff: null, color: '#5fa8e0', desc: 'Eleverna måste kunna gå på toa. Ger trivsel.' },
+  staff: { name: 'Personalrum', icon: 'room_staff', floor: 'staff', wall: 'wall_staff', min: [3, 4], max: [6, 6], base: 900, staff: null, color: '#ee7b3a', desc: 'Personalen vilar och hämtar kraft här på rasterna.' },
+  principal: { name: 'Rektorn', icon: 'room_principal', floor: 'carpet_blue', wall: 'wall_office', min: [3, 4], max: [6, 6], base: 2200, staff: 'principal', color: '#3b6fc2', desc: 'Rektorn reder ut busfrön och klotter och höjer skolans rykte.', unique: true },
+  counsel: { name: 'Kuratorn', icon: 'room_counsel', floor: 'carpet_red', wall: 'wall_counsel', min: [3, 4], max: [6, 6], base: 1800, staff: 'counselor', color: '#f29bb5', desc: 'Kuratorn hjälper med kompisgnabb, ensamhet och hemlängtan.' },
+  psych: { name: 'Skolpsykologen', icon: 'room_psych', floor: 'carpet_green', wall: 'wall_psych', min: [3, 4], max: [6, 6], base: 2000, staff: 'psychologist', color: '#c77ab8', desc: 'Skolpsykologen lugnar provnerver, siffersnurr och dagdrömmar.' },
+  lab: { name: 'Labbet', icon: 'room_lab', floor: 'lab', wall: 'wall_lab', min: [4, 4], max: [8, 7], base: 2600, staff: 'researcher', color: '#6cc05a', desc: 'Forskarna tar fram nya botemedel och bättre undervisning.' },
+  cafe: { name: 'Matsalen', icon: 'room_cafe', floor: 'checker', wall: 'wall_cafe', min: [5, 4], max: [10, 8], base: 2400, staff: null, color: '#d9493d', desc: 'Lunch! Mätta elever trivs och orkar lära sig mer.' },
+  library: { name: 'Biblioteket', icon: 'room_library', floor: 'carpet_blue', wall: 'wall_library', min: [4, 4], max: [9, 7], base: 2000, staff: null, color: '#3e8f4a', desc: 'Eleverna läser på rasterna. Hela skolan lär sig lite snabbare.' },
+};
+export const ROOM_ORDER = ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'];
+
+// ---------- inredning (Inred-menyn): ställs i korridoren eller i ett rum ----------
+// decor: trivsel/lärande runt saken. wall: hängs på en väggrad.
+export const DECOR = {
+  plant: { name: 'Krukväxt', obj: 'plant', price: 90, decor: 2, desc: 'Lite grönt gör alla gladare.' },
+  bench: { name: 'Bänk', obj: 'bench', price: 160, decor: 2, w: 2, rest: true, desc: 'Eleverna sitter och pratar på rasten.' },
+  locker_red: { name: 'Skåp (rött)', obj: 'locker_red', price: 120, decor: 1, desc: 'Eleverna har sina saker här.' },
+  locker_blue: { name: 'Skåp (blått)', obj: 'locker_blue', price: 120, decor: 1, desc: 'Eleverna har sina saker här.' },
+  locker_green: { name: 'Skåp (grönt)', obj: 'locker_green', price: 120, decor: 1, desc: 'Eleverna har sina saker här.' },
+  vending: { name: 'Snackautomat', obj: 'vending', price: 450, decor: 1, vending: true, desc: 'Ger pengar och glada elever – men skräp.' },
+  water_fountain: { name: 'Vattenfontän', obj: 'water_fountain', price: 260, decor: 2, desc: 'Törstiga elever trivs bättre.' },
+  trash_bin: { name: 'Papperskorg', obj: 'trash_bin', price: 60, decor: 0, bin: true, desc: 'Mindre skräp på golvet.' },
+  bookshelf_tall: { name: 'Bokhylla', obj: 'bookshelf_tall', price: 220, decor: 2, learn: 0.02, desc: 'Böcker inom räckhåll: +lärande i rummet.' },
+  globe: { name: 'Jordglob', obj: 'globe', price: 180, decor: 2, learn: 0.02, desc: '+lärande i klassrummet.' },
+  floor_lamp: { name: 'Golvlampa', obj: 'floor_lamp', price: 140, decor: 2, desc: 'Mysig belysning.' },
+  beanbag: { name: 'Saccosäck', obj: 'beanbag', price: 150, decor: 2, desc: 'Skön att vila i.' },
+  trophy_case: { name: 'Pokalskåp', obj: 'trophy_case', price: 600, decor: 3, rep: 1, desc: 'Visar skolans stolthet: +rykte.' },
+  noticeboard: { name: 'Anslagstavla', obj: 'noticeboard', price: 80, decor: 1, wall: true, desc: 'Lappar om allt som händer.' },
+  clock: { name: 'Väggklocka', obj: 'clock', price: 70, decor: 1, wall: true, desc: 'Ingen kommer för sent (nästan).' },
+  painting_calm: { name: 'Tavla', obj: 'painting_calm', price: 120, decor: 2, wall: true, desc: 'Lugnande konst.' },
+  diploma: { name: 'Diplom', obj: 'diploma', price: 100, decor: 1, wall: true, desc: 'Skolans utmärkelser.' },
+  golden_apple: { name: 'Guldäpplet', obj: 'golden_apple', price: 0, decor: 6, rep: 2, iap: 'starter', desc: 'Startpaketets staty: +trivsel och +rykte.' },
+};
+export const DECOR_ORDER = ['plant', 'bench', 'trash_bin', 'water_fountain', 'vending', 'locker_red', 'locker_blue', 'locker_green', 'bookshelf_tall', 'globe', 'floor_lamp', 'beanbag', 'trophy_case', 'noticeboard', 'clock', 'painting_calm', 'diploma', 'golden_apple'];
+
+// ---------- personal ----------
+// salary: kr per dag vid skicklighet 1; +per stjärna. Skickligheten 1–5 styr fart och träffsäkerhet.
+export const ROLES = {
+  teacher: { name: 'Lärare', plural: 'Lärare', sprites: ['teacher_01', 'teacher_02', 'teacher_03', 'teacher_04', 'teacher_05', 'teacher_06'], salary: 70, per: 22, room: 'class', desc: 'Undervisar en klass. Skickligare lärare ger högre betyg.' },
+  nurse: { name: 'Skolsköterska', plural: 'Skolsköterskor', sprites: ['nurse'], salary: 80, per: 20, room: 'nurse', desc: 'Behandlar krämpor i kroppen.' },
+  principal: { name: 'Rektor', plural: 'Rektorer', sprites: ['principal'], salary: 120, per: 25, room: 'principal', desc: 'Reder ut bus. Bara en rektor per skola.', unique: true },
+  counselor: { name: 'Kurator', plural: 'Kuratorer', sprites: ['counselor'], salary: 85, per: 20, room: 'counsel', desc: 'Hjälper med kompisar och känslor.' },
+  psychologist: { name: 'Skolpsykolog', plural: 'Skolpsykologer', sprites: ['psychologist'], salary: 95, per: 22, room: 'psych', desc: 'Hjälper med nerver och tankar.' },
+  researcher: { name: 'Forskare', plural: 'Forskare', sprites: ['researcher'], salary: 90, per: 25, room: 'lab', desc: 'Forskar i labbet.' },
+  janitor: { name: 'Vaktmästare', plural: 'Vaktmästare', sprites: ['janitor'], salary: 55, per: 12, room: null, desc: 'Plockar skräp och håller skolan fin.' },
+};
+export const ROLE_ORDER = ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'];
+export const TRAITS = [
+  { id: 'peppig', name: 'Peppig', desc: '+trivsel i rummet', fx: { happy: 0.1 } },
+  { id: 'lugn', name: 'Lugn', desc: 'blir sällan trött', fx: { energy: 0.5 } },
+  { id: 'strang', name: 'Sträng', desc: '+lärande, -trivsel', fx: { learn: 0.08, happy: -0.06 } },
+  { id: 'rolig', name: 'Rolig', desc: 'eleverna skrattar: +trivsel', fx: { happy: 0.08 } },
+  { id: 'noggrann', name: 'Noggrann', desc: 'lyckas oftare', fx: { cure: 0.08 } },
+  { id: 'snabb', name: 'Snabb', desc: 'arbetar fortare', fx: { speed: 0.2 } },
+  { id: 'nyfiken', name: 'Nyfiken', desc: '+forskning och lärande', fx: { research: 0.2, learn: 0.04 } },
+  { id: 'sovig', name: 'Sömnig', desc: 'tröttnar fort', fx: { energy: -0.4 } },
+];
+export const FIRST = ['Alva', 'Bo', 'Cecilia', 'David', 'Elin', 'Farid', 'Greta', 'Hugo', 'Ines', 'Jonas', 'Karin', 'Leo', 'Maja', 'Nils', 'Olivia', 'Per', 'Rut', 'Sami', 'Tove', 'Ulf', 'Vera', 'Yusuf', 'Åsa', 'Ebba', 'Anton', 'Linnea', 'Omar', 'Signe', 'Viktor', 'Wilma', 'Amir', 'Klara', 'Theo', 'Nora', 'Emil', 'Saga', 'Ali', 'Freja', 'Milo', 'Stina'];
+export const LAST = ['Ek', 'Lind', 'Berg', 'Strand', 'Holm', 'Dahl', 'Sjö', 'Ström', 'Lund', 'Björk', 'Nord', 'Ås', 'Vik', 'Hed', 'Mark', 'Kvist', 'Falk', 'Gran', 'Rönn', 'Alm'];
+export const STUDENT_SPRITES = ['student_01', 'student_02', 'student_03', 'student_04', 'student_05', 'student_06', 'student_07', 'student_08', 'student_09', 'student_10', 'student_11', 'student_12'];
+
+// ---------- krämpor ----------
+// role: vem som behandlar. research: måste forskas fram först (id i RESEARCH). pen: hur mycket mindre eleven lär
+// sig medan krämpan pågår. time: behandlingstid i spelminuter. lvl: från vilken skola krämpan kan dyka upp.
+export const CONDITIONS = {
+  sniffles: { name: 'Snuvnäsa', icon: 'c_sniffles', role: 'nurse', pen: 0.5, time: 30, lvl: 1, desc: 'Snörvlar så att ingen hör läraren.' },
+  scrape: { name: 'Skrubbknä', icon: 'c_scrape', role: 'nurse', pen: 0.3, time: 20, lvl: 1, desc: 'Ramlade på rasten. Behöver ett plåster.' },
+  sugar: { name: 'Sockerkrasch', icon: 'c_sugar', role: 'nurse', pen: 0.6, time: 30, lvl: 1, desc: 'Åt tolv godisbitar till frukost.' },
+  prank: { name: 'Busfrö', icon: 'c_prank', role: 'principal', pen: 0.5, time: 35, lvl: 2, desc: 'Gömmer grodor i lärarens låda.' },
+  doodle: { name: 'Klotterklåda', icon: 'c_doodle', role: 'principal', pen: 0.4, time: 30, lvl: 2, desc: 'Ritar på allt utom i skrivboken.' },
+  feud: { name: 'Kompisgnabb', icon: 'c_feud', role: 'counselor', pen: 0.5, time: 40, lvl: 2, desc: 'Osams med bästisen sedan i morse.' },
+  lonely: { name: 'Ensamhetsmoln', icon: 'c_lonely', role: 'counselor', pen: 0.5, time: 40, lvl: 2, desc: 'Ett litet grått moln följer efter.' },
+  testjitters: { name: 'Provnerver', icon: 'c_testjitters', role: 'psychologist', pen: 0.6, time: 40, lvl: 3, desc: 'Darrar så att pennan skakar.' },
+  mathpanic: { name: 'Siffersnurr', icon: 'c_mathpanic', role: 'psychologist', pen: 0.6, time: 40, lvl: 3, desc: 'Siffrorna dansar runt i huvudet.' },
+  daydream: { name: 'Dagdrömsdimma', icon: 'c_daydream', role: 'psychologist', pen: 0.5, time: 35, lvl: 3, desc: 'Är i rymden i stället för i klassrummet.' },
+  screen: { name: 'Skärmögon', icon: 'c_screen', role: 'nurse', research: 'cure_screen', pen: 0.6, time: 35, lvl: 3, desc: 'Ögonen har blivit fyrkantiga.' },
+  forget: { name: 'Läxglömska', icon: 'c_forget', role: 'psychologist', research: 'cure_forget', pen: 0.5, time: 40, lvl: 3, desc: 'Läxan? Vilken läxa?' },
+  yawn: { name: 'Gäspsjuka', icon: 'c_yawn', role: 'nurse', research: 'cure_yawn', pen: 0.7, time: 30, lvl: 4, desc: 'Gäspar så att hela klassen smittas.' },
+  giggle: { name: 'Fnissattack', icon: 'c_giggle', role: 'principal', research: 'cure_giggle', pen: 0.6, time: 35, lvl: 4, desc: 'Kan inte sluta fnissa.' },
+  homesick: { name: 'Hemlängtan', icon: 'c_homesick', role: 'counselor', pen: 0.5, time: 40, lvl: 4, desc: 'Saknar katten där hemma.' },
+  late: { name: 'Sen-sjuka', icon: 'c_late', role: 'principal', research: 'cure_late', pen: 0.4, time: 30, lvl: 4, desc: 'Kommer alltid tio minuter för sent.' },
+};
+export const ROLE_ROOM = { nurse: 'nurse', principal: 'principal', counselor: 'counsel', psychologist: 'psych', teacher: 'class', researcher: 'lab' };
+
+// ---------- forskning (labbet) ----------
+// pts: forskningspoäng. Forskare ger 1 poäng per spelminut × skicklighet/3. lvl: från vilken skola.
+export const RESEARCH = {
+  cure_screen: { name: 'Blinkglasögon', kind: 'cure', cond: 'screen', pts: 900, lvl: 3, desc: 'Bot mot Skärmögon (skolsköterskan).' },
+  cure_forget: { name: 'Minneslappar', kind: 'cure', cond: 'forget', pts: 1100, lvl: 3, desc: 'Bot mot Läxglömska (skolpsykologen).' },
+  learn1: { name: 'Lekfull matte', kind: 'learn', val: 0.08, pts: 1200, lvl: 3, desc: '+8 % lärande i alla klassrum.' },
+  cure1: { name: 'Bättre plåster', kind: 'cure_all', val: 0.1, pts: 800, lvl: 3, desc: '+10 % lyckade behandlingar.' },
+  happy1: { name: 'Rastaktiviteter', kind: 'happy', val: 0.08, pts: 1000, lvl: 3, desc: '+trivsel på rasterna.' },
+  cure_yawn: { name: 'Pigg-gympa', kind: 'cure', cond: 'yawn', pts: 1300, lvl: 4, desc: 'Bot mot Gäspsjuka (skolsköterskan).' },
+  cure_giggle: { name: 'Allvarsövningar', kind: 'cure', cond: 'giggle', pts: 1300, lvl: 4, desc: 'Bot mot Fnissattack (rektorn).' },
+  cure_late: { name: 'Väckarklocka 3000', kind: 'cure', cond: 'late', pts: 1200, lvl: 4, desc: 'Bot mot Sen-sjuka (rektorn).' },
+  learn2: { name: 'Flippat klassrum', kind: 'learn', val: 0.1, pts: 2200, lvl: 4, desc: '+10 % lärande i alla klassrum.' },
+  prevent1: { name: 'Hälsovecka', kind: 'prevent', val: 0.25, pts: 1800, lvl: 4, desc: '25 % färre krämpor.' },
+  learn3: { name: 'Framtidens skola', kind: 'learn', val: 0.12, pts: 3200, lvl: 5, desc: '+12 % lärande i alla klassrum.' },
+};
+export const RESEARCH_ORDER = ['cure_screen', 'cure_forget', 'cure1', 'learn1', 'happy1', 'cure_yawn', 'cure_giggle', 'cure_late', 'prevent1', 'learn2', 'learn3'];
+
+// ---------- betyg ----------
+export const GRADES = ['A', 'B', 'C', 'D', 'E', 'F'];
+export function gradeOf(k) { return k >= 85 ? 'A' : k >= 70 ? 'B' : k >= 55 ? 'C' : k >= 40 ? 'D' : k >= 25 ? 'E' : 'F'; }
+export const GRADE_COLOR = { A: '#3e8f4a', B: '#6cc05a', C: '#f2b33d', D: '#ee7b3a', E: '#d9493d', F: '#a8323a' };
+
+// ---------- banorna (skolorna) ----------
+// size: tomtens storlek i rutor (byggnaden), out: gräs runt om. rooms: vilka rum som går att bygga.
+// goals: tre stjärnor. typ: 'aTerm' = A-betyg en och samma termin, 'rep' = rykte, 'cash' = kassa, 'cured' = botade
+// elever totalt, 'students' = elever i skolan samtidigt, 'research' = färdiga forskningar.
+export const LEVELS = [
+  {
+    id: 'ekbacka', name: 'Ekbacka byskola', cash: 12000, size: [22, 14], out: 5, rep: 30,
+    rooms: ['class', 'toilet', 'nurse', 'staff'], roles: ['teacher', 'nurse', 'janitor'],
+    conds: ['sniffles', 'scrape', 'sugar'],
+    intro: 'En liten skola på landet. Bygg ett klassrum, anställ en lärare och ge eleverna sina första A!',
+    goals: [{ t: 'aTerm', n: 3 }, { t: 'rep', n: 50 }, { t: 'aTerm', n: 8 }],
+  },
+  {
+    id: 'strandvik', name: 'Strandviks skola', cash: 14000, size: [26, 16], out: 5, rep: 30,
+    rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor'],
+    conds: ['sniffles', 'scrape', 'sugar', 'prank', 'doodle', 'feud', 'lonely'],
+    intro: 'Skolan vid havet har busfrön och kompisgnabb. Rektorn och kuratorn behövs!',
+    goals: [{ t: 'aTerm', n: 6 }, { t: 'cured', n: 40 }, { t: 'aTerm', n: 12 }],
+  },
+  {
+    id: 'norrberg', name: 'Norrbergs skola', cash: 18000, size: [30, 18], out: 5, rep: 35,
+    rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
+    conds: ['sniffles', 'scrape', 'sugar', 'prank', 'doodle', 'feud', 'lonely', 'testjitters', 'mathpanic', 'daydream', 'screen', 'forget'],
+    intro: 'Skärmögon och läxglömska! Bygg labbet och forska fram botemedel.',
+    goals: [{ t: 'research', n: 2 }, { t: 'aTerm', n: 12 }, { t: 'rep', n: 75 }],
+  },
+  {
+    id: 'stadspark', name: 'Stadsparkens skola', cash: 24000, size: [34, 20], out: 5, rep: 35,
+    rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
+    conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 4),
+    intro: 'En stor skola mitt i stan. Matsal och bibliotek – och fnissattacker.',
+    goals: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 20 }, { t: 'cash', n: 60000 }],
+  },
+  {
+    id: 'kronhojden', name: 'Akademin på Kronhöjden', cash: 30000, size: [38, 22], out: 5, rep: 40,
+    rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
+    conds: Object.keys(CONDITIONS),
+    intro: 'Landets finaste skola. Allt ska vara A!',
+    goals: [{ t: 'aTerm', n: 30 }, { t: 'rep', n: 90 }, { t: 'research', n: 8 }],
+  },
+];
+export const GOAL_TEXT = {
+  aTerm: '{0} A på en termin',
+  rep: 'Rykte {0}',
+  cash: '{0} kr i kassan',
+  cured: 'Hjälp {0} elever med krämpor',
+  students: '{0} elever i skolan',
+  research: 'Forska fram {0} saker',
+};

@@ -1,0 +1,418 @@
+{
+ "tile": 16,
+ "floors": {
+  "corridor_a": "floors/corridor_a.png",
+  "corridor_b": "floors/corridor_b.png",
+  "wood_a": "floors/wood_a.png",
+  "wood_b": "floors/wood_b.png",
+  "carpet_blue_a": "floors/carpet_blue_a.png",
+  "carpet_blue_b": "floors/carpet_blue_b.png",
+  "carpet_green_a": "floors/carpet_green_a.png",
+  "carpet_green_b": "floors/carpet_green_b.png",
+  "carpet_red_a": "floors/carpet_red_a.png",
+  "carpet_red_b": "floors/carpet_red_b.png",
+  "tile_white_a": "floors/tile_white_a.png",
+  "tile_white_b": "floors/tile_white_b.png",
+  "tile_blue_a": "floors/tile_blue_a.png",
+  "tile_blue_b": "floors/tile_blue_b.png",
+  "checker_a": "floors/checker_a.png",
+  "checker_b": "floors/checker_b.png",
+  "lab_a": "floors/lab_a.png",
+  "lab_b": "floors/lab_b.png",
+  "staff_a": "floors/staff_a.png",
+  "staff_b": "floors/staff_b.png",
+  "grass_a": "floors/grass_a.png",
+  "grass_b": "floors/grass_b.png",
+  "grass_c": "floors/grass_c.png",
+  "paving_a": "floors/paving_a.png",
+  "paving_b": "floors/paving_b.png",
+  "plot_a": "floors/plot_a.png"
+ },
+ "walls": {
+  "wall_corridor": "walls/wall_corridor.png",
+  "wall_class": "walls/wall_class.png",
+  "wall_nurse": "walls/wall_nurse.png",
+  "wall_office": "walls/wall_office.png",
+  "wall_psych": "walls/wall_psych.png",
+  "wall_counsel": "walls/wall_counsel.png",
+  "wall_lab": "walls/wall_lab.png",
+  "wall_staff": "walls/wall_staff.png",
+  "wall_cafe": "walls/wall_cafe.png",
+  "wall_toilet": "walls/wall_toilet.png",
+  "wall_library": "walls/wall_library.png",
+  "wall_outer": "walls/wall_outer.png",
+  "wall_window": "walls/wall_window.png",
+  "wall_door_open": "walls/wall_door_open.png",
+  "wall_door_closed": "walls/wall_door_closed.png",
+  "door_side": "walls/door_side.png"
+ },
+ "objects": {
+  "desk_student": {
+   "file": "objects/desk_student.png",
+   "w": 16,
+   "h": 20,
+   "fw": 1,
+   "fh": 1
+  },
+  "teacher_desk": {
+   "file": "objects/teacher_desk.png",
+   "w": 32,
+   "h": 22,
+   "fw": 2,
+   "fh": 1
+  },
+  "blackboard": {
+   "file": "objects/blackboard.png",
+   "w": 32,
+   "h": 16,
+   "fw": 2,
+   "fh": 0,
+   "wall": true
+  },
+  "globe": {
+   "file": "objects/globe.png",
+   "w": 16,
+   "h": 22,
+   "fw": 1,
+   "fh": 1
+  },
+  "shelf_low": {
+   "file": "objects/shelf_low.png",
+   "w": 16,
+   "h": 20,
+   "fw": 1,
+   "fh": 1
+  },
+  "nurse_bed": {
+   "file": "objects/nurse_bed.png",
+   "w": 16,
+   "h": 32,
+   "fw": 1,
+   "fh": 2
+  },
+  "med_cabinet": {
+   "file": "objects/med_cabinet.png",
+   "w": 16,
+   "h": 26,
+   "fw": 1,
+   "fh": 1
+  },
+  "sink": {
+   "file": "objects/sink.png",
+   "w": 16,
+   "h": 20,
+   "fw": 1,
+   "fh": 1
+  },
+  "eye_chart": {
+   "file": "objects/eye_chart.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 0,
+   "wall": true
+  },
+  "principal_desk": {
+   "file": "objects/principal_desk.png",
+   "w": 32,
+   "h": 24,
+   "fw": 2,
+   "fh": 1
+  },
+  "trophy_case": {
+   "file": "objects/trophy_case.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "flag_stand": {
+   "file": "objects/flag_stand.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "diploma": {
+   "file": "objects/diploma.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 0,
+   "wall": true
+  },
+  "couch": {
+   "file": "objects/couch.png",
+   "w": 32,
+   "h": 20,
+   "fw": 2,
+   "fh": 1
+  },
+  "armchair": {
+   "file": "objects/armchair.png",
+   "w": 16,
+   "h": 20,
+   "fw": 1,
+   "fh": 1
+  },
+  "floor_lamp": {
+   "file": "objects/floor_lamp.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "painting_calm": {
+   "file": "objects/painting_calm.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 0,
+   "wall": true
+  },
+  "round_table": {
+   "file": "objects/round_table.png",
+   "w": 32,
+   "h": 24,
+   "fw": 2,
+   "fh": 1
+  },
+  "beanbag": {
+   "file": "objects/beanbag.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 1
+  },
+  "toy_shelf": {
+   "file": "objects/toy_shelf.png",
+   "w": 16,
+   "h": 24,
+   "fw": 1,
+   "fh": 1
+  },
+  "lab_bench": {
+   "file": "objects/lab_bench.png",
+   "w": 32,
+   "h": 24,
+   "fw": 2,
+   "fh": 1,
+   "frames": [
+    "objects/lab_bench.png",
+    "objects/lab_bench_2.png"
+   ]
+  },
+  "computer_desk": {
+   "file": "objects/computer_desk.png",
+   "w": 16,
+   "h": 24,
+   "fw": 1,
+   "fh": 1
+  },
+  "whiteboard": {
+   "file": "objects/whiteboard.png",
+   "w": 32,
+   "h": 16,
+   "fw": 2,
+   "fh": 0,
+   "wall": true
+  },
+  "bookstack": {
+   "file": "objects/bookstack.png",
+   "w": 16,
+   "h": 18,
+   "fw": 1,
+   "fh": 1
+  },
+  "sofa_staff": {
+   "file": "objects/sofa_staff.png",
+   "w": 32,
+   "h": 20,
+   "fw": 2,
+   "fh": 1
+  },
+  "coffee_machine": {
+   "file": "objects/coffee_machine.png",
+   "w": 16,
+   "h": 26,
+   "fw": 1,
+   "fh": 1
+  },
+  "fridge": {
+   "file": "objects/fridge.png",
+   "w": 16,
+   "h": 30,
+   "fw": 1,
+   "fh": 1
+  },
+  "staff_table": {
+   "file": "objects/staff_table.png",
+   "w": 32,
+   "h": 22,
+   "fw": 2,
+   "fh": 1
+  },
+  "toilet_stall": {
+   "file": "objects/toilet_stall.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "cafe_table": {
+   "file": "objects/cafe_table.png",
+   "w": 32,
+   "h": 22,
+   "fw": 2,
+   "fh": 1
+  },
+  "food_counter": {
+   "file": "objects/food_counter.png",
+   "w": 32,
+   "h": 26,
+   "fw": 2,
+   "fh": 1
+  },
+  "bookshelf_tall": {
+   "file": "objects/bookshelf_tall.png",
+   "w": 16,
+   "h": 30,
+   "fw": 1,
+   "fh": 1
+  },
+  "reading_table": {
+   "file": "objects/reading_table.png",
+   "w": 32,
+   "h": 20,
+   "fw": 2,
+   "fh": 1
+  },
+  "locker_red": {
+   "file": "objects/locker_red.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_blue": {
+   "file": "objects/locker_blue.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_green": {
+   "file": "objects/locker_green.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "plant": {
+   "file": "objects/plant.png",
+   "w": 16,
+   "h": 24,
+   "fw": 1,
+   "fh": 1
+  },
+  "bench": {
+   "file": "objects/bench.png",
+   "w": 32,
+   "h": 16,
+   "fw": 2,
+   "fh": 1
+  },
+  "vending": {
+   "file": "objects/vending.png",
+   "w": 16,
+   "h": 30,
+   "fw": 1,
+   "fh": 1
+  },
+  "water_fountain": {
+   "file": "objects/water_fountain.png",
+   "w": 16,
+   "h": 20,
+   "fw": 1,
+   "fh": 1
+  },
+  "trash_bin": {
+   "file": "objects/trash_bin.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 1
+  },
+  "reception_desk": {
+   "file": "objects/reception_desk.png",
+   "w": 32,
+   "h": 24,
+   "fw": 2,
+   "fh": 1
+  },
+  "noticeboard": {
+   "file": "objects/noticeboard.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 0,
+   "wall": true
+  },
+  "clock": {
+   "file": "objects/clock.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 0,
+   "wall": true
+  },
+  "tree": {
+   "file": "objects/tree.png",
+   "w": 32,
+   "h": 40,
+   "fw": 2,
+   "fh": 2
+  },
+  "bush": {
+   "file": "objects/bush.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 1
+  },
+  "bike_rack": {
+   "file": "objects/bike_rack.png",
+   "w": 32,
+   "h": 18,
+   "fw": 2,
+   "fh": 1
+  },
+  "flowerbed": {
+   "file": "objects/flowerbed.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 1
+  },
+  "school_sign": {
+   "file": "objects/school_sign.png",
+   "w": 32,
+   "h": 26,
+   "fw": 2,
+   "fh": 1,
+   "textRect": [
+    3,
+    5,
+    26,
+    7
+   ]
+  },
+  "flagpole": {
+   "file": "objects/flagpole.png",
+   "w": 16,
+   "h": 40,
+   "fw": 1,
+   "fh": 1
+  }
+ }
+}

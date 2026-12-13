@@ -1,0 +1,653 @@
+// Simuleringen: klockan, eleverna, personalen, krämporna, forskningen, ekonomin, terminer och mål.
+// Allt som sparas ligger i S (sparfilen). Figurernas positioner (agents) räknas fram igen vid start.
+import {
+  DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, FIRST, LAST, STUDENT_SPRITES,
+  CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR,
+} from './data.js';
+import {
+  makeWorld, serializeWorld, idx, inBuilding, findPath, roomsOf, randomCorridor, walkableBase, canStep, roomAt,
+} from './world.js';
+
+const WALK = 0.62;          // rutor per spelminut
+const rnd = Math.random;
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export function newSave(levelIx) {
+  const L = LEVELS[levelIx];
+  return {
+    v: 1, level: levelIx, cash: L.cash, rep: L.rep, day: 1, term: 1, termDay: 1, min: DAY_START, phase: 'day',
+    world: null, staff: [], students: [], nextId: 1,
+    research: { done: [], cur: null, pts: 0 },
+    stats: { aBest: 0, cured: 0, studentsMax: 0, terms: [], happyDays: 0, firstClass: false, firstTeacher: false },
+    stars: [false, false, false], tut: 0, cands: null, candDay: 0, seen: {},
+  };
+}
+
+export function makeSim(S, hooks = {}) {
+  const L = LEVELS[S.level];
+  const w = makeWorld(L, S.world);
+  const sim = { S, L, w, agents: new Map(), msgs: [], floats: [], hooks, speed: 1, paused: false, night: 0, t: 0 };
+  const say = (text, kind = 'info', at = null) => { sim.msgs.unshift({ text, kind, at, t: performance.now() }); if (sim.msgs.length > 30) sim.msgs.pop(); hooks.onMsg?.(text, kind, at); };
+  sim.say = say;
+  const float = (x, y, text, color) => sim.floats.push({ x, y, text, color, life: 1.6 });
+  sim.float = float;
+  const sound = (n) => hooks.sound?.(n);
+  const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+
+  // ---------- hjälp ----------
+  const nid = () => S.nextId++;
+  const staffById = (id) => S.staff.find((s) => s.id === id);
+  const studentById = (id) => S.students.find((s) => s.id === id);
+  const researchDone = (id) => S.research.done.includes(id);
+  const resVal = (kind) => S.research.done.reduce((a, id) => a + (RESEARCH[id].kind === kind ? RESEARCH[id].val : 0), 0);
+  const trait = (p) => TRAITS.find((t) => t.id === p.trait) || TRAITS[0];
+  const fx = (p, k) => trait(p).fx[k] || 0;
+  sim.researchDone = researchDone;
+
+  // ---------- personal ----------
+  function makeCandidate(role) {
+    const skill = clamp(Math.round(1 + rnd() * 2.2 + (S.rep / 100) * 2 * rnd()), 1, 5);
+    const R = ROLES[role];
+    const t = pick(TRAITS);
+    const sal = Math.round((R.salary + R.per * (skill - 1)) * (t.id === 'sovig' ? 0.85 : 1) / 5) * 5;
+    return { id: 0, role, name: `${pick(FIRST)} ${pick(LAST)}`, skill, trait: t.id, salary: sal, sprite: pick(R.sprites) };
+  }
+  sim.candidates = (role) => {
+    if (!S.cands || S.candDay !== S.day) { S.cands = {}; S.candDay = S.day; }
+    if (!S.cands[role]) S.cands[role] = [makeCandidate(role), makeCandidate(role), makeCandidate(role)].sort((a, b) => a.skill - b.skill);
+    return S.cands[role];
+  };
+  sim.hireCost = (c) => c.salary * 2;
+  sim.hire = (c) => {
+    const cost = sim.hireCost(c);
+    if (S.cash < cost) return 'cash';
+    if (ROLES[c.role].unique && S.staff.some((s) => s.role === c.role)) return 'unique';
+    S.cash -= cost;
+    const p = { ...c, id: nid(), energy: 1, room: 0, hired: S.day };
+    S.staff.push(p);
+    S.cands[c.role] = S.cands[c.role].filter((x) => x !== c);
+    assignStaff();
+    spawnStaff(p, true);
+    if (p.role === 'teacher' && !S.stats.firstTeacher) { S.stats.firstTeacher = true; st8('larare_anstalld'); }
+    sound('hire');
+    return 'ok';
+  };
+  sim.fire = (p) => {
+    S.staff = S.staff.filter((s) => s !== p);
+    const a = sim.agents.get('p' + p.id); if (a) releaseSpot(a);
+    sim.agents.delete('p' + p.id);
+    assignStaff();
+  };
+  // personalen fördelas på rummen: en lärare per klassrum, en specialist per behandlingsrum, forskarna på labbens platser
+  function assignStaff() {
+    const valid = new Set(w.rooms.keys());
+    for (const p of S.staff) if (p.room && !valid.has(p.room)) p.room = 0;
+    for (const p of S.staff) {
+      const R = ROLES[p.role];
+      if (!R.room || p.room) continue;
+      const rooms = roomsOf(w, R.room);
+      if (p.role === 'researcher') {
+        const lab = rooms.find((r) => S.staff.filter((s) => s.room === r.id).length < researchSpots(r).length);
+        if (lab) p.room = lab.id;
+      } else {
+        const free = rooms.find((r) => !S.staff.some((s) => s.room === r.id));
+        if (free) p.room = free.id;
+      }
+    }
+    // klasser utan lärare får vänta; nya klasser skrivs in
+    for (const r of roomsOf(w, 'class')) {
+      const t = S.staff.find((s) => s.room === r.id);
+      if (t && !S.stats.firstClass) { S.stats.firstClass = true; st8('intro_klar'); }
+      if (t) enroll(r, S.min < 13 * 60 && S.phase === 'day');
+    }
+  }
+  sim.assignStaff = assignStaff;
+  const researchSpots = (r) => r.items.map((id) => w.objs.get(id)).filter(Boolean).flatMap((o) => o.spots.filter((s) => s.use === 'research'));
+  const deskSpots = (r) => r.items.map((id) => w.objs.get(id)).filter((o) => o && o.key === 'desk_student').map((o) => o.spots[0]);
+  sim.deskCount = (r) => deskSpots(r).length;
+
+  // ---------- elever ----------
+  function fillRate() { return clamp(0.6 + S.rep / 220, 0.6, 1); }
+  function makeStudent(cls) {
+    return {
+      id: nid(), name: pick(FIRST), sprite: pick(STUDENT_SPRITES), cls, know: 0, apt: 0.8 + rnd() * 0.45, happy: 62,
+      cond: null, absent: 0, toilet: rnd() * 0.3, joined: S.day,
+    };
+  }
+  // fyller klassrummet r till målet (andel av bänkarna). now: kommer in direkt (mitt på dagen)
+  function enroll(r, now = false) {
+    const desks = deskSpots(r).length;
+    const target = Math.max(Math.min(desks, 3), Math.floor(desks * fillRate()));
+    const have = S.students.filter((s) => s.cls === r.id).length;
+    for (let i = have; i < target; i++) {
+      const st = makeStudent(r.id);
+      S.students.push(st);
+      if (now) spawnStudent(st, true);
+    }
+  }
+  sim.enroll = enroll;
+
+  // ---------- figurerna ----------
+  // agent: { id, kind: 's'|'p', ref, x, y (rutor, flyttal), path, goal, spot, face, pose, wait, task }
+  function mkAgent(key, kind, ref, x, y) {
+    const a = { id: key, kind, ref, x, y, path: null, goal: null, spot: null, face: 'down', pose: 'stand', wait: 0, task: null, step: 0, think: 0 };
+    sim.agents.set(key, a);
+    return a;
+  }
+  const spawnPoint = () => [w.ex + (rnd() < 0.5 ? 0 : (rnd() < 0.5 ? -1 : 1)), w.H - 1];
+  function spawnStudent(st, walking) {
+    if (sim.agents.has('s' + st.id)) return;
+    const [x, y] = walking ? spawnPoint() : [w.ex, w.ey];
+    mkAgent('s' + st.id, 's', st, x, y);
+  }
+  function spawnStaff(p, walking) {
+    if (sim.agents.has('p' + p.id)) return;
+    const [x, y] = walking ? spawnPoint() : [w.ex, w.ey];
+    mkAgent('p' + p.id, 'p', p, x, y);
+  }
+  function releaseSpot(a) { if (a.spot) { if (a.spot.taken === a.id) a.spot.taken = 0; a.spot = null; } }
+  function goTo(a, tx, ty, goal) {
+    const p = findPath(w, Math.round(a.x), Math.round(a.y), (x, y) => x === tx && y === ty);
+    if (!p) return false;
+    a.path = p; a.goal = goal; a.pose = 'stand';
+    return true;
+  }
+  // gå till en ledig plats (spot) av slaget use i rummen rooms; reserverar den
+  function goSpot(a, spots, goal) {
+    const free = spots.filter((s) => !s.taken || s.taken === a.id);
+    if (!free.length) return false;
+    // närmast först (grovt)
+    free.sort((p, q) => (Math.abs(p.x - a.x) + Math.abs(p.y - a.y)) - (Math.abs(q.x - a.x) + Math.abs(q.y - a.y)));
+    for (const s of free.slice(0, 4)) {
+      releaseSpot(a);
+      if (goTo(a, s.x, s.y, goal)) { s.taken = a.id; a.spot = s; return true; }
+    }
+    return false;
+  }
+  const spotsIn = (rooms, use) => rooms.flatMap((r) => r.items.map((id) => w.objs.get(id)).filter(Boolean).flatMap((o) => o.spots.filter((s) => s.use === use)));
+  const allSpots = (use) => [...w.objs.values()].flatMap((o) => o.spots.filter((s) => s.use === use));
+  function wander(a, near = null) {
+    let t;
+    if (near) {
+      for (let k = 0; k < 10; k++) {
+        const x = near[0] + Math.round((rnd() - 0.5) * 4), y = near[1] + Math.round((rnd() - 0.5) * 3);
+        if (inBuilding(w, x, y) && !w.room[idx(w, x, y)] && !w.occ[idx(w, x, y)] && walkableBase(w, x, y)) { t = [x, y]; break; }
+      }
+    }
+    t ||= randomCorridor(w);
+    releaseSpot(a);
+    goTo(a, t[0], t[1], 'wander');
+  }
+  function leave(a) {
+    releaseSpot(a);
+    const [x, y] = spawnPoint();
+    if (!goTo(a, x, y, 'home')) { sim.agents.delete(a.id); }
+  }
+
+  // ---------- en elevs beslut ----------
+  function treatRoomFor(cond) {
+    const C = CONDITIONS[cond];
+    if (C.research && !researchDone(C.research)) return { why: 'research' };
+    const type = Object.keys(ROOMS).find((k) => ROOMS[k].staff === C.role);
+    const rooms = roomsOf(w, type);
+    if (!rooms.length) return { why: 'room', type };
+    const staffed = rooms.filter((r) => S.staff.some((s) => s.room === r.id && s.role === C.role));
+    if (!staffed.length) return { why: 'staff', type, role: C.role };
+    // kortast kö
+    staffed.sort((p, q) => queueLen(p) - queueLen(q));
+    return { room: staffed[0] };
+  }
+  sim.treatRoomFor = treatRoomFor;
+  const queueLen = (r) => [...sim.agents.values()].filter((a) => a.task && a.task.room === r.id).length;
+  sim.queueLen = queueLen;
+
+  function decideStudent(a, per) {
+    const st = a.ref;
+    // krämpa → behandling (om det går)
+    if (st.cond && st.cond.diag && per.kind !== 'home') {
+      const t = treatRoomFor(st.cond.id);
+      if (t.room) {
+        if (!a.task || a.task.room !== t.room.id) { a.task = { room: t.room.id, state: 'queue' }; }
+        const r = t.room;
+        const pat = spotsIn([r], 'patient').concat(spotsIn([r], 'patient2'));
+        const staff = S.staff.find((s) => s.room === r.id);
+        const sa = staff && sim.agents.get('p' + staff.id);
+        const staffReady = sa && sa.spot && sa.spot.use === 'treat' && !sa.path;
+        if (a.task.state === 'queue' && staffReady && pat.some((s) => !s.taken) && firstInQueue(a, r)) {
+          if (goSpot(a, pat, 'patient')) { a.task.state = 'going'; return; }
+        }
+        if (a.task.state === 'queue') { const d = r.door; if (!a.path && (Math.abs(a.x - d.ox) + Math.abs(a.y - d.oy) > 3 || a.goal !== 'queue')) { releaseSpot(a); wander(a, [d.ox, d.oy]); a.goal = 'queue'; } return; }
+        return;
+      }
+      a.task = null;
+    } else a.task = null;
+    if (per.kind === 'home') { if (a.goal !== 'home') leave(a); return; }
+    if (st.toilet > 0.75 && (per.kind !== 'lesson' || st.toilet > 1)) {
+      const sp = spotsIn(roomsOf(w, 'toilet'), 'toilet');
+      if (sp.length && goSpot(a, sp, 'toilet')) return;
+    }
+    if (per.kind === 'lesson' || per.kind === 'arrive') {
+      const r = w.rooms.get(st.cls);
+      if (!r) { wander(a); return; }
+      // egen bänk: den som eleven hade, annars en ledig
+      const desks = deskSpots(r);
+      const mine = desks.find((s) => s.taken === a.id) || desks.find((s) => !s.taken);
+      if (mine) { if (a.spot !== mine || a.path) { releaseSpot(a); if (goTo(a, mine.x, mine.y, 'desk')) { mine.taken = a.id; a.spot = mine; } } return; }
+      wander(a, [r.door.ox, r.door.oy]);
+      return;
+    }
+    if (per.kind === 'lunch') {
+      const cafes = roomsOf(w, 'cafe');
+      if (cafes.length && !st.ate) {
+        if (goSpot(a, spotsIn(cafes, 'food'), 'food')) return;
+      }
+      if (cafes.length && goSpot(a, spotsIn(cafes, 'eat'), 'eat')) return;
+    }
+    // rast: snacks, vatten, bänk, bibliotek eller bara gå runt
+    const k = rnd();
+    if (k < 0.12 && goSpot(a, allSpots('vend'), 'vend')) return;
+    if (k < 0.25 && goSpot(a, allSpots('drink'), 'drink')) return;
+    if (k < 0.45 && goSpot(a, spotsIn(roomsOf(w, 'library'), 'read'), 'read')) return;
+    if (k < 0.6 && goSpot(a, allSpots('sitbench'), 'bench')) return;
+    wander(a);
+  }
+  function firstInQueue(a, r) {
+    const q = [...sim.agents.values()].filter((b) => b.task && b.task.room === r.id && b.task.state === 'queue').sort((p, q2) => (p.ref.cond?.since || 0) - (q2.ref.cond?.since || 0) || p.ref.id - q2.ref.id);
+    return q[0] === a;
+  }
+
+  // ---------- personalens beslut ----------
+  function decideStaff(a, per) {
+    const p = a.ref;
+    if (per.kind === 'home') { if (a.goal !== 'home') leave(a); return; }
+    const tired = p.energy < 0.35;
+    const breakTime = per.kind === 'break' || per.kind === 'lunch';
+    const staffRooms = roomsOf(w, 'staff');
+    if ((breakTime || tired) && staffRooms.length && (p.energy < 0.85 || breakTime) && !(p.role !== 'teacher' && !tired && p.energy > 0.6)) {
+      if (a.goal === 'rest' && a.spot) return;
+      if (goSpot(a, spotsIn(staffRooms, 'rest'), 'rest')) return;
+    }
+    if (p.role === 'janitor') {
+      // närmaste skräp
+      let best = null, bd = 1e9;
+      for (const [k] of w.litter) { const x = k % w.W, y = (k / w.W) | 0, d = Math.abs(x - a.x) + Math.abs(y - a.y); if (d < bd && !claimedLitter.has(k)) { bd = d; best = k; } }
+      if (best !== null) {
+        claimedLitter.set(best, a.id);
+        releaseSpot(a);
+        if (goTo(a, best % w.W, (best / w.W) | 0, 'clean')) { a.litter = best; return; }
+        claimedLitter.delete(best);
+      }
+      if (!a.path) wander(a);
+      return;
+    }
+    const r = w.rooms.get(p.room);
+    if (!r) { if (!a.path) wander(a); return; }
+    if (p.role === 'teacher') {
+      if (breakTime) { if (!a.path && a.goal !== 'rest') wander(a, [r.door.ox, r.door.oy]); return; }
+      const sp = spotsIn([r], 'teach');
+      if (a.spot && a.spot.use === 'teach' && sp.includes(a.spot)) return;
+      if (goSpot(a, sp, 'teach')) return;
+      return;
+    }
+    if (p.role === 'researcher') {
+      const sp = spotsIn([r], 'research');
+      if (a.spot && a.spot.use === 'research' && sp.includes(a.spot)) return;
+      if (goSpot(a, sp, 'research')) return;
+      return;
+    }
+    const sp = spotsIn([r], 'treat');
+    if (a.spot && a.spot.use === 'treat' && sp.includes(a.spot)) return;
+    goSpot(a, sp, 'treat');
+  }
+  const claimedLitter = new Map();
+
+  // ---------- rörelse ----------
+  function moveAgent(a, dm) {
+    if (!a.path || !a.path.length) return true;
+    let budget = WALK * dm * (a.kind === 'p' ? 1 + fx(a.ref, 'speed') * 0.5 : 1);
+    while (budget > 0 && a.path.length) {
+      const [tx, ty] = a.path[0];
+      // vägen kan ha blivit blockerad (nytt rum): räkna om
+      if (a.step === 0) {
+        const cx = Math.round(a.x), cy = Math.round(a.y);
+        if ((tx !== cx || ty !== cy) && (!walkableBase(w, tx, ty) || !canStep(w, cx, cy, tx, ty))) { a.path = null; a.goal = null; releaseSpot(a); return true; }
+      }
+      const dx = tx - a.x, dy = ty - a.y, d = Math.abs(dx) + Math.abs(dy);
+      if (Math.abs(dx) > Math.abs(dy)) a.face = dx > 0 ? 'right' : 'left'; else if (dy !== 0) a.face = dy > 0 ? 'down' : 'up';
+      if (d <= budget) { a.x = tx; a.y = ty; budget -= d; a.path.shift(); a.step = 0; } else { a.x += Math.sign(dx) * Math.min(Math.abs(dx), budget); a.y += Math.sign(dy) * Math.min(Math.abs(dy), budget); budget = 0; a.step = 1; }
+      a.walk = (a.walk || 0) + dm;
+    }
+    if (!a.path.length) { a.path = null; arrive(a); return true; }
+    return false;
+  }
+  function arrive(a) {
+    if (a.goal === 'home') { sim.agents.delete(a.id); if (a.kind === 'p' && a.litter != null) claimedLitter.delete(a.litter); return; }
+    if (a.spot) { a.pose = a.spot.pose; a.face = a.spot.face; }
+    if (a.goal === 'clean' && a.litter != null) { a.wait = 6; a.cleaning = a.litter; }
+    if (a.goal === 'vend') { S.cash += ECON.vendingIncome; float(a.x, a.y - 1, '+' + ECON.vendingIncome, '#ffd95c'); a.wait = 8; a.ref.happy = clamp(a.ref.happy + 3, 0, 100); if (rnd() < 0.45) dropLitter(a.x, a.y + 1); }
+    if (a.goal === 'drink') { a.wait = 5; a.ref.happy = clamp(a.ref.happy + 2, 0, 100); }
+    if (a.goal === 'toilet') { a.wait = 10; }
+    if (a.goal === 'food') { a.wait = 6; }
+    if (a.goal === 'eat') { a.wait = 25; }
+    if (a.goal === 'read') { a.wait = 20; }
+    if (a.goal === 'bench') { a.wait = 15; }
+    if (a.goal === 'wander' || a.goal === 'queue') { a.wait = 4 + rnd() * 10; }
+    if (a.goal === 'patient' && a.task) { a.task.state = 'treat'; a.task.left = CONDITIONS[a.ref.cond.id].time; }
+  }
+  function dropLitter(x, y) {
+    x = Math.round(x); y = Math.round(y);
+    // en papperskorg i närheten tar det mesta
+    for (const o of w.objs.values()) if (o.key === 'trash_bin' && Math.abs(o.x - x) + Math.abs(o.y - y) <= 4 && rnd() < 0.8) return;
+    const tries = [[x, y], [x + 1, y], [x - 1, y], [x, y + 1]];
+    for (const [tx, ty] of tries) {
+      if (inBuilding(w, tx, ty) && !w.room[idx(w, tx, ty)] && !w.occ[idx(w, tx, ty)] && walkableBase(w, tx, ty)) { const k = idx(w, tx, ty); w.litter.set(k, Math.min(1, (w.litter.get(k) || 0) + 0.5)); return; }
+    }
+  }
+
+  // ---------- ett steg ----------
+  let lastPeriod = null;
+  sim.update = (dtReal) => {
+    sim.t += dtReal;
+    for (const f of sim.floats) { f.life -= dtReal; f.y -= dtReal * 0.6; }
+    sim.floats = sim.floats.filter((f) => f.life > 0);
+    if (sim.paused) return;
+    if (S.phase === 'night') { sim.night += dtReal; if (sim.night > 1.4) startDay(); return; }
+    let dm = dtReal * MIN_PER_SEC * sim.speed;
+    dm = Math.min(dm, 3);
+    S.min += dm;
+    const per = periodAt(S.min);
+    if (lastPeriod !== per.kind + per.from) {
+      const was = lastPeriod; lastPeriod = per.kind + per.from;
+      if (was !== null && (per.kind === 'lesson' || per.kind === 'break' || per.kind === 'lunch' || per.kind === 'home')) sound('bell');
+      // nytt pass: alla tänker om direkt (även de som är på väg någonstans)
+      const keep = new Set(['home', 'patient', 'toilet', 'clean']);
+      for (const a of sim.agents.values()) {
+        a.think = 0;
+        if (keep.has(a.goal) || (a.task && a.task.state === 'treat')) continue;
+        if (a.goal !== 'desk' && a.goal !== 'teach' && a.goal !== 'treat' && a.goal !== 'research') { a.wait = 0; if (a.path) { a.path = null; a.goal = null; } }
+        else if (per.kind !== 'lesson' && per.kind !== 'arrive' && a.goal !== 'treat' && a.goal !== 'research') { a.wait = 0; a.path = null; a.goal = null; }
+        a.x = Math.round(a.x); a.y = Math.round(a.y);
+      }
+    }
+    // morgon: in kommer de
+    if (per.kind !== 'home') {
+      for (const st of S.students) if (!st.absent && !sim.agents.has('s' + st.id) && rnd() < dm * 0.5 && !st.left) spawnStudent(st, true);
+      for (const p of S.staff) if (!sim.agents.has('p' + p.id) && rnd() < dm * 0.6 && !p.left) spawnStaff(p, true);
+    }
+    tickAgents(dm, per);
+    tickLearning(dm, per);
+    tickResearch(dm);
+    if (per.kind === 'home' && (S.min > DAY_END + 50 || ![...sim.agents.values()].length)) endDay();
+  };
+
+  function tickAgents(dm, per) {
+    for (const a of [...sim.agents.values()]) {
+      if (a.kind === 's') {
+        const st = a.ref;
+        st.toilet += dm * 0.0016;
+        if (a.goal === 'toilet' && !a.path) st.toilet = Math.max(0, st.toilet - dm * 0.05);
+        if (st.toilet > 1.2 && !roomsOf(w, 'toilet').length) st.happy = clamp(st.happy - dm * 0.05, 0, 100);
+      } else {
+        const p = a.ref;
+        const working = a.spot && ['teach', 'treat', 'research'].includes(a.spot.use) && !a.path;
+        if (a.goal === 'rest' && !a.path) p.energy = clamp(p.energy + dm * 0.006, 0, 1);
+        else if (working || a.goal === 'clean') p.energy = clamp(p.energy - dm * 0.0011 * (1 - fx(p, 'energy')), 0, 1);
+      }
+      if (a.wait > 0) {
+        a.wait -= dm;
+        if (a.cleaning != null && a.wait <= 0) { w.litter.delete(a.cleaning); claimedLitter.delete(a.cleaning); a.cleaning = null; a.litter = null; a.goal = null; }
+        if (a.wait <= 0 && a.goal !== 'patient') { releaseSpotIfTransient(a); a.goal = null; }
+        continue;
+      }
+      if (a.path) { moveAgent(a, dm); continue; }
+      // behandling pågår
+      if (a.kind === 's' && a.task && a.task.state === 'treat') { tickTreatment(a, dm); continue; }
+      a.think -= dm;
+      if (a.think > 0 && a.goal) continue;
+      a.think = 8 + rnd() * 6;
+      if (a.kind === 's') decideStudent(a, per); else decideStaff(a, per);
+    }
+  }
+  function releaseSpotIfTransient(a) { if (a.spot && !['desk', 'teach', 'treat', 'research'].includes(a.goal)) releaseSpot(a); if (a.goal === 'food' && a.ref) a.ref.ate = true; }
+
+  function tickTreatment(a, dm) {
+    const st = a.ref, r = w.rooms.get(a.task.room);
+    const staff = r && S.staff.find((s) => s.room === r.id);
+    const sa = staff && sim.agents.get('p' + staff.id);
+    if (!r || !staff || !sa || sa.path || !st.cond) { a.task.state = 'queue'; releaseSpot(a); return; }
+    a.task.left -= dm * (0.7 + staff.skill * 0.12) * (1 + fx(staff, 'speed')) * (staff.energy < 0.3 ? 0.7 : 1);
+    if (a.task.left > 0) return;
+    const chance = clamp(0.55 + staff.skill * 0.08 + resVal('cure_all') + fx(staff, 'cure'), 0.3, 0.97);
+    if (rnd() < chance) {
+      const C = CONDITIONS[st.cond.id];
+      st.cond = null; st.happy = clamp(st.happy + 14, 0, 100);
+      S.stats.cured++; S.rep = clamp(S.rep + 0.25, 0, 100);
+      float(a.x, a.y - 1.2, '♥', '#f29bb5');
+      say(sim.T('{0} är botad från {1}!', st.name, sim.T(C.name)), 'good', [a.x, a.y]);
+      sound('cure');
+      if (S.stats.cured === 1) st8('forsta_bot');
+    } else {
+      float(a.x, a.y - 1.2, '?', '#d9493d');
+      say(sim.T('Behandlingen av {0} misslyckades – försöker igen.', st.name), 'bad', [a.x, a.y]);
+    }
+    a.task = null; releaseSpot(a); a.goal = null; a.think = 0;
+  }
+
+  // ---------- lärande ----------
+  sim.learnRate = (r) => {
+    const t = S.staff.find((s) => s.room === r.id && s.role === 'teacher');
+    if (!t) return 0;
+    let m = 0.72 + t.skill * 0.11 + fx(t, 'learn');
+    const items = r.items.map((id) => w.objs.get(id)).filter(Boolean);
+    const deco = items.filter((o) => o.deco).reduce((s, o) => s + (DECOR[o.deco].learn || 0) + (DECOR[o.deco].decor || 0) * 0.008, 0);
+    m += Math.min(0.15, deco) + resVal('learn');
+    if (roomsOf(w, 'library').length) m += 0.05;
+    const n = S.students.filter((s) => s.cls === r.id).length;
+    m *= n <= 8 ? 1.06 : n <= 14 ? 1 : 0.93;
+    if (t.energy < 0.3) m *= 0.75;
+    return m;
+  };
+  const BASE_LEARN = 0.046;   // kunskap per lektionsminut vid faktor 1 (≈ 80 över en termin)
+  function tickLearning(dm, per) {
+    if (per.kind !== 'lesson') return;
+    for (const r of roomsOf(w, 'class')) {
+      const t = S.staff.find((s) => s.room === r.id && s.role === 'teacher');
+      const ta = t && sim.agents.get('p' + t.id);
+      if (!ta || ta.path || !ta.spot || ta.spot.use !== 'teach') continue;
+      const rate = sim.learnRate(r);
+      for (const st of S.students) {
+        if (st.cls !== r.id) continue;
+        const a = sim.agents.get('s' + st.id);
+        if (!a || a.path || a.goal !== 'desk') continue;
+        let g = BASE_LEARN * rate * st.apt * (0.75 + st.happy / 200);
+        if (st.cond) g *= 1 - CONDITIONS[st.cond.id].pen;
+        st.know = Math.min(100, st.know + g * dm);
+        // läraren märker krämpor
+        if (st.cond && !st.cond.diag) {
+          st.cond.dg = (st.cond.dg || 0) + dm * (0.5 + t.skill * 0.25);
+          if (st.cond.dg > 35) diagnosed(st, a);
+        }
+      }
+    }
+  }
+  function diagnosed(st, a) {
+    st.cond.diag = true;
+    const C = CONDITIONS[st.cond.id], t = treatRoomFor(st.cond.id);
+    const who = sim.T(ROLES[C.role].name);
+    if (t.why === 'research') say(sim.T('{0} har {1}. Labbet måste forska fram ett botemedel!', st.name, sim.T(C.name)), 'warn', [a.x, a.y]);
+    else if (t.why === 'room') say(sim.T('{0} har {1} – bygg {2}!', st.name, sim.T(C.name), sim.T(ROOMS[t.type].name)), 'warn', [a.x, a.y]);
+    else if (t.why === 'staff') say(sim.T('{0} har {1} – anställ en {2}!', st.name, sim.T(C.name), who.toLowerCase()), 'warn', [a.x, a.y]);
+    else say(sim.T('{0} har {1} → {2}', st.name, sim.T(C.name), who), 'info', [a.x, a.y]);
+  }
+
+  // ---------- forskning ----------
+  sim.availableResearch = () => RESEARCH_ORDER.filter((id) => RESEARCH[id].lvl <= S.level + 1 && !researchDone(id) && (RESEARCH[id].kind !== 'cure' || L.conds.includes(RESEARCH[id].cond)));
+  function tickResearch(dm) {
+    const labs = roomsOf(w, 'lab');
+    if (!labs.length) return;
+    if (!S.research.cur || researchDone(S.research.cur)) { S.research.cur = sim.availableResearch()[0] || null; S.research.pts = 0; }
+    if (!S.research.cur) return;
+    let pts = 0;
+    for (const p of S.staff) {
+      if (p.role !== 'researcher') continue;
+      const a = sim.agents.get('p' + p.id);
+      if (!a || a.path || !a.spot || a.spot.use !== 'research') continue;
+      pts += dm * (0.55 + p.skill * 0.2) * (1 + fx(p, 'research')) * (p.energy < 0.3 ? 0.7 : 1);
+    }
+    S.research.pts += pts * (sim.hooks.researchBoost?.() || 1);
+    const R = RESEARCH[S.research.cur];
+    if (S.research.pts >= R.pts) {
+      S.research.done.push(S.research.cur);
+      say(sim.T('Färdigforskat: {0}! {1}', sim.T(R.name), sim.T(R.desc)), 'good');
+      sound('research');
+      S.research.cur = sim.availableResearch()[0] || null; S.research.pts = 0;
+      checkGoals();
+    }
+  }
+  sim.setResearch = (id) => { if (S.research.cur !== id) { S.research.cur = id; S.research.pts = 0; } };
+
+  // ---------- dagar och terminer ----------
+  function startDay() {
+    S.phase = 'day'; sim.night = 0; S.min = DAY_START; lastPeriod = null;
+    for (const st of S.students) { st.left = false; st.ate = false; }
+    for (const p of S.staff) { p.left = false; p.energy = clamp(p.energy + 0.5, 0, 1); }
+    // krämpor dyker upp på morgonen
+    const prev = resVal('prevent');
+    const litterN = w.litter.size, n = Math.max(1, S.students.length);
+    for (const st of S.students) {
+      if (st.absent > 0) { st.absent--; continue; }
+      if (st.cond) {
+        // obehandlad länge → hem en dag
+        if (S.day - st.cond.since >= 3 && rnd() < 0.5) {
+          st.absent = 1; S.rep = clamp(S.rep - 1, 0, 100);
+          say(sim.T('{0} stannade hemma med {1}. Föräldrarna är missnöjda.', st.name, sim.T(CONDITIONS[st.cond.id].name)), 'bad');
+        }
+        continue;
+      }
+      const p = 0.045 * (1.35 - st.happy / 100) * (1 - prev) * (1 + Math.min(0.5, litterN / n));
+      if (rnd() < p) giveCondition(st);
+    }
+    // andra dagen får någon alltid snuva (så att spelaren lär sig skolsköterskan)
+    if (S.day === 2 && !S.students.some((s) => s.cond) && S.students.length) giveCondition(pick(S.students), 'sniffles');
+    for (const r of roomsOf(w, 'class')) if (S.staff.some((s) => s.room === r.id)) enroll(r);
+    S.stats.studentsMax = Math.max(S.stats.studentsMax, S.students.length);
+    sim.hooks.onDayStart?.();
+    checkGoals();
+  }
+  function giveCondition(st, id) {
+    const pool = L.conds;
+    id ||= pick(pool);
+    st.cond = { id, diag: false, since: S.day, dg: 0 };
+    sound('sick');
+  }
+  sim.giveCondition = giveCondition;
+
+  function endDay() {
+    for (const a of [...sim.agents.values()]) { releaseSpot(a); }
+    sim.agents.clear(); claimedLitter.clear();
+    const present = S.students.length;
+    const income = present * ECON.skolpeng;
+    const salaries = S.staff.reduce((s, p) => s + p.salary, 0);
+    S.cash += income - salaries;
+    // trivsel driver ryktet lite varje dag
+    const avgHappy = S.students.length ? S.students.reduce((s, st) => s + st.happy, 0) / S.students.length : 50;
+    S.rep = clamp(S.rep + (avgHappy - 55) / 60, 0, 100);
+    const principal = S.staff.find((p) => p.role === 'principal');
+    if (principal && roomsOf(w, 'principal').length) S.rep = clamp(S.rep + 0.08 * principal.skill, 0, 100);
+    const summary = { day: S.day, income, salaries, students: present, avgHappy };
+    S.lastDay = summary;
+    S.day++; S.termDay++;
+    let report = null;
+    if (S.termDay > TERM_DAYS) report = endTerm();
+    S.phase = 'night'; sim.night = 0;
+    tickHappiness();
+    sim.hooks.onDayEnd?.(summary, report);
+  }
+  function tickHappiness() {
+    const toilets = roomsOf(w, 'toilet').length, cafes = roomsOf(w, 'cafe').length;
+    const deco = [...w.objs.values()].filter((o) => o.deco).reduce((s, o) => s + (DECOR[o.deco].decor || 0), 0);
+    const n = Math.max(1, S.students.length);
+    const decoScore = Math.min(12, deco / Math.max(1, n / 6) * 2.5);
+    const litter = Math.min(15, (w.litter.size / n) * 40);
+    for (const st of S.students) {
+      let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 : 0) + resVal('happy') * 100;
+      const t = S.staff.find((p) => p.room === st.cls);
+      if (t) target += (fx(t, 'happy')) * 100;
+      if (st.cond) target -= 12;
+      st.happy = clamp(st.happy + (target - st.happy) * 0.35, 0, 100);
+    }
+  }
+  function endTerm() {
+    const count = Object.fromEntries(GRADES.map((g) => [g, 0]));
+    const perClass = [];
+    for (const r of roomsOf(w, 'class')) {
+      const list = S.students.filter((s) => s.cls === r.id);
+      if (!list.length) continue;
+      const g = list.map((s) => gradeOf(s.know));
+      const t = S.staff.find((p) => p.room === r.id);
+      perClass.push({ room: r.id, teacher: t ? t.name : null, n: list.length, grades: Object.fromEntries(GRADES.map((x) => [x, g.filter((y) => y === x).length])), top: list.slice().sort((a, b) => b.know - a.know)[0]?.name });
+    }
+    for (const st of S.students) { const g = gradeOf(st.know); count[g]++; st.last = g; }
+    const bonus = GRADES.reduce((s, g) => s + count[g] * ECON.gradeBonus[g], 0);
+    S.cash += bonus;
+    S.rep = clamp(S.rep + (count.A * 1.2 + count.B * 0.5 - count.E * 0.6 - count.F * 1.2) * 0.5, 0, 100);
+    S.stats.aBest = Math.max(S.stats.aBest, count.A);
+    const rep = { term: S.term, count, bonus, perClass, students: S.students.length };
+    S.stats.terms.push({ term: S.term, count, bonus });
+    if (S.term === 1) st8('termin1_klar');
+    // ny termin: en del elever slutar, alla börjar om på ny kurs
+    S.students = S.students.filter(() => rnd() > 0.2);
+    for (const st of S.students) { st.know = st.know * 0.25; st.cond = null; st.absent = 0; }
+    S.term++; S.termDay = 1;
+    checkGoals();
+    return rep;
+  }
+
+  // ---------- mål ----------
+  sim.goalValue = (g) => {
+    switch (g.t) {
+      case 'aTerm': return S.stats.aBest;
+      case 'rep': return Math.floor(S.rep);
+      case 'cash': return Math.floor(S.cash);
+      case 'cured': return S.stats.cured;
+      case 'students': return S.students.length;
+      case 'research': return S.research.done.length;
+      default: return 0;
+    }
+  };
+  function checkGoals() {
+    L.goals.forEach((g, i) => {
+      if (S.stars[i]) return;
+      if (sim.goalValue(g) >= g.n) { S.stars[i] = true; sim.hooks.onStar?.(i, g); }
+    });
+  }
+  sim.checkGoals = checkGoals;
+
+  // ---------- bygga ----------
+  sim.afterBuild = () => {
+    const live = new Set(S.students.map((s) => 's' + s.id));
+    for (const a of [...sim.agents.values()]) {
+      if (a.kind === 's' && !live.has(a.id)) { releaseSpot(a); sim.agents.delete(a.id); continue; }
+      // platsen kan ha rivits
+      if (a.spot && ![...w.objs.values()].some((o) => o.spots.includes(a.spot))) { a.spot = null; a.goal = null; }
+      a.think = 0; if (a.path) { a.path = null; a.goal = null; }
+    }
+    assignStaff();
+  };
+  sim.serialize = () => { S.world = serializeWorld(w); return S; };
+
+  // ---------- start ----------
+  // mitt på dagen: alla närvarande står på sina platser direkt
+  sim.resume = () => {
+    lastPeriod = null;
+    if (S.phase === 'night') { startDay(); return; }
+    const per = periodAt(S.min);
+    if (per.kind === 'home') return;
+    for (const p of S.staff) spawnStaff(p, false);
+    for (const st of S.students) if (!st.absent) spawnStudent(st, false);
+  };
+  sim.startDay = startDay;
+  sim.periodNow = () => periodAt(S.min);
+  return sim;
+}
