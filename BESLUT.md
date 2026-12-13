@@ -13,3 +13,8 @@
 - 2026-12-13 Sköterskans skåp och ikoner har ett turkost/vitt kors, inte rött kors på vitt (skyddat emblem, risk i App Review).
 - 2026-12-13 App Store-kategori: Games (Simulation + Casual), åldersgräns 4+, pris gratis med köp. Köpen: Allt $3.99, Startpaketet/Forskningsbidraget/Toppkandidater $1.99, skolkassor $1.99/$3.99/$9.99 (samma nivåer som butiken i spelet).
 - 2026-12-13 Pushservern schooltycoon.8bitcat.io driftsatt (Cloudflare, gratisnivån), text «Eleverna saknar sin rektor!».
+- 2026-12-13 1.0 (bygge 2) inskickad till App Review med alla sju köpen (inskick 67835b83), släpps efter godkännande (AFTER_APPROVAL).
+- 2026-12-13 Ljudet: AI-ljuden (ACE-Step + Stable Audio) stod sist i GPU-kön (~4 h). 1.0 skickades in med spelets egna syntljud och utan musik i stället för att vänta. AI-ljuden kommer som självuppdatering (Capgo) när kedjan är klar, se KVAR.md.
+- 2026-12-13 Elevrutan visar betygsprognos (takten hittills framräknad till terminens slut), inte dagens kunskap.
+- 2026-12-13 iPad: gränssnittet hålls minst ~470 punkter brett (S = min(höjd/225, bredd/470)), annars får knappraden inte plats.
+- 2026-12-13 «Fler spel»: Cafe Tycoon tas med först när det finns i App Store (lookup gav 0 träffar 13 dec).
