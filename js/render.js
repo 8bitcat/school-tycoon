@@ -1,7 +1,7 @@
 // Ritar skolan: golv, väggrader, tunna väggar, möbler och figurer i djupordning, pratbubblor, byggrutan.
 import { T, floorAt, roomAt, isBuildingWall, inBuilding, idx } from './world.js';
 import { ROOMS, CONDITIONS, DAY_END, GRADE_COLOR, gradeOf } from './data.js';
-import { floorImg, wallImg, objImg, objDef, charImg, iconImg, uiDef } from './assets.js';
+import { floorImg, wallImg, objImg, objDef, charImg, iconImg, uiDef, streetImg, cellH } from './assets.js';
 import { text, C } from './ui.js';
 
 const FLOOR_FALL = { corridor: '#e6e0d4', wood: '#d9a066', carpet_blue: '#3b6fc2', carpet_green: '#6cc05a', carpet_red: '#d9493d', tile_white: '#fbf7ef', tile_blue: '#5fa8e0', checker: '#3aa89a', lab: '#c4bdb0', staff: '#ee7b3a', grass: '#6cc05a', paving: '#c4bdb0' };
@@ -37,6 +37,7 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   }
   // skolgårdens planer och kritmålningar
   sim.life?.ground(ctx);
+  sim.street?.ground(ctx);
   // 2. väggrader: byggnadens norra vägg och varje rums översta rad
   for (let x = w.bx; x < w.bx + w.bw; x++) {
     if (roomAt(w, x, w.by)) continue;
@@ -104,6 +105,7 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
     else if (it.a) drawAgent(ctx, it.a, sim, opt);
     else it.f(ctx);
   }
+  sim.street?.top(ctx);
   sim.life?.top(ctx);
   // 5. bubblor ovanpå allt
   for (const a of sim.agents.values()) {
@@ -166,16 +168,31 @@ function drawAgent(ctx, a, sim, opt) {
   const face = a.faceT || a.face || 'down';
   const row = ROW[face];
   const gy = Math.round((a.y + (a.oy || 0)) * T);
-  let x = Math.round((a.x + (a.ox || 0)) * T) + (a.shake || 0), y = gy + T - 24 - Math.round(a.hop || 0);
+  // cellens höjd: barnen 24, tonåringar 28, studenter och professorer 30 (Fables ark, 3 eller 4 rader)
+  const CH = cellH(sprite);
+  let x = Math.round((a.x + (a.ox || 0)) * T) + (a.shake || 0), y = gy + T - CH - Math.round(a.hop || 0);
   if (pose === 'sit' && !moving) y -= a.spot?.use === 'sitbench' && a.spot.face === 'up' ? 7 : 3;   // bänk bakifrån: huvudet över ryggstödet
   if (pose === 'lie' && !moving) y -= 6;
   // eleverna i bänkarna skriver: en liten nick då och då
   if (a.kind === 's' && a.goal === 'desk' && !moving && ((sim.t * 1.3 + p.id * 0.37) % 3) < 0.22) y += 1;
   // skugga
   ctx.fillStyle = 'rgba(43,29,46,0.25)'; ctx.fillRect(Math.round((a.x + (a.ox || 0)) * T) + 4, gy + T - 3, 8, 2);
+  // på cykel: cykeln under och eleven en bit upp, i sidled (Fables sadel: höfterna 8 px över marken)
+  const bi = a.bike && streetImg('bike_' + a.bike);
+  if (bi) {
+    const left = face === 'left' || (face !== 'right' && (a.bikeL ?? false));
+    const bx = x - 2, by = gy + T - 16;
+    if (left) { ctx.save(); ctx.translate(bx + 20, by); ctx.scale(-1, 1); ctx.drawImage(bi, 0, 0); ctx.restore(); } else ctx.drawImage(bi, bx, by);
+    const ky = gy + T - 32 - (moving ? (Math.floor((a.walk || 0) * 3) % 2) : 0);
+    if (im) {
+      if (left) { ctx.save(); ctx.translate(bx - 1 + 16, ky); ctx.scale(-1, 1); ctx.drawImage(im, 0, ROW.right * CH, 16, CH, 0, 24 - CH, 16, CH); ctx.restore(); }
+      else ctx.drawImage(im, 0, ROW.right * CH, 16, CH, bx - 1, ky + 24 - CH, 16, CH);
+    }
+    return;
+  }
   if (im) {
-    if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * 24, 16, 24, 0, 0, 16, 24); ctx.restore(); }
-    else ctx.drawImage(im, col * 16, row * 24, 16, 24, x, y, 16, 24);
+    if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * CH, 16, CH, 0, 0, 16, CH); ctx.restore(); }
+    else ctx.drawImage(im, col * 16, row * CH, 16, CH, x, y, 16, CH);
   } else {
     ctx.fillStyle = C.ink; ctx.fillRect(x + 4, y + 4, 8, 19);
     ctx.fillStyle = a.kind === 's' ? '#5fa8e0' : '#d9493d'; ctx.fillRect(x + 5, y + 12, 6, 10);

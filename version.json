@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "title": "Kompisar, bråk, önskemål och händelser",
-  "zip": "app-paket/schooltycoon-1.1.1.zip",
-  "sha256": "f2bbfc20626d5c4b038793899385be32cedd3aa8c334ddf7e21d64ac0aa46baa"
+  "version": "1.1.2",
+  "title": "Skolbussen och gatan",
+  "zip": "app-paket/schooltycoon-1.1.2.zip",
+  "sha256": "ccd5141ee38c5927cfdc2e7bf6b19fd9952e9141f28264d5d968f2329f38e820"
 }

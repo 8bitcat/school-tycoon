@@ -26,7 +26,7 @@ export function makeGame(G) {
   function clampCam() {
     const v = view(), mw = w.W * T, mh = w.H * T;
     cam.x = mw <= v.w ? (mw - v.w) / 2 : Math.max(-20, Math.min(mw - v.w + 20, cam.x));
-    cam.y = mh <= v.h ? (mh - v.h) / 2 : Math.max(-24, Math.min(mh - v.h + 34, cam.y));
+    cam.y = mh <= v.h ? (mh - v.h) / 2 : Math.max(-24, Math.min(mh - v.h + 34 + 46 / cam.z, cam.y));   // nedtill: plats för knappraden, så att bussen syns hel
   }
   function centerOn(tx, ty) { const v = view(); cam.x = tx * T + 8 - v.w / 2; cam.y = ty * T + 8 - v.h / 2; clampCam(); }
   centerOn(w.bx + w.bw / 2 - 0.5, w.by + w.bh / 2 - 1.6);
@@ -102,7 +102,7 @@ export function makeGame(G) {
   // ---------- bygga på skolgården ----------
   function startYard(key) {
     const d = YARD[key];
-    const cx = w.ex + 0.5, cy = w.by + w.bh + 2 + (w.H - w.by - w.bh - 2) / 2;
+    const cx = w.ex + 0.5, cy = w.by + w.bh + 2 + (w.street - w.by - w.bh - 2) / 2;
     centerOn(cx, cy - 1);
     const best = findYardSpot(w, key, cx, cy) || [w.ex - d.w - 2, w.by + w.bh + 3];
     st.ghost = { yard: key, x: best[0], y: best[1], w: d.w, h: d.h };

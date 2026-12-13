@@ -130,6 +130,7 @@ const SYNTH = {
   gift: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, f, 0.14, 'triangle', 0.25, i * 0.09)),
   fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.16, 'square', 0.25, i * 0.12)),
   // rastvaktens visselpipa och slagsmålsmolnet (bara syntljud, lågt)
+  honk: () => { tone(392, 392, 0.16, 'square', 0.13); tone(330, 330, 0.24, 'square', 0.13, 0.2); },
   whistle: () => { tone(2350, 2500, 0.12, 'triangle', 0.08); tone(2500, 2300, 0.18, 'triangle', 0.08, 0.13); },
   fight: () => { [0, 0.09, 0.2, 0.3].forEach((d) => noise(0.05, 0.12, 500, d)); tone(180, 120, 0.08, 'square', 0.06, 0.15); },
 };

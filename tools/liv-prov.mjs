@@ -75,7 +75,7 @@ await page.screenshot({ path: `${OUT}/07-bygg-gard.png` });
 await page.evaluate(() => { const g = window.__st.G.game; g.st.mode = null; g.st.ghost = null; });
 const days = await page.evaluate(() => {
   const sim = window.__st.G.sim; sim.speed = 3; const out = [];
-  for (let d = 0; d < 4; d++) { for (let i = 0; i < 2500 && sim.S.phase === 'day'; i++) sim.update(0.05); for (let i = 0; i < 40; i++) sim.update(0.05); out.push({ day: sim.S.day, cash: Math.round(sim.S.cash), happy: Math.round(sim.S.students.reduce((s, x) => s + x.happy, 0) / sim.S.students.length), know: Math.round(sim.S.students.reduce((s, x) => s + x.know, 0) / sim.S.students.length) }); }
+  for (let d = 0; d < 4; d++) { for (let i = 0; i < 2500 && sim.S.phase === 'day'; i++) { if (sim.events.card) sim.events.choose(0); sim.update(0.05); } for (let i = 0; i < 40; i++) sim.update(0.05); out.push({ day: sim.S.day, cash: Math.round(sim.S.cash), happy: Math.round(sim.S.students.reduce((s, x) => s + x.happy, 0) / sim.S.students.length), know: Math.round(sim.S.students.reduce((s, x) => s + x.know, 0) / sim.S.students.length) }); }
   return out;
 });
 console.log('dagar:', JSON.stringify(days));

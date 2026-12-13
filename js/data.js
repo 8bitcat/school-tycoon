@@ -93,6 +93,7 @@ export const YARD = {
     slots: [[0, 1, 'up'], [1, 1, 'down'], [2, 1, 'down']] },
 };
 export const YARD_ORDER = ['hopscotch', 'jumprope', 'king', 'sandbox', 'basket', 'swings', 'climber', 'football'];
+export const STREET_ROWS = 4; // gatan längst ner: trottoar, trottoarkant och två körfält (läggs till under skolgården)
 export const YARD_ROWS = 8;   // extra gräsrader söder om skolan (skolgården); nya rader läggs bara till nedtill
 
 // ---------- personal ----------

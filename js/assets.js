@@ -1,6 +1,6 @@
 // Grafiken (Fables pixlar i assets/): manifest-a.json (golv, väggar, möbler) och manifest-b.json (figurer, ikoner,
 // menyer). Saknas en bild ritas en enkel reserv, så att spelet alltid går att köra.
-const A = { floors: {}, walls: {}, objects: {}, chars: {}, icons: {}, ui: {}, emotes: {}, yard: {}, ready: false };
+const A = { floors: {}, walls: {}, objects: {}, chars: {}, icons: {}, ui: {}, emotes: {}, yard: {}, street: {}, ready: false };
 const img = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } }
 
@@ -16,7 +16,7 @@ export async function loadAssets() {
   };
   for (const m of [ma, mb, mc]) {
     if (!m) continue;
-    for (const g of ['floors', 'walls', 'objects', 'chars', 'icons', 'ui', 'emotes', 'yard']) for (const [k, v] of Object.entries(m[g] || {})) take(g, k, v);
+    for (const g of ['floors', 'walls', 'objects', 'chars', 'icons', 'ui', 'emotes', 'yard', 'street']) for (const [k, v] of Object.entries(m[g] || {})) take(g, k, v);
   }
   await Promise.all(jobs);
   A.ready = true;
@@ -52,3 +52,6 @@ export function emoteImg(name, t = 0, fps = 6) {
 }
 export const emoteFrames = (name) => A.emotes[name + '#frames'] || (A.emotes[name]?.img ? [A.emotes[name].img] : []);
 export const yardImg = (name) => A.yard[name]?.img || null;
+// figurernas cellhöjd: barnen 24, tonåringar 28, studenter och professorer 30
+export const cellH = (sprite) => (/^(uni|professor)_/.test(sprite || '') ? 30 : /^teen_/.test(sprite || '') ? 28 : 24);
+export const streetImg = (name) => A.street[name]?.img || null;   // gatan: bussen, cyklarna, hållplatsen (Fable)

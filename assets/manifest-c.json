@@ -1,232 +1,248 @@
 {
-  "tile": 16,
-  "emotes": {
-    "e_idea": "emotes/e_idea.png",
-    "e_heart": "emotes/e_heart.png",
-    "e_note": "emotes/e_note.png",
-    "e_anger": "emotes/e_anger.png",
-    "e_sweat": "emotes/e_sweat.png",
-    "e_exclaim": "emotes/e_exclaim.png",
-    "e_question": "emotes/e_question.png",
-    "e_sparkle": {
-      "file": "emotes/e_sparkle_0.png",
-      "frames": [
-        "emotes/e_sparkle_0.png",
-        "emotes/e_sparkle_1.png"
-      ]
-    },
-    "e_zzz": "emotes/e_zzz.png",
-    "e_hand": "emotes/e_hand.png",
-    "e_plane": "emotes/e_plane.png",
-    "e_scribble": "emotes/e_scribble.png",
-    "e_ball": "emotes/e_ball.png",
-    "e_bball": "emotes/e_bball.png",
-    "e_puff": {
-      "file": "emotes/e_puff_0.png",
-      "frames": [
-        "emotes/e_puff_0.png",
-        "emotes/e_puff_1.png",
-        "emotes/e_puff_2.png"
-      ]
-    },
-    "e_fight": {
-      "file": "emotes/e_fight_0.png",
-      "frames": [
-        "emotes/e_fight_0.png",
-        "emotes/e_fight_1.png",
-        "emotes/e_fight_2.png",
-        "emotes/e_fight_3.png"
-      ]
-    },
-    "e_steam": {
-      "file": "emotes/e_steam_0.png",
-      "frames": [
-        "emotes/e_steam_0.png",
-        "emotes/e_steam_1.png"
-      ]
-    },
-    "e_book": "emotes/e_book.png",
-    "e_apple": "emotes/e_apple.png",
-    "e_plus": "emotes/e_plus.png",
-    "e_rain": "emotes/e_rain.png",
-    "e_whistle": "emotes/e_whistle.png",
-    "e_thumb": "emotes/e_thumb.png",
-    "e_bird": {
-      "file": "emotes/e_bird_0.png",
-      "frames": [
-        "emotes/e_bird_0.png",
-        "emotes/e_bird_1.png"
-      ]
-    },
-    "e_butterfly": {
-      "file": "emotes/e_butterfly_0.png",
-      "frames": [
-        "emotes/e_butterfly_0.png",
-        "emotes/e_butterfly_1.png"
-      ]
-    }
+ "tile": 16,
+ "emotes": {
+  "e_idea": "emotes/e_idea.png",
+  "e_heart": "emotes/e_heart.png",
+  "e_note": "emotes/e_note.png",
+  "e_anger": "emotes/e_anger.png",
+  "e_sweat": "emotes/e_sweat.png",
+  "e_exclaim": "emotes/e_exclaim.png",
+  "e_question": "emotes/e_question.png",
+  "e_sparkle": {
+   "file": "emotes/e_sparkle_0.png",
+   "frames": [
+    "emotes/e_sparkle_0.png",
+    "emotes/e_sparkle_1.png"
+   ]
   },
-  "yard": {
-    "goal": "yard/goal.png",
-    "swings": "yard/swings.png",
-    "hoop": "yard/hoop.png",
-    "sandbox": "yard/sandbox.png",
-    "climber": "yard/climber.png"
+  "e_zzz": "emotes/e_zzz.png",
+  "e_hand": "emotes/e_hand.png",
+  "e_plane": "emotes/e_plane.png",
+  "e_scribble": "emotes/e_scribble.png",
+  "e_ball": "emotes/e_ball.png",
+  "e_bball": "emotes/e_bball.png",
+  "e_puff": {
+   "file": "emotes/e_puff_0.png",
+   "frames": [
+    "emotes/e_puff_0.png",
+    "emotes/e_puff_1.png",
+    "emotes/e_puff_2.png"
+   ]
   },
-  "objects": {
-    "locker_red_side": {
-      "file": "objects_rot/locker_red_side.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_red_back": {
-      "file": "objects_rot/locker_red_back.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_blue_side": {
-      "file": "objects_rot/locker_blue_side.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_blue_back": {
-      "file": "objects_rot/locker_blue_back.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_green_side": {
-      "file": "objects_rot/locker_green_side.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_green_back": {
-      "file": "objects_rot/locker_green_back.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "vending_side": {
-      "file": "objects_rot/vending_side.png",
-      "w": 16,
-      "h": 30,
-      "fw": 1,
-      "fh": 1
-    },
-    "vending_back": {
-      "file": "objects_rot/vending_back.png",
-      "w": 16,
-      "h": 30,
-      "fw": 1,
-      "fh": 1
-    },
-    "water_fountain_side": {
-      "file": "objects_rot/water_fountain_side.png",
-      "w": 16,
-      "h": 20,
-      "fw": 1,
-      "fh": 1
-    },
-    "water_fountain_back": {
-      "file": "objects_rot/water_fountain_back.png",
-      "w": 16,
-      "h": 20,
-      "fw": 1,
-      "fh": 1
-    },
-    "bookshelf_tall_side": {
-      "file": "objects_rot/bookshelf_tall_side.png",
-      "w": 16,
-      "h": 30,
-      "fw": 1,
-      "fh": 1
-    },
-    "bookshelf_tall_back": {
-      "file": "objects_rot/bookshelf_tall_back.png",
-      "w": 16,
-      "h": 30,
-      "fw": 1,
-      "fh": 1
-    },
-    "trophy_case_side": {
-      "file": "objects_rot/trophy_case_side.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "trophy_case_back": {
-      "file": "objects_rot/trophy_case_back.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "bench_side": {
-      "file": "objects_rot/bench_side.png",
-      "w": 16,
-      "h": 38,
-      "fw": 1,
-      "fh": 2
-    },
-    "bench_back": {
-      "file": "objects_rot/bench_back.png",
-      "w": 32,
-      "h": 16,
-      "fw": 2,
-      "fh": 1
-    },
-    "locker_red_open": {
-      "file": "objects_rot/locker_red_open.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_blue_open": {
-      "file": "objects_rot/locker_blue_open.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_green_open": {
-      "file": "objects_rot/locker_green_open.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_red_side_open": {
-      "file": "objects_rot/locker_red_side_open.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_blue_side_open": {
-      "file": "objects_rot/locker_blue_side_open.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    },
-    "locker_green_side_open": {
-      "file": "objects_rot/locker_green_side_open.png",
-      "w": 16,
-      "h": 28,
-      "fw": 1,
-      "fh": 1
-    }
+  "e_fight": {
+   "file": "emotes/e_fight_0.png",
+   "frames": [
+    "emotes/e_fight_0.png",
+    "emotes/e_fight_1.png",
+    "emotes/e_fight_2.png",
+    "emotes/e_fight_3.png"
+   ]
+  },
+  "e_steam": {
+   "file": "emotes/e_steam_0.png",
+   "frames": [
+    "emotes/e_steam_0.png",
+    "emotes/e_steam_1.png"
+   ]
+  },
+  "e_book": "emotes/e_book.png",
+  "e_apple": "emotes/e_apple.png",
+  "e_plus": "emotes/e_plus.png",
+  "e_rain": "emotes/e_rain.png",
+  "e_whistle": "emotes/e_whistle.png",
+  "e_thumb": "emotes/e_thumb.png",
+  "e_bird": {
+   "file": "emotes/e_bird_0.png",
+   "frames": [
+    "emotes/e_bird_0.png",
+    "emotes/e_bird_1.png"
+   ]
+  },
+  "e_butterfly": {
+   "file": "emotes/e_butterfly_0.png",
+   "frames": [
+    "emotes/e_butterfly_0.png",
+    "emotes/e_butterfly_1.png"
+   ]
   }
+ },
+ "yard": {
+  "goal": "yard/goal.png",
+  "swings": "yard/swings.png",
+  "hoop": "yard/hoop.png",
+  "sandbox": "yard/sandbox.png",
+  "climber": "yard/climber.png"
+ },
+ "objects": {
+  "locker_red_side": {
+   "file": "objects_rot/locker_red_side.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_red_back": {
+   "file": "objects_rot/locker_red_back.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_blue_side": {
+   "file": "objects_rot/locker_blue_side.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_blue_back": {
+   "file": "objects_rot/locker_blue_back.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_green_side": {
+   "file": "objects_rot/locker_green_side.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_green_back": {
+   "file": "objects_rot/locker_green_back.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "vending_side": {
+   "file": "objects_rot/vending_side.png",
+   "w": 16,
+   "h": 30,
+   "fw": 1,
+   "fh": 1
+  },
+  "vending_back": {
+   "file": "objects_rot/vending_back.png",
+   "w": 16,
+   "h": 30,
+   "fw": 1,
+   "fh": 1
+  },
+  "water_fountain_side": {
+   "file": "objects_rot/water_fountain_side.png",
+   "w": 16,
+   "h": 20,
+   "fw": 1,
+   "fh": 1
+  },
+  "water_fountain_back": {
+   "file": "objects_rot/water_fountain_back.png",
+   "w": 16,
+   "h": 20,
+   "fw": 1,
+   "fh": 1
+  },
+  "bookshelf_tall_side": {
+   "file": "objects_rot/bookshelf_tall_side.png",
+   "w": 16,
+   "h": 30,
+   "fw": 1,
+   "fh": 1
+  },
+  "bookshelf_tall_back": {
+   "file": "objects_rot/bookshelf_tall_back.png",
+   "w": 16,
+   "h": 30,
+   "fw": 1,
+   "fh": 1
+  },
+  "trophy_case_side": {
+   "file": "objects_rot/trophy_case_side.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "trophy_case_back": {
+   "file": "objects_rot/trophy_case_back.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "bench_side": {
+   "file": "objects_rot/bench_side.png",
+   "w": 16,
+   "h": 38,
+   "fw": 1,
+   "fh": 2
+  },
+  "bench_back": {
+   "file": "objects_rot/bench_back.png",
+   "w": 32,
+   "h": 16,
+   "fw": 2,
+   "fh": 1
+  },
+  "locker_red_open": {
+   "file": "objects_rot/locker_red_open.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_blue_open": {
+   "file": "objects_rot/locker_blue_open.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_green_open": {
+   "file": "objects_rot/locker_green_open.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_red_side_open": {
+   "file": "objects_rot/locker_red_side_open.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_blue_side_open": {
+   "file": "objects_rot/locker_blue_side_open.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  },
+  "locker_green_side_open": {
+   "file": "objects_rot/locker_green_side_open.png",
+   "w": 16,
+   "h": 28,
+   "fw": 1,
+   "fh": 1
+  }
+ },
+ "floors": {
+  "road_a": "street/road.png",
+  "road_line_a": "street/road_line.png",
+  "curb_a": "street/curb.png",
+  "crosswalk_a": "street/crosswalk.png"
+ },
+ "street": {
+  "school_bus": "street/school_bus.png",
+  "school_bus_door_open": "street/school_bus_door_open.png",
+  "bike_red": "street/bike_red.png",
+  "bike_blue": "street/bike_blue.png",
+  "bike_rack": "street/bike_rack.png",
+  "bike_rack_full": "street/bike_rack_full.png",
+  "bus_stop": "street/bus_stop.png",
+  "puff": "street/puff.png"
+ }
 }

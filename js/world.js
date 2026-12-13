@@ -1,13 +1,13 @@
 // Skolans karta: rutnät, rum, dörrar, möbler, var man får gå och vägen dit (BFS).
 // Koordinater i rutor. Byggnaden ligger mitt på tomten med gräs runt om. Byggnadens översta rad är väggrad
 // (väggframsidor), och varje rums översta rad är rummets egen väggrad. Övriga väggar är tunna kanter.
-import { ROOMS, DECOR, ECON, YARD, YARD_ROWS } from './data.js';
+import { ROOMS, DECOR, ECON, YARD, YARD_ROWS, STREET_ROWS } from './data.js';
 
 export const T = 16;
 
 export function makeWorld(level, saved) {
   const [bw, bh] = level.size, out = level.out;
-  const W = bw + out * 2, H = bh + out * 2 + YARD_ROWS;   // skolgården: extra rader nedtill (gamla koordinater gäller)
+  const W = bw + out * 2, H = bh + out * 2 + YARD_ROWS + STREET_ROWS;   // skolgården och gatan: extra rader nedtill (gamla koordinater gäller)
   const bx = out, by = out;
   const w = {
     W, H, bx, by, bw, bh,
@@ -20,6 +20,7 @@ export function makeWorld(level, saved) {
     ver: 0,                            // räknas upp vid varje ändring (vägarna räknas om)
   };
   w.ey = by + bh - 1;                  // ingångens ruta (nedersta raden inne)
+  w.street = H - STREET_ROWS;          // trottoarens rad; under den trottoarkant och väg
   if (saved) {
     w.nextId = saved.nextId;
     for (const r of saved.rooms) addRoomRaw(w, r);
@@ -57,6 +58,13 @@ export function floorAt(w, x, y) {
   const r = roomAt(w, x, y);
   if (r) return ROOMS[r.type].floor;
   if (inBuilding(w, x, y)) return 'corridor';
+  // gatan: trottoar, trottoarkant, väg med övergångsställe vid gången
+  if (y >= w.street) {
+    if (y === w.street) return 'paving';
+    if (y === w.street + 1) return 'curb';
+    if (Math.abs(x - w.ex) <= 1) return 'crosswalk';
+    return y === w.street + 3 ? 'road_line' : 'road';
+  }
   // ute: gång från ingången rakt ner, och en gård framför
   if (Math.abs(x - w.ex) <= 1 && y > w.by + w.bh - 1) return 'paving';
   if (y >= w.by + w.bh && y <= w.by + w.bh + 1 && x >= w.bx - 1 && x <= w.bx + w.bw) return 'paving';
@@ -67,6 +75,7 @@ export function floorAt(w, x, y) {
 // kan man stå på rutan (bortsett från möbler)?
 export function walkableBase(w, x, y) {
   if (!inMap(w, x, y)) return false;
+  if (y > w.street) return false;       // vägen: bara bussen och cyklarna
   if (isBuildingWall(w, x, y) && !roomAt(w, x, y)) return false;
   if (isRoomWall(w, x, y)) return false;
   return true;
@@ -329,6 +338,7 @@ export function tryPlace(w, o, { check = true } = {}) {
   } else if (!o.wall) {
     for (let y = o.y; y < o.y + o.fh; y++) for (let x = o.x; x < o.x + o.fw; x++) {
       if (!inMap(w, x, y) || !walkableBase(w, x, y) || w.occ[idx(w, x, y)] || w.zone[idx(w, x, y)]) return null;
+      if (y >= w.street) return null;   // inget på trottoaren
       if (w.room[idx(w, x, y)] !== (o.room || 0)) return null;
       if (isDoor(w, x, y)) return null;
       if (inBuilding(w, x, y) && x === w.ex && y >= w.ey - 1) return null;
@@ -441,7 +451,7 @@ function outdoorDecor(w, level) {
   let seed = level.id.length * 7;
   const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
   for (let i = 0; i < 60; i++) {
-    const x = Math.floor(rnd() * (w.W - 2)), y = Math.floor(rnd() * (w.H - 2));
+    const x = Math.floor(rnd() * (w.W - 2)), y = Math.floor(rnd() * (w.street - 2));
     if (x >= w.bx - 2 && x < w.bx + w.bw + 1 && y >= w.by - 2 && y < w.by + w.bh + 3) continue;
     if (Math.abs(x - w.ex) <= 2) continue;
     if (y >= w.by + w.bh + 3 && x >= w.bx - 3 && x < w.bx + w.bw + 2) continue;   // skolgården hålls fri
@@ -507,7 +517,7 @@ export function randomCorridor(w, rnd = Math.random) {
 function yardFree(w, x0, y0, fw, fh) {
   for (let y = y0; y < y0 + fh; y++) for (let x = x0; x < x0 + fw; x++) {
     if (!inMap(w, x, y) || inBuilding(w, x, y)) return false;
-    if (y >= w.H - 1 || x <= 0 || x >= w.W - 1) return false;
+    if (y >= w.street - 1 || x <= 0 || x >= w.W - 1) return false;
     const i = idx(w, x, y);
     if (w.occ[i] || w.zone[i]) return false;
     if (Math.abs(x - w.ex) <= 1 && y >= w.by + w.bh) return false;      // gången

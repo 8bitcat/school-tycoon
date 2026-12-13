@@ -6,6 +6,7 @@ import {
 } from './data.js';
 import { makeLife } from './life.js';
 import { makeEvents } from './events.js';
+import { makeStreet } from './street.js';
 import {
   makeWorld, serializeWorld, idx, inBuilding, inMap, findPath, roomsOf, randomCorridor, walkableBase, canStep, roomAt,
 } from './world.js';
@@ -139,12 +140,16 @@ export function makeSim(S, hooks = {}) {
     sim.agents.set(key, a);
     return a;
   }
-  const spawnPoint = () => [w.ex + (rnd() < 0.5 ? 0 : (rnd() < 0.5 ? -1 : 1)), w.H - 1];
+  // man kommer längs trottoaren från vänster eller höger (eller med bussen, se street.js)
+  const spawnPoint = () => sim.street ? sim.street.edge() : [w.ex, w.H - 1];
   function spawnStudent(st, walking) {
     if (sim.agents.has('s' + st.id)) return;
-    const [x, y] = walking ? spawnPoint() : [w.ex, w.ey];
-    mkAgent('s' + st.id, 's', st, x, y);
+    const [x, y] = walking ? (sim.street ? sim.street.spawn(st) : spawnPoint()) : [w.ex, w.ey];
+    const a = mkAgent('s' + st.id, 's', st, x, y);
+    if (walking) sim.street?.startOf(a);
   }
+  // en elev som kliver av bussen
+  sim.spawnAt = (st, x, y) => (sim.agents.has('s' + st.id) ? null : mkAgent('s' + st.id, 's', st, x, y));
   function spawnStaff(p, walking) {
     if (sim.agents.has('p' + p.id)) return;
     const [x, y] = walking ? spawnPoint() : [w.ex, w.ey];
@@ -221,6 +226,7 @@ export function makeSim(S, hooks = {}) {
   }
   function leave(a) {
     releaseSpot(a);
+    if (a.kind === 's' && sim.street?.goHome(a)) return;   // till bussen eller cykeln
     const [x, y] = spawnPoint();
     if (!goTo(a, x, y, 'home')) { sim.agents.delete(a.id); }
   }
@@ -414,7 +420,7 @@ export function makeSim(S, hooks = {}) {
   // ---------- rörelse ----------
   function moveAgent(a, dm) {
     if (!a.path || !a.path.length) return true;
-    let budget = WALK * dm * (a.kind === 'p' ? 1 + fx(a.ref, 'speed') * 0.5 : 1) * (a.run === 2 ? 2.4 : a.run ? 1.5 : 1) * (outside(a.x, a.y) ? 1.4 : 1) * (a.kind === 's' && (sim.rast || a.run === 2) ? RUSH : 1);
+    let budget = a.bike ? WALK * dm * 3.2 : WALK * dm * (a.kind === 'p' ? 1 + fx(a.ref, 'speed') * 0.5 : 1) * (a.run === 2 ? 2.4 : a.run ? 1.5 : 1) * (outside(a.x, a.y) ? 1.4 : 1) * (a.kind === 's' && (sim.rast || a.run === 2) ? RUSH : 1) * (Math.round(a.y) === w.street ? 1.5 : 1);
     while (budget > 0 && a.path.length) {
       const [tx, ty] = a.path[0];
       // vägen kan ha blivit blockerad (nytt rum): räkna om
@@ -432,6 +438,7 @@ export function makeSim(S, hooks = {}) {
   }
   function arrive(a) {
     if (a.goal === 'home') { sim.agents.delete(a.id); if (a.kind === 'p' && a.litter != null) claimedLitter.delete(a.litter); return; }
+    if (sim.street?.arrive(a)) return;   // busshållplatsen och cykelstället
     if (a.spot) { a.pose = a.spot.pose; a.face = a.spot.face; }
     if (a.goal === 'clean' && a.litter != null) { a.wait = 6; a.cleaning = a.litter; }
     if (a.goal === 'vend') { const vo = [...w.objs.values()].find((o) => o.spots.includes(a.spot)); if (vo) vo.earned = (vo.earned || 0) + ECON.vendingIncome; S.cash += ECON.vendingIncome; S.stats.vend = (S.stats.vend || 0) + ECON.vendingIncome; float(a.x, a.y - 1, '+' + ECON.vendingIncome + ' kr', '#ffd95c'); a.wait = 2; a.ref.happy = clamp(a.ref.happy + 3, 0, 100); if (rnd() < 0.45) dropLitter(a.x, a.y + 1); }
@@ -469,7 +476,7 @@ export function makeSim(S, hooks = {}) {
     if (S.phase === 'night') { sim.night += dtReal; if (sim.night > 1.4) startDay(); return; }
     // rasterna går i halv takt (samma spelminuter, men man hinner se leken på skolgården)
     const per0 = periodAt(S.min);
-    sim.rast = per0.kind === 'break' || per0.kind === 'lunch';
+    sim.rast = per0.kind === 'break' || per0.kind === 'lunch' || per0.kind === 'arrive' || (per0.kind === 'home' && S.min < DAY_END + 50);   // morgonen och hemgången också: man hinner se bussen och cyklarna
     let dm = dtReal * MIN_PER_SEC * sim.speed * (sim.rast ? 0.5 : 1);
     dm = Math.min(dm, 3);
     S.min += dm;
@@ -489,11 +496,14 @@ export function makeSim(S, hooks = {}) {
     }
     // morgon: in kommer de
     if (per.kind !== 'home') {
-      for (const st of S.students) if (!st.absent && !sim.agents.has('s' + st.id) && rnd() < dm * 0.5 && !st.left) spawnStudent(st, true);
+      // morgonen: eleverna droppar in under en kvart (sist kvar kommer direkt, så att ingen blir sen)
+      const rate = S.min < DAY_START + 16 ? 0.13 : 1;
+      for (const st of S.students) if (!st.absent && !sim.agents.has('s' + st.id) && rnd() < dm * rate && !st.left && !sim.street?.hold(st)) spawnStudent(st, true);
       for (const p of S.staff) if (!sim.agents.has('p' + p.id) && rnd() < dm * 0.6 && !p.left) spawnStaff(p, true);
     }
     tickAgents(dm, per);
     sim.life.update(dtReal, per);
+    sim.street?.update(dtReal * sim.speed, dm);
     sim.events?.tick(dtReal);
     tickLearning(dm, per);
     tickResearch(dm);
@@ -798,6 +808,8 @@ export function makeSim(S, hooks = {}) {
   sim.releaseSpot = releaseSpot;
   sim.life = makeLife(sim);
   sim.events = makeEvents(sim);
+  sim.goTo = goTo;
+  sim.street = makeStreet(sim);
   sim.randomFloor = () => randomCorridor(w);
   sim.periodNow = () => periodAt(S.min);
   return sim;

@@ -4,7 +4,7 @@
 // Allt räknas i verklig tid (sekunder), så att bubblorna går att läsa även i 3× fart.
 import { T, inBuilding, roomAt } from './world.js';
 import { YARD } from './data.js';
-import { emoteImg, yardImg, charImg, iconImg } from './assets.js';
+import { emoteImg, yardImg, charImg, iconImg, cellH } from './assets.js';
 import { text, tw, C } from './ui.js';
 
 const rnd = Math.random;
@@ -104,7 +104,8 @@ export function makeLife(sim) {
   // bubbla på en fast punkt (världspixlar), t.ex. matsalspersonalen eller skolklockan
   function sayAt(x, y, s, o = {}) { L.fixed.push({ x, y, s: tr(s), life: o.life || 2, max: o.life || 2, gold: !!o.gold }); }
   const feet = (a) => [(a.x + (a.ox || 0)) * T + 8, (a.y + (a.oy || 0)) * T + 13 - (a.hop || 0)];
-  const head = (a) => [(a.x + (a.ox || 0)) * T + 8, (a.y + (a.oy || 0)) * T - 8 - (a.hop || 0)];
+  // huvudets läge (äldre elever och professorer är längre, se cellH i render.js)
+  const head = (a) => [(a.x + (a.ox || 0)) * T + 8, (a.y + (a.oy || 0)) * T - 8 - (cellH(a.ref?.sprite) - 24) - (a.hop || 0)];
   function burst(x, y, kind, n = 5, o = {}) {
     for (let i = 0; i < n; i++) {
       const ang = rnd() * Math.PI * 2, sp = (o.sp || 18) * (0.5 + rnd());
