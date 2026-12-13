@@ -23,7 +23,7 @@ export const periodAt = (min) => SCHEDULE.find((p) => min >= p.from && min < p.t
 export const ECON = {
   skolpeng: 34,          // kr per elev och dag (staten betalar)
   gradeBonus: { A: 400, B: 200, C: 80, D: 0, E: 0, F: 0 },   // kommunens betygsbonus vid terminsslut
-  vendingIncome: 6,      // kr per köp i automaten
+  vendingIncome: 10,     // kr per köp i automaten
   tilePrice: 25,         // kr per ruta golv i ett nytt rum
   refund: 0.5,           // andel tillbaka när man river
 };
@@ -32,7 +32,7 @@ export const ECON = {
 // min: minsta storlek inklusive väggraden överst (rummets översta rad är väggframsidan).
 // staff: vilken roll som arbetar där (null = ingen). treats: rollens krämpor behandlas här.
 export const ROOMS = {
-  class: { name: 'Klassrum', icon: 'room_class', floor: 'wood', wall: 'wall_class', min: [4, 4], max: [9, 8], base: 1200, staff: 'teacher', color: '#e8c25a', desc: 'Här går en klass med sin lärare. Fler bänkar = fler elever.' },
+  class: { name: 'Klassrum', icon: 'room_class', floor: 'wood', wall: 'wall_class', min: [4, 4], max: [11, 9], start: [6, 5], base: 1200, staff: 'teacher', color: '#e8c25a', desc: 'Här går en klass med sin lärare. Fler bänkar = fler elever.' },
   nurse: { name: 'Skolsköterskan', icon: 'room_nurse', floor: 'tile_white', wall: 'wall_nurse', min: [3, 4], max: [6, 6], base: 1400, staff: 'nurse', color: '#7fd8c8', desc: 'Skolsköterskan tar hand om snuva, skrubbsår och annat i kroppen.' },
   toilet: { name: 'Toaletter', icon: 'room_toilet', floor: 'tile_blue', wall: 'wall_toilet', min: [3, 3], max: [6, 5], base: 700, staff: null, color: '#5fa8e0', desc: 'Eleverna måste kunna gå på toa. Ger trivsel.' },
   staff: { name: 'Personalrum', icon: 'room_staff', floor: 'staff', wall: 'wall_staff', min: [3, 4], max: [6, 6], base: 900, staff: null, color: '#ee7b3a', desc: 'Personalen vilar och hämtar kraft här på rasterna.' },
@@ -46,28 +46,54 @@ export const ROOMS = {
 export const ROOM_ORDER = ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'];
 
 // ---------- inredning (Inred-menyn): ställs i korridoren eller i ett rum ----------
-// decor: trivsel/lärande runt saken. wall: hängs på en väggrad.
+// decor: trivsel/lärande runt saken. wall: hängs på en väggrad. room: får bara stå i den rumstypen.
+// rot: kan vridas (har sido- och baksidesbild); symmetriska saker kan bara flyttas.
 export const DECOR = {
+  desk: { name: 'Elevbänk', obj: 'desk_student', price: 120, decor: 0, room: 'class', desc: 'En bänk till i klassrummet = en elev till.' },
   plant: { name: 'Krukväxt', obj: 'plant', price: 90, decor: 2, desc: 'Lite grönt gör alla gladare.' },
-  bench: { name: 'Bänk', obj: 'bench', price: 160, decor: 2, w: 2, rest: true, desc: 'Eleverna sitter och pratar på rasten.' },
-  locker_red: { name: 'Skåp (rött)', obj: 'locker_red', price: 120, decor: 1, desc: 'Eleverna har sina saker här.' },
-  locker_blue: { name: 'Skåp (blått)', obj: 'locker_blue', price: 120, decor: 1, desc: 'Eleverna har sina saker här.' },
-  locker_green: { name: 'Skåp (grönt)', obj: 'locker_green', price: 120, decor: 1, desc: 'Eleverna har sina saker här.' },
-  vending: { name: 'Snackautomat', obj: 'vending', price: 450, decor: 1, vending: true, desc: 'Ger pengar och glada elever – men skräp.' },
-  water_fountain: { name: 'Vattenfontän', obj: 'water_fountain', price: 260, decor: 2, desc: 'Törstiga elever trivs bättre.' },
+  bench: { name: 'Bänk', obj: 'bench', price: 160, decor: 2, w: 2, rest: true, rot: true, desc: 'Eleverna sitter och pratar på rasten.' },
+  locker_red: { name: 'Skåp (rött)', obj: 'locker_red', price: 120, decor: 1, rot: true, desc: 'Eleverna har sina saker här.' },
+  locker_blue: { name: 'Skåp (blått)', obj: 'locker_blue', price: 120, decor: 1, rot: true, desc: 'Eleverna har sina saker här.' },
+  locker_green: { name: 'Skåp (grönt)', obj: 'locker_green', price: 120, decor: 1, rot: true, desc: 'Eleverna har sina saker här.' },
+  vending: { name: 'Snackautomat', obj: 'vending', price: 450, decor: 1, vending: true, rot: true, desc: 'Ger pengar och glada elever – men skräp.' },
+  water_fountain: { name: 'Vattenfontän', obj: 'water_fountain', price: 260, decor: 2, rot: true, desc: 'Törstiga elever trivs bättre.' },
   trash_bin: { name: 'Papperskorg', obj: 'trash_bin', price: 60, decor: 0, bin: true, desc: 'Mindre skräp på golvet.' },
-  bookshelf_tall: { name: 'Bokhylla', obj: 'bookshelf_tall', price: 220, decor: 2, learn: 0.02, desc: 'Böcker inom räckhåll: +lärande i rummet.' },
+  bookshelf_tall: { name: 'Bokhylla', obj: 'bookshelf_tall', price: 220, decor: 2, learn: 0.02, rot: true, desc: 'Böcker inom räckhåll: +lärande i rummet.' },
   globe: { name: 'Jordglob', obj: 'globe', price: 180, decor: 2, learn: 0.02, desc: '+lärande i klassrummet.' },
   floor_lamp: { name: 'Golvlampa', obj: 'floor_lamp', price: 140, decor: 2, desc: 'Mysig belysning.' },
   beanbag: { name: 'Saccosäck', obj: 'beanbag', price: 150, decor: 2, desc: 'Skön att vila i.' },
-  trophy_case: { name: 'Pokalskåp', obj: 'trophy_case', price: 600, decor: 3, rep: 1, desc: 'Visar skolans stolthet: +rykte.' },
+  trophy_case: { name: 'Pokalskåp', obj: 'trophy_case', price: 600, decor: 3, rep: 1, rot: true, desc: 'Visar skolans stolthet: +rykte.' },
   noticeboard: { name: 'Anslagstavla', obj: 'noticeboard', price: 80, decor: 1, wall: true, desc: 'Lappar om allt som händer.' },
   clock: { name: 'Väggklocka', obj: 'clock', price: 70, decor: 1, wall: true, desc: 'Ingen kommer för sent (nästan).' },
   painting_calm: { name: 'Tavla', obj: 'painting_calm', price: 120, decor: 2, wall: true, desc: 'Lugnande konst.' },
   diploma: { name: 'Diplom', obj: 'diploma', price: 100, decor: 1, wall: true, desc: 'Skolans utmärkelser.' },
   golden_apple: { name: 'Guldäpplet', obj: 'golden_apple', price: 0, decor: 6, rep: 2, iap: 'starter', desc: 'Startpaketets staty: +trivsel och +rykte.' },
 };
-export const DECOR_ORDER = ['plant', 'bench', 'trash_bin', 'water_fountain', 'vending', 'locker_red', 'locker_blue', 'locker_green', 'bookshelf_tall', 'globe', 'floor_lamp', 'beanbag', 'trophy_case', 'noticeboard', 'clock', 'painting_calm', 'diploma', 'golden_apple'];
+export const DECOR_ORDER = ['desk', 'plant', 'bench', 'trash_bin', 'water_fountain', 'vending', 'locker_red', 'locker_blue', 'locker_green', 'bookshelf_tall', 'globe', 'floor_lamp', 'beanbag', 'trophy_case', 'noticeboard', 'clock', 'painting_calm', 'diploma', 'golden_apple'];
+
+// ---------- skolgården (Bygg-menyn, utomhus) ----------
+// Lekplatser är ytor på marken (blockerar inte), med platser (slots) där eleverna leker på rasterna.
+// w×h: rutor. fun: trivsel för hela skolan (summan räknas med tak). slots: [x, y, vänd] relativt ytans hörn.
+export const YARD = {
+  football: { name: 'Fotbollsplan', w: 8, h: 5, price: 900, fun: 4, icon: 'e_ball', desc: 'Två lag, två mål – och mycket jubel.',
+    slots: [[0, 2, 'right'], [2, 1, 'right'], [2, 3, 'right'], [3, 2, 'right'], [4, 2, 'left'], [5, 1, 'left'], [5, 3, 'left'], [7, 2, 'left']] },
+  king: { name: 'Kungplan', w: 4, h: 4, price: 350, fun: 2, icon: 'e_ball', desc: 'Fyra rutor och en boll. Vem blir kung?',
+    slots: [[0, 0, 'right'], [3, 0, 'left'], [0, 3, 'right'], [3, 3, 'left']] },
+  hopscotch: { name: 'Hoppa hage', w: 3, h: 5, price: 150, fun: 1, icon: 'e_sparkle', desc: 'Krita på asfalten. Hoppa utan att trampa på strecken!',
+    slots: [[1, 4, 'up'], [0, 4, 'right'], [2, 4, 'left']] },
+  jumprope: { name: 'Hopprep', w: 3, h: 2, price: 200, fun: 1, icon: 'e_sparkle', desc: 'Två snurrar, en hoppar. Hur många hopp klarar ni?',
+    slots: [[1, 1, 'down'], [0, 1, 'right'], [2, 1, 'left']] },
+  swings: { name: 'Gungor', w: 3, h: 2, price: 600, fun: 3, sprite: 'swings', icon: 'e_heart', desc: 'Högre, högre! Alla vill gunga.',
+    slots: [[0, 1, 'down'], [1, 1, 'down']] },
+  sandbox: { name: 'Sandlåda', w: 3, h: 3, price: 400, fun: 2, sprite: 'sandbox', icon: 'e_sparkle', desc: 'Sandslott och tunnlar på rasten.',
+    slots: [[0, 1, 'right'], [2, 1, 'left'], [1, 2, 'up']] },
+  basket: { name: 'Basketkorg', w: 3, h: 4, price: 500, fun: 2, sprite: 'hoop', icon: 'e_bball', desc: 'Skjut, studsa, swish!',
+    slots: [[1, 3, 'up'], [0, 2, 'up'], [2, 2, 'up']] },
+  climber: { name: 'Klätterställning', w: 3, h: 2, price: 700, fun: 3, sprite: 'climber', icon: 'e_star', desc: 'Klättra upp och åk rutschkana ner.',
+    slots: [[0, 1, 'up'], [1, 1, 'down'], [2, 1, 'down']] },
+};
+export const YARD_ORDER = ['hopscotch', 'jumprope', 'king', 'sandbox', 'basket', 'swings', 'climber', 'football'];
+export const YARD_ROWS = 8;   // extra gräsrader söder om skolan (skolgården); nya rader läggs bara till nedtill
 
 // ---------- personal ----------
 // salary: kr per dag vid skicklighet 1; +per stjärna. Skickligheten 1–5 styr fart och träffsäkerhet.

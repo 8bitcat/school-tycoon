@@ -35,6 +35,8 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
     ctx.fillStyle = '#fbf7ef'; ctx.fillRect(x * T + 4, y * T + 9, 3, 2); ctx.fillStyle = '#d9493d'; ctx.fillRect(x * T + 9, y * T + 6, 2, 3);
     if (v > 0.6) { ctx.fillStyle = '#ffd95c'; ctx.fillRect(x * T + 6, y * T + 12, 3, 2); }
   }
+  // skolgårdens planer och kritmålningar
+  sim.life?.ground(ctx);
   // 2. väggrader: byggnadens norra vägg och varje rums översta rad
   for (let x = w.bx; x < w.bx + w.bw; x++) {
     if (roomAt(w, x, w.by)) continue;
@@ -85,27 +87,33 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   // 4. möbler och figurer i djupordning
   const list = [];
   for (const o of w.objs.values()) {
-    if (o.wall) continue;
+    if (o.wall || o.zone) continue;   // lekplatserna ritas av life.js
     if (o.x + o.fw < x0 - 1 || o.x > x1 + 1 || o.y > y1 + 1 || o.y + o.fh < y0 - 2) continue;
-    list.push({ k: (o.y + o.fh) * T, o });
+    // vriden bänk: bakifrån står ryggstödet framför den som sitter; från sidan ritas bänken före dem som sitter på den
+    const side = o.key === 'bench' && (o.dir === 'left' || o.dir === 'right');
+    list.push({ k: side ? (o.y + 1) * T : (o.y + o.fh) * T + (o.dir === 'up' && o.key === 'bench' ? 1 : 0), o });
   }
   for (const a of sim.agents.values()) {
     if (a.x < x0 - 1 || a.x > x1 + 1 || a.y < y0 - 1 || a.y > y1 + 2) continue;
     list.push({ k: (a.y + 1) * T + 0.5, a });
   }
+  sim.life?.depth(list);
   list.sort((p, q) => p.k - q.k);
   for (const it of list) {
     if (it.o) drawObj(ctx, it.o, t, opt);
-    else drawAgent(ctx, it.a, sim, opt);
+    else if (it.a) drawAgent(ctx, it.a, sim, opt);
+    else it.f(ctx);
   }
+  sim.life?.top(ctx);
   // 5. bubblor ovanpå allt
   for (const a of sim.agents.values()) {
     if (a.kind !== 's') continue;
     const st = a.ref;
-    if (!st.cond) continue;
-    const bx = Math.round(a.x * T), by = Math.round(a.y * T) - 22;
+    if (!st.cond || a.hide) continue;
+    const bx = Math.round((a.x + (a.ox || 0)) * T), by = Math.round((a.y + (a.oy || 0)) * T - (a.hop || 0)) - 22;
     bubble(ctx, bx, by, st.cond.diag ? CONDITIONS[st.cond.id].icon : null, t);
   }
+  sim.life?.bubbles(ctx);
   if (opt.showGrades) {
     for (const a of sim.agents.values()) {
       if (a.kind !== 's') continue;
@@ -126,9 +134,12 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
 }
 
 function drawObj(ctx, o, t, opt) {
-  const im = objImg(o.key, t);
+  // vriden sak: sidobild (vänd åt höger, speglas åt vänster) eller baksida; saknas bilden används framsidan
+  const dir = o.dir || 'down';
+  const im = (dir === 'up' ? objImg(o.key + '_back', t) : dir !== 'down' ? objImg(o.key + '_side', t) : null) || objImg(o.key, t);
   const bx = o.x * T, bottom = (o.y + o.fh) * T;
-  if (im) ctx.drawImage(im, bx + ((o.fw * T - im.width) >> 1), bottom - im.height);
+  if (im && dir === 'left') { ctx.save(); ctx.translate(bx + ((o.fw * T + im.width) >> 1), bottom - im.height); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); ctx.restore(); }
+  else if (im) ctx.drawImage(im, bx + ((o.fw * T - im.width) >> 1), bottom - im.height);
   else {
     ctx.fillStyle = C.ink; ctx.fillRect(bx + 1, bottom - 14, o.fw * T - 2, 13);
     ctx.fillStyle = '#b87a45'; ctx.fillRect(bx + 2, bottom - 13, o.fw * T - 4, 11);
@@ -137,21 +148,26 @@ function drawObj(ctx, o, t, opt) {
 }
 
 function drawAgent(ctx, a, sim, opt) {
+  if (a.hide) return;   // i ett slagsmålsmoln
   const p = a.ref;
   const sprite = p.sprite;
   const im = charImg(sprite);
   let col = 0;
-  const moving = !!a.path;
-  if (moving) { const ph = Math.floor((a.walk || 0) * 1.6) % 4; col = [1, 0, 2, 0][ph]; }
-  else if (a.pose === 'sit' || a.pose === 'lie' || (a.spot && ['teach', 'treat', 'research'].includes(a.spot.use) && a.kind === 'p' && a.pose === 'sit')) col = 3;
-  if (!moving && a.pose === 'stand' && a.kind === 'p' && a.spot && ['treat', 'research'].includes(a.spot.use)) col = 3;
-  const face = a.face || 'down';
+  const moving = !!a.path || a.amove;
+  const pose = moving ? 'stand' : (a.poseT || a.pose);
+  if (moving) { const ph = Math.floor((a.walk || 0) * (a.run ? 2.4 : 1.6)) % 4; col = [1, 0, 2, 0][ph]; }
+  else if (pose === 'sit' || pose === 'lie') col = 3;
+  if (!moving && pose === 'stand' && a.kind === 'p' && a.spot && ['treat', 'research'].includes(a.spot.use)) col = 3;
+  const face = a.faceT || a.face || 'down';
   const row = ROW[face];
-  let x = Math.round(a.x * T), y = Math.round(a.y * T) + T - 24;
-  if (a.pose === 'sit' && !moving) y -= 3;
-  if (a.pose === 'lie' && !moving) y -= 6;
+  const gy = Math.round((a.y + (a.oy || 0)) * T);
+  let x = Math.round((a.x + (a.ox || 0)) * T) + (a.shake || 0), y = gy + T - 24 - Math.round(a.hop || 0);
+  if (pose === 'sit' && !moving) y -= a.spot?.use === 'sitbench' && a.spot.face === 'up' ? 7 : 3;   // bänk bakifrån: huvudet över ryggstödet
+  if (pose === 'lie' && !moving) y -= 6;
+  // eleverna i bänkarna skriver: en liten nick då och då
+  if (a.kind === 's' && a.goal === 'desk' && !moving && ((sim.t * 1.3 + p.id * 0.37) % 3) < 0.22) y += 1;
   // skugga
-  ctx.fillStyle = 'rgba(43,29,46,0.25)'; ctx.fillRect(x + 4, Math.round(a.y * T) + T - 3, 8, 2);
+  ctx.fillStyle = 'rgba(43,29,46,0.25)'; ctx.fillRect(Math.round((a.x + (a.ox || 0)) * T) + 4, gy + T - 3, 8, 2);
   if (im) {
     if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * 24, 16, 24, 0, 0, 16, 24); ctx.restore(); }
     else ctx.drawImage(im, col * 16, row * 24, 16, 24, x, y, 16, 24);
@@ -194,6 +210,12 @@ function bubble(ctx, x, y, iconName, t) {
 // byggrutan (spöket) när ett rum placeras
 export function drawGhost(ctx, g, ok, t) {
   const x = g.x * T, y = g.y * T, w = g.w * T, h = g.h * T;
+  if (g.yard) {   // lekplats: bara en ruta, ingen vägg och inget storlekshandtag
+    ctx.fillStyle = ok ? 'rgba(108,192,90,0.4)' : 'rgba(217,73,61,0.4)'; ctx.fillRect(x, y, w, h);
+    const blink = Math.floor(t * 4) % 2 ? C.gold : '#fff';
+    ctx.fillStyle = blink; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
+    return;
+  }
   ctx.fillStyle = ok ? 'rgba(108,192,90,0.35)' : 'rgba(217,73,61,0.35)';
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = ok ? 'rgba(62,143,74,0.5)' : 'rgba(168,50,58,0.5)';

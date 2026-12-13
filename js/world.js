@@ -1,19 +1,20 @@
 // Skolans karta: rutnät, rum, dörrar, möbler, var man får gå och vägen dit (BFS).
 // Koordinater i rutor. Byggnaden ligger mitt på tomten med gräs runt om. Byggnadens översta rad är väggrad
 // (väggframsidor), och varje rums översta rad är rummets egen väggrad. Övriga väggar är tunna kanter.
-import { ROOMS, DECOR, ECON } from './data.js';
+import { ROOMS, DECOR, ECON, YARD, YARD_ROWS } from './data.js';
 
 export const T = 16;
 
 export function makeWorld(level, saved) {
   const [bw, bh] = level.size, out = level.out;
-  const W = bw + out * 2, H = bh + out * 2;
+  const W = bw + out * 2, H = bh + out * 2 + YARD_ROWS;   // skolgården: extra rader nedtill (gamla koordinater gäller)
   const bx = out, by = out;
   const w = {
     W, H, bx, by, bw, bh,
     ex: bx + (bw >> 1), // ingångens kolumn
     room: new Int16Array(W * H),       // rummets id, 0 = korridor/ute
     occ: new Int32Array(W * H),        // blockerande sak (objekt-id), 0 = fritt
+    zone: new Int32Array(W * H),       // lekplats på skolgården (objekt-id), blockerar inte
     rooms: new Map(), objs: new Map(), nextId: 1,
     litter: new Map(),                 // ruta → skräp (0..1)
     ver: 0,                            // räknas upp vid varje ändring (vägarna räknas om)
@@ -33,7 +34,7 @@ export function serializeWorld(w) {
   return {
     nextId: w.nextId,
     rooms: [...w.rooms.values()].map((r) => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, door: r.door, cost: r.cost })),
-    objs: [...w.objs.values()].map((o) => ({ id: o.id, key: o.key, x: o.x, y: o.y, fw: o.fw, fh: o.fh, room: o.room, deco: o.deco, wall: o.wall, out: o.out, price: o.price })),
+    objs: [...w.objs.values()].map((o) => ({ id: o.id, key: o.key, x: o.x, y: o.y, fw: o.fw, fh: o.fh, room: o.room, deco: o.deco, wall: o.wall, out: o.out, price: o.price, yard: o.yard, zone: o.zone, dir: o.dir, earned: o.earned })),
     litter: [...w.litter.entries()].filter(([, v]) => v > 0.05),
   };
 }
@@ -137,7 +138,7 @@ export function reachable(w) {
     const c = q.pop(), cx = c % w.W, cy = (c / w.W) | 0;
     for (const [dx, dy] of DIRS) {
       const nx = cx + dx, ny = cy + dy;
-      if (!inBuilding(w, nx, ny)) continue;
+      if (!inMap(w, nx, ny)) continue;   // ute räknas också (skolgården)
       const n = idx(w, nx, ny);
       if (r[n] || !walkableBase(w, nx, ny) || !canStep(w, cx, cy, nx, ny) || w.occ[n]) continue;
       r[n] = 1; q.push(n);
@@ -173,7 +174,7 @@ function removeRoomRaw(w, room) {
 }
 
 // Får ett rum ligga här? → { ok, why, door, cost }
-export function canPlaceRoom(w, type, x, y, rw, rh) {
+export function canPlaceRoom(w, type, x, y, rw, rh, side = null) {
   const def = ROOMS[type];
   if (rw < def.min[0] || rh < def.min[1]) return { ok: false, why: 'För litet' };
   if (rw > def.max[0] || rh > def.max[1]) return { ok: false, why: 'För stort' };
@@ -193,7 +194,7 @@ export function canPlaceRoom(w, type, x, y, rw, rh) {
   w.rooms.set(id, probe);
   for (let yy = y; yy < y + rh; yy++) for (let xx = x; xx < x + rw; xx++) w.room[idx(w, xx, yy)] = id;
   let door = null;
-  for (const d of doorCandidates(w, probe)) {
+  for (const d of doorCandidates(w, probe, side)) {
     probe.door = d;
     if (allConnected(w)) { door = d; break; }
   }
@@ -203,8 +204,10 @@ export function canPlaceRoom(w, type, x, y, rw, rh) {
   const cost = def.base + rw * rh * ECON.tilePrice;
   return { ok: true, door, cost };
 }
-// dörrkandidater: helst söderut mot ingången, sedan sidorna, sist norrut
-function doorCandidates(w, r) {
+// dörrens sida: 0 söder, 1 väster, 2 norr, 3 öster (medsols sett uppifrån)
+export const doorSide = (d) => (d.oy > d.y ? 0 : d.ox < d.x ? 1 : d.oy < d.y ? 2 : 3);
+// dörrkandidater: helst söderut mot ingången, sedan sidorna, sist norrut. side: önskad sida först.
+function doorCandidates(w, r, side = null) {
   const c = [];
   const push = (x, y, ox, oy, pref) => {
     if (!inBuilding(w, ox, oy) || w.room[idx(w, ox, oy)] !== 0 || isBuildingWall(w, ox, oy) || w.occ[idx(w, ox, oy)]) return;
@@ -214,10 +217,11 @@ function doorCandidates(w, r) {
   for (let x = r.x; x < r.x + r.w; x++) push(x, r.y + r.h - 1, x, r.y + r.h, Math.abs(x - mid) * 0.3);
   for (let y = r.y + 1; y < r.y + r.h; y++) { push(r.x, y, r.x - 1, y, 3 + (r.y + r.h - 1 - y) * 0.2); push(r.x + r.w - 1, y, r.x + r.w, y, 3 + (r.y + r.h - 1 - y) * 0.2); }
   for (let x = r.x + 1; x < r.x + r.w - 1; x++) push(x, r.y, x, r.y - 1, 8);
+  if (side != null) for (const d of c) if (doorSide(d) !== side) d.pref += 100;
   return c.sort((a, b) => a.pref - b.pref).map(({ x, y, ox, oy }) => ({ x, y, ox, oy }));
 }
-export function buildRoom(w, type, x, y, rw, rh) {
-  const chk = canPlaceRoom(w, type, x, y, rw, rh);
+export function buildRoom(w, type, x, y, rw, rh, side = null) {
+  const chk = canPlaceRoom(w, type, x, y, rw, rh, side);
   if (!chk.ok) return null;
   const room = addRoomRaw(w, { id: w.nextId++, type, x, y, w: rw, h: rh, door: chk.door, cost: chk.cost });
   furnish(w, room);
@@ -229,6 +233,27 @@ export function demolishRoom(w, room) {
   return Math.round(room.cost * ECON.refund);
 }
 export const roomsOf = (w, type) => [...w.rooms.values()].filter((r) => r.type === type);
+// Vrid rummet: dörren flyttas till nästa vägg medsols (eller nästa plats på samma vägg).
+// Rummets egna möbler ställs om; köpt inredning står kvar. → nya dörren eller null
+export function turnRoom(w, r) {
+  const cur = doorSide(r.door), old = r.door;
+  const auto = [...w.objs.values()].filter((o) => o.room === r.id && !o.deco);
+  const saved = auto.map((o) => { const c = { ...o }; delete c.spots; return c; });
+  for (const o of auto) removeObjRaw(w, o);
+  const cands = doorCandidates(w, r);
+  for (let k = 1; k <= 4; k++) {
+    const side = (cur + k) % 4;
+    for (const d of cands) {
+      if (doorSide(d) !== side || (d.x === old.x && d.y === old.y)) continue;
+      if (w.occ[idx(w, d.x, d.y)]) continue;
+      r.door = d; w.ver++;
+      if (allConnected(w)) { furnish(w, r); return d; }
+    }
+  }
+  r.door = old; w.ver++;
+  for (const o of saved) addObjRaw(w, o);
+  return null;
+}
 
 // ---------- saker ----------
 // o: { key, x, y, fw, fh, room, deco, wall, out } — x,y = övre vänstra rutan i fotavtrycket
@@ -236,13 +261,15 @@ function addObjRaw(w, o) {
   const obj = { ...o, id: o.id || w.nextId++ };
   obj.spots = spotsFor(w, obj);
   w.objs.set(obj.id, obj);
-  if (!obj.wall) for (let y = obj.y; y < obj.y + obj.fh; y++) for (let x = obj.x; x < obj.x + obj.fw; x++) w.occ[idx(w, x, y)] = obj.id;
+  if (obj.zone) { for (let y = obj.y; y < obj.y + obj.fh; y++) for (let x = obj.x; x < obj.x + obj.fw; x++) w.zone[idx(w, x, y)] = obj.id; }
+  else if (!obj.wall) for (let y = obj.y; y < obj.y + obj.fh; y++) for (let x = obj.x; x < obj.x + obj.fw; x++) w.occ[idx(w, x, y)] = obj.id;
   const r = w.rooms.get(obj.room); if (r) r.items.push(obj.id);
   w.ver++;
   return obj;
 }
 function removeObjRaw(w, o) {
-  if (!o.wall) for (let y = o.y; y < o.y + o.fh; y++) for (let x = o.x; x < o.x + o.fw; x++) if (w.occ[idx(w, x, y)] === o.id) w.occ[idx(w, x, y)] = 0;
+  if (o.zone) { for (let y = o.y; y < o.y + o.fh; y++) for (let x = o.x; x < o.x + o.fw; x++) if (w.zone[idx(w, x, y)] === o.id) w.zone[idx(w, x, y)] = 0; }
+  else if (!o.wall) for (let y = o.y; y < o.y + o.fh; y++) for (let x = o.x; x < o.x + o.fw; x++) if (w.occ[idx(w, x, y)] === o.id) w.occ[idx(w, x, y)] = 0;
   w.objs.delete(o.id);
   const r = w.rooms.get(o.room); if (r) r.items = r.items.filter((i) => i !== o.id);
   w.ver++;
@@ -251,9 +278,13 @@ export function removeObj(w, o) { removeObjRaw(w, o); }
 
 // Platserna där någon står/sitter vid en sak: { x, y, pose: 'sit'|'stand'|'lie', face: 'up'|'down'|'left'|'right', use }
 // use: 'student' (elevbänk), 'teach', 'treat' (personal), 'patient', 'rest', 'eat', 'read', 'toilet', 'research', 'vend', 'drink'
+const FRONT = { down: [0, 1, 'up'], up: [0, -1, 'down'], right: [1, 0, 'left'], left: [-1, 0, 'right'] };
 function spotsFor(w, o) {
   const s = [];
   const add = (x, y, pose, face, use) => s.push({ x, y, pose, face, use, taken: 0 });
+  // vriden sak: platsen framför den (dit fronten pekar)
+  const dir = o.dir || 'down', [fx, fy, ff] = FRONT[dir];
+  const front = (use) => add(o.x + fx, o.y + fy, 'stand', ff, use);
   switch (o.key) {
     case 'desk_student': add(o.x, o.y, 'sit', 'up', 'student'); break;
     case 'teacher_desk': add(o.x + 2, o.y, 'stand', 'down', 'teach'); add(o.x - 1, o.y, 'stand', 'down', 'teach'); break;
@@ -271,22 +302,31 @@ function spotsFor(w, o) {
     case 'cafe_table': add(o.x, o.y, 'sit', 'up', 'eat'); add(o.x + 1, o.y, 'sit', 'up', 'eat'); break;
     case 'food_counter': add(o.x, o.y + 1, 'stand', 'up', 'food'); add(o.x + 1, o.y + 1, 'stand', 'up', 'food'); break;
     case 'reading_table': add(o.x, o.y, 'sit', 'up', 'read'); add(o.x + 1, o.y, 'sit', 'up', 'read'); break;
-    case 'bookshelf_tall': if (o.room) add(o.x, o.y + 1, 'stand', 'up', 'read'); break;
-    case 'bench': add(o.x, o.y, 'sit', 'down', 'sitbench'); add(o.x + 1, o.y, 'sit', 'down', 'sitbench'); break;
-    case 'vending': add(o.x, o.y + 1, 'stand', 'up', 'vend'); break;
-    case 'water_fountain': add(o.x, o.y + 1, 'stand', 'up', 'drink'); break;
+    case 'bookshelf_tall': if (o.room) front('read'); break;
+    case 'bench': for (let y = o.y; y < o.y + o.fh; y++) for (let x = o.x; x < o.x + o.fw; x++) add(x, y, 'sit', dir, 'sitbench'); break;
+    case 'vending': {   // tre köplatser: rakt framför och snett framför (en liten kö)
+      front('vend');
+      const [sx, sy] = fy ? [1, 0] : [0, 1];
+      add(o.x + fx + sx, o.y + fy + sy, 'stand', ff, 'vend'); add(o.x + fx - sx, o.y + fy - sy, 'stand', ff, 'vend');
+      break;
+    }
+    case 'water_fountain': front('drink'); break;
     case 'beanbag': add(o.x, o.y, 'sit', 'down', o.room ? 'patient2' : 'sitbench'); break;
     default: break;
   }
+  // lekplatser: en plats per lekare (slot = vilken roll i leken)
+  if (o.yard && YARD[o.yard]) YARD[o.yard].slots.forEach(([dx, dy, face], i) => s.push({ x: o.x + dx, y: o.y + dy, pose: 'stand', face, use: 'play', slot: i, taken: 0 }));
   // platser utanför kartan eller på väggrader tas bort
   return s.filter((p) => inMap(w, p.x, p.y) && walkableBase(w, p.x, p.y));
 }
 
 // Försöker ställa en sak; behåller den bara om allt fortfarande går att nå. → objektet eller null
 export function tryPlace(w, o, { check = true } = {}) {
-  if (!o.wall) {
+  if (o.zone) {
+    if (!yardFree(w, o.x, o.y, o.fw, o.fh)) return null;
+  } else if (!o.wall) {
     for (let y = o.y; y < o.y + o.fh; y++) for (let x = o.x; x < o.x + o.fw; x++) {
-      if (!inMap(w, x, y) || !walkableBase(w, x, y) || w.occ[idx(w, x, y)]) return null;
+      if (!inMap(w, x, y) || !walkableBase(w, x, y) || w.occ[idx(w, x, y)] || w.zone[idx(w, x, y)]) return null;
       if (w.room[idx(w, x, y)] !== (o.room || 0)) return null;
       if (isDoor(w, x, y)) return null;
       if (inBuilding(w, x, y) && x === w.ex && y >= w.ey - 1) return null;
@@ -300,7 +340,7 @@ export function tryPlace(w, o, { check = true } = {}) {
     }
   }
   const obj = addObjRaw(w, o);
-  if (check && !obj.wall && !allConnected(w)) { removeObjRaw(w, obj); w.nextId--; return null; }
+  if (check && !obj.wall && !allConnected(w)) { removeObjRaw(w, obj); if (!o.id) w.nextId--; return null; }
   return obj;
 }
 
@@ -318,7 +358,8 @@ function furnish(w, r) {
     case 'class': {
       wallPut('blackboard', cx, 2) || wallPut('blackboard', cx - 1, 2);
       put('teacher_desk', cx, y0, 2, 1) || put('teacher_desk', cx - 1, y0, 2, 1) || fill('teacher_desk', tiles, 2, 1, 1);
-      const desks = []; for (let y = y0 + 2; y <= y1; y++) for (let x = x0; x <= x1; x++) desks.push([x, y]);
+      // bänkrader med gångar: var tredje kolumn är gång (två bänkar mellan gångarna), så alla når sin bänk
+      const desks = []; for (let y = y0 + 2; y <= y1; y++) for (let x = x0; x <= x1; x++) if (r.w < 4 || (x - x0) % 3 !== 1) desks.push([x, y]);
       fill('desk_student', desks);
       put('plant', x1, y0) || put('plant', x0, y0);
       put('shelf_low', x0, y0);
@@ -401,6 +442,7 @@ function outdoorDecor(w, level) {
     const x = Math.floor(rnd() * (w.W - 2)), y = Math.floor(rnd() * (w.H - 2));
     if (x >= w.bx - 2 && x < w.bx + w.bw + 1 && y >= w.by - 2 && y < w.by + w.bh + 3) continue;
     if (Math.abs(x - w.ex) <= 2) continue;
+    if (y >= w.by + w.bh + 3 && x >= w.bx - 3 && x < w.bx + w.bw + 2) continue;   // skolgården hålls fri
     const k = rnd();
     if (k < 0.35) add('tree', x, y, 2, 2); else if (k < 0.7) add('bush', x, y, 1, 1); else add('flowerbed', x, y, 1, 1);
   }
@@ -410,9 +452,44 @@ function outdoorDecor(w, level) {
 export function placeDecor(w, key, x, y) {
   const d = DECOR[key];
   const room = roomAt(w, x, y);
+  if (d.room && (!room || room.type !== d.room)) return null;
   const o = { key: d.obj, x, y, fw: d.w || 1, fh: d.wall ? 0 : 1, room: room ? room.id : 0, deco: key, wall: !!d.wall, price: d.price };
   return tryPlace(w, o);
 }
+// ---------- flytta och vrida utplacerad inredning ----------
+export const ROT_ORDER = ['down', 'left', 'up', 'right'];   // medsols sett uppifrån
+const footFor = (d, dir) => (d.wall ? [d.w || 1, 0] : dir === 'left' || dir === 'right' ? [1, d.w || 1] : [d.w || 1, 1]);
+// flyttar (och/eller vrider) en köpt sak till (x, y). Går det inte står den kvar. → objektet eller null
+export function moveObj(w, o, x, y, dir = o.dir || 'down') {
+  const d = DECOR[o.deco]; if (!d) return null;
+  const room = roomAt(w, x, y);
+  if (d.room && (!room || room.type !== d.room)) return null;
+  const old = { ...o }, uses = (o.spots || []).length > 0; delete old.spots;
+  removeObjRaw(w, o);
+  const [fw, fh] = footFor(d, dir);
+  const n = { ...old, x, y, fw, fh, dir, room: room ? room.id : 0 };
+  if (dir === 'down') delete n.dir;
+  const res = tryPlace(w, n);
+  // platsen framför (köp, vatten, läsa) måste finnas och vara fri, annars står saken kvar
+  const inside = (p) => p.x >= res.x && p.x < res.x + res.fw && p.y >= res.y && p.y < res.y + res.fh;
+  const [fx, fy] = FRONT[dir];
+  const usable = res && (res.spots.some(inside) || res.spots.some((p) => p.x === res.x + fx && p.y === res.y + fy && !w.occ[idx(w, p.x, p.y)]));
+  if (res && uses && !usable) removeObjRaw(w, res);
+  else if (res) return res;
+  addObjRaw(w, old);
+  return null;
+}
+// vrider en sak ett kvarts varv medsols (provar nästa riktning som får plats). → objektet eller null
+export function rotateObj(w, o) {
+  const cur = ROT_ORDER.indexOf(o.dir || 'down');
+  for (let k = 1; k < 4; k++) {
+    const dir = ROT_ORDER[(cur + k) % 4];
+    const res = moveObj(w, o, o.x, o.y, dir) || (DECOR[o.deco]?.w > 1 && (dir === 'left' || dir === 'right') ? moveObj(w, o, o.x, o.y - 1, dir) : null);
+    if (res) return res;
+  }
+  return null;
+}
+
 // slumpad gångbar korridorruta (för rasterna)
 export function randomCorridor(w, rnd = Math.random) {
   for (let k = 0; k < 40; k++) {
@@ -421,4 +498,41 @@ export function randomCorridor(w, rnd = Math.random) {
     if (!w.room[i] && !w.occ[i] && walkableBase(w, x, y)) return [x, y];
   }
   return [w.ex, w.ey];
+}
+
+// ---------- skolgården ----------
+// fri yta för en lekplats: ute, inget som står där, inte gången från ingången och inte gården närmast dörren
+function yardFree(w, x0, y0, fw, fh) {
+  for (let y = y0; y < y0 + fh; y++) for (let x = x0; x < x0 + fw; x++) {
+    if (!inMap(w, x, y) || inBuilding(w, x, y)) return false;
+    if (y >= w.H - 1 || x <= 0 || x >= w.W - 1) return false;
+    const i = idx(w, x, y);
+    if (w.occ[i] || w.zone[i]) return false;
+    if (Math.abs(x - w.ex) <= 1 && y >= w.by + w.bh) return false;      // gången
+    if (y <= w.by + w.bh + 1 && x >= w.bx - 1 && x <= w.bx + w.bw) return false;   // gården framför skolan
+  }
+  return true;
+}
+export function canPlaceYard(w, key, x, y) {
+  const d = YARD[key];
+  if (!yardFree(w, x, y, d.w, d.h)) {
+    for (let yy = y; yy < y + d.h; yy++) for (let xx = x; xx < x + d.w; xx++) if (inBuilding(w, xx, yy)) return { ok: false, why: 'Lekplatser byggs ute på skolgården' };
+    return { ok: false, why: 'Något står i vägen' };
+  }
+  return { ok: true, cost: d.price };
+}
+export function placeYard(w, key, x, y) {
+  const d = YARD[key];
+  return tryPlace(w, { key: 'yard_' + key, x, y, fw: d.w, fh: d.h, room: 0, out: true, zone: true, yard: key, price: d.price });
+}
+// närmaste lediga plats för en lekplats (sökning från (cx, cy))
+export function findYardSpot(w, key, cx, cy) {
+  const d = YARD[key];
+  let best = null, bd = 1e9;
+  for (let y = 0; y <= w.H - d.h; y++) for (let x = 0; x <= w.W - d.w; x++) {
+    const dist = Math.abs(x + d.w / 2 - cx) + Math.abs(y + d.h / 2 - cy);
+    if (dist >= bd) continue;
+    if (yardFree(w, x, y, d.w, d.h)) { bd = dist; best = [x, y]; }
+  }
+  return best;
 }

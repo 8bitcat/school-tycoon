@@ -1,11 +1,11 @@
 // Grafiken (Fables pixlar i assets/): manifest-a.json (golv, väggar, möbler) och manifest-b.json (figurer, ikoner,
 // menyer). Saknas en bild ritas en enkel reserv, så att spelet alltid går att köra.
-const A = { floors: {}, walls: {}, objects: {}, chars: {}, icons: {}, ui: {}, ready: false };
+const A = { floors: {}, walls: {}, objects: {}, chars: {}, icons: {}, ui: {}, emotes: {}, yard: {}, ready: false };
 const img = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } }
 
 export async function loadAssets() {
-  const [ma, mb] = await Promise.all([json('assets/manifest-a.json'), json('assets/manifest-b.json')]);
+  const [ma, mb, mc] = await Promise.all([json('assets/manifest-a.json'), json('assets/manifest-b.json'), json('assets/manifest-c.json')]);
   const jobs = [];
   const take = (group, key, v) => {
     const file = typeof v === 'string' ? v : v.file;
@@ -14,9 +14,9 @@ export async function loadAssets() {
     jobs.push(img('assets/' + file).then((i) => { A[group][key] = { ...meta, img: i }; }));
     if (frames) jobs.push(Promise.all(frames.map((f) => img('assets/' + f))).then((list) => { A[group][key + '#frames'] = list.filter(Boolean); }));
   };
-  for (const m of [ma, mb]) {
+  for (const m of [ma, mb, mc]) {
     if (!m) continue;
-    for (const g of ['floors', 'walls', 'objects', 'chars', 'icons', 'ui']) for (const [k, v] of Object.entries(m[g] || {})) take(g, k, v);
+    for (const g of ['floors', 'walls', 'objects', 'chars', 'icons', 'ui', 'emotes', 'yard']) for (const [k, v] of Object.entries(m[g] || {})) take(g, k, v);
   }
   await Promise.all(jobs);
   A.ready = true;
@@ -44,3 +44,11 @@ export const charImg = (name) => A.chars[name]?.img || null;
 export const iconImg = (name) => A.icons[name]?.img || null;
 export const uiImg = (name) => A.ui[name]?.img || null;
 export const uiDef = (name) => A.ui[name] || null;
+// emotes (pratbubblornas och huvudenas småikoner) och skolgårdens lekredskap (manifest-c.json, Fable)
+export function emoteImg(name, t = 0, fps = 6) {
+  const fr = A.emotes[name + '#frames'];
+  if (fr && fr.length) return fr[Math.floor(t * fps) % fr.length];
+  return A.emotes[name]?.img || null;
+}
+export const emoteFrames = (name) => A.emotes[name + '#frames'] || (A.emotes[name]?.img ? [A.emotes[name].img] : []);
+export const yardImg = (name) => A.yard[name]?.img || null;

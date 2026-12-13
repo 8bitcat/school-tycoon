@@ -129,6 +129,9 @@ const SYNTH = {
   star: () => { tone(1047, 1047, 0.08, 'square', 0.22); tone(1568, 1568, 0.2, 'triangle', 0.22, 0.08); },
   gift: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, f, 0.14, 'triangle', 0.25, i * 0.09)),
   fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.16, 'square', 0.25, i * 0.12)),
+  // rastvaktens visselpipa och slagsmålsmolnet (bara syntljud, lågt)
+  whistle: () => { tone(2350, 2500, 0.12, 'triangle', 0.08); tone(2500, 2300, 0.18, 'triangle', 0.08, 0.13); },
+  fight: () => { [0, 0.09, 0.2, 0.3].forEach((d) => noise(0.05, 0.12, 500, d)); tone(180, 120, 0.08, 'square', 0.06, 0.15); },
 };
 
 // ---------- effekter ----------

@@ -8,3 +8,4 @@
    - Släpp som självuppdatering: `node tools/slapp.mjs 1.0.1 "Musik och ljud"` (webben + appen, inget nytt bygge).
 2. **Cafe Tycoon i «Fler spel»** när det är ute (id 6846571385, ikon i img/more/).
 3. **Efter godkännande:** kolla statistiken för `school-tycoon` på stats.8bitcat.io (intro_klar, forsta_vinst, termin1_klar).
+4. **1.1 Livet i skolan och skolgården** (plus större klassrum, köpa bänkar, vrida rum och saker, snackpengar) är klar lokalt (ej committad). Prov: `node tools/liv-prov.mjs <mapp>` och `node tools/rum-prov.mjs <mapp>`. Släpps med `node tools/slapp.mjs 1.1.0 "Livet i skolan och skolgården"`. Kan gå ihop med AI-ljuden (1.0.1) om de blir klara samtidigt.

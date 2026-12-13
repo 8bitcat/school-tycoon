@@ -1,13 +1,13 @@
 // Spelskärmen: skolan, HUD:en (kassa, rykte, klocka, fart), nästa mål på en post-it, knapparna längst ner
 // (Bygg, Inred, Personal, Forska, Elever, Mål) och deras rutor. Byggläget: rummet dras på plats med fingret.
-import { ROOMS, ROOM_ORDER, DECOR, DECOR_ORDER, ROLES, ROLE_ORDER, TRAITS, CONDITIONS, RESEARCH, LEVELS, GOAL_TEXT, GRADES, GRADE_COLOR, gradeOf, TERM_DAYS, DAY_START, periodAt, ECON } from './data.js';
-import { T, canPlaceRoom, buildRoom, demolishRoom, placeDecor, roomAt, inMap, idx, removeObj, inBuilding, isRoomWall, isBuildingWall } from './world.js';
+import { ROOMS, ROOM_ORDER, DECOR, DECOR_ORDER, YARD, YARD_ORDER, ROLES, ROLE_ORDER, TRAITS, CONDITIONS, RESEARCH, LEVELS, GOAL_TEXT, GRADES, GRADE_COLOR, gradeOf, TERM_DAYS, DAY_START, periodAt, ECON } from './data.js';
+import { T, canPlaceRoom, buildRoom, demolishRoom, placeDecor, roomAt, inMap, idx, removeObj, inBuilding, isRoomWall, isBuildingWall, canPlaceYard, placeYard, findYardSpot, doorSide, turnRoom, moveObj, rotateObj } from './world.js';
 import { drawWorld, drawGhost, drawTileCursor } from './render.js';
 import { ui, text, tw, para, wrap, fit, button, iconButton, paperPanel, chalkPanel, notePanel, bar, stars, icon, fmt, C, nine, box, isDown } from './ui.js';
 import { t } from './i18n.js';
 import { play, music } from './sound.js';
 import { owns } from './kop.js';
-import { objImg, charImg } from './assets.js';
+import { objImg, charImg, emoteImg, yardImg } from './assets.js';
 
 const ROLE_ICON = { teacher: 'teacher', nurse: 'room_nurse', principal: 'room_principal', counselor: 'room_counsel', psychologist: 'room_psych', researcher: 'flask', janitor: 'trash' };
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
@@ -35,6 +35,7 @@ export function makeGame(G) {
   const toTile = (ux, uy) => { const [wx, wy] = toWorld(ux, uy); return [Math.floor(wx / T), Math.floor(wy / T)]; };
 
   // ---------- meddelanden ----------
+  sim.sfx = (n) => { if (!st.panel && !st.report) play(n); };   // små ljud från skolan (snackautomaten)
   sim.hooks.onMsg = (txt, kind, at) => { st.ticker.unshift({ txt, kind, at, life: 7 }); if (st.ticker.length > 3) st.ticker.length = 3; };
 
   // ---------- nästa steg (introduktionen) och målen ----------
@@ -75,7 +76,10 @@ export function makeGame(G) {
     const def = ROOMS[type];
     const v = view();
     const cx = Math.floor((cam.x + v.w / 2) / T), cy = Math.floor((cam.y + v.h / 2) / T);
-    st.ghost = { type, x: cx - (def.min[0] >> 1), y: cy - (def.min[1] >> 1), w: def.min[0], h: def.min[1] };
+    const [sw, sh] = def.start || def.min;
+    st.ghost = { type, x: cx - (sw >> 1), y: cy - (sh >> 1), w: sw, h: sh, side: null };
+    // ryms inte startstorleken någonstans: börja i minsta storlek
+    if (def.start && !findSpot(type, sw, sh, cx, cy)) { st.ghost.w = def.min[0]; st.ghost.h = def.min[1]; }
     // flytta in i byggnaden
     st.ghost.x = Math.max(w.bx, Math.min(w.bx + w.bw - st.ghost.w, st.ghost.x));
     st.ghost.y = Math.max(w.by, Math.min(w.by + w.bh - st.ghost.h, st.ghost.y));
@@ -94,12 +98,38 @@ export function makeGame(G) {
     }
     return best;
   }
-  function refreshGhost() { const g = st.ghost; if (!g) return; g.chk = canPlaceRoom(w, g.type, g.x, g.y, g.w, g.h); g.door = g.chk.door; }
-  function confirmBuild() {
+  function refreshGhost() { const g = st.ghost; if (!g) return; g.chk = g.yard ? canPlaceYard(w, g.yard, g.x, g.y) : canPlaceRoom(w, g.type, g.x, g.y, g.w, g.h, g.side); g.door = g.chk.door; }
+  // ---------- bygga på skolgården ----------
+  function startYard(key) {
+    const d = YARD[key];
+    const cx = w.ex + 0.5, cy = w.by + w.bh + 2 + (w.H - w.by - w.bh - 2) / 2;
+    centerOn(cx, cy - 1);
+    const best = findYardSpot(w, key, cx, cy) || [w.ex - d.w - 2, w.by + w.bh + 3];
+    st.ghost = { yard: key, x: best[0], y: best[1], w: d.w, h: d.h };
+    st.mode = 'build'; st.panel = null;
+    refreshGhost();
+  }
+  game.startYard = startYard;
+  function confirmYard() {
     const g = st.ghost;
     if (!g.chk.ok) { play('fel'); return; }
     if (S.cash < g.chk.cost) { play('fel'); toast(t('Inte tillräckligt med pengar')); return; }
-    const r = buildRoom(w, g.type, g.x, g.y, g.w, g.h);
+    const o = placeYard(w, g.yard, g.x, g.y);
+    if (!o) { play('fel'); return; }
+    S.cash -= g.chk.cost;
+    sim.float(g.x + g.w / 2 - 0.5, g.y, '-' + fmt(g.chk.cost), '#d9493d');
+    play('build');
+    try { window.stats8?.h('gard_' + g.yard); } catch { /* ingen statistik */ }
+    sim.afterBuild(); G.persist();
+    st.mode = null; st.ghost = null;
+    toast(t('{0} är klar! Eleverna leker här på rasterna.', t(YARD[o.yard].name)));
+  }
+  function confirmBuild() {
+    const g = st.ghost;
+    if (g.yard) { confirmYard(); return; }
+    if (!g.chk.ok) { play('fel'); return; }
+    if (S.cash < g.chk.cost) { play('fel'); toast(t('Inte tillräckligt med pengar')); return; }
+    const r = buildRoom(w, g.type, g.x, g.y, g.w, g.h, g.side);
     if (!r) { play('fel'); return; }
     S.cash -= g.chk.cost;
     sim.float(g.x + g.w / 2 - 0.5, g.y + 1, '-' + fmt(g.chk.cost), '#d9493d');
@@ -113,6 +143,37 @@ export function makeGame(G) {
     if (role && !S.staff.some((p) => p.room === r.id)) setTimeout(() => { if (!st.panel) openPanel('staff', role); }, 350);
   }
 
+  // vrid rummet i byggläget: dörren till nästa vägg medsols som går
+  function turnGhost() {
+    const g = st.ghost, cur = g.door ? doorSide(g.door) : (g.side ?? 0);
+    for (let k = 1; k <= 4; k++) {
+      const side = (cur + k) % 4, chk = canPlaceRoom(w, g.type, g.x, g.y, g.w, g.h, side);
+      if (chk.ok && doorSide(chk.door) === side) { g.side = side; refreshGhost(); play('tap'); return; }
+    }
+    play('fel'); toast(t('Dörren får inte plats på någon annan vägg här'));
+  }
+
+  game.turnGhost = () => turnGhost();
+  // ---------- flytta och vrida inredning ----------
+  function startMove(o) { st.mode = 'move'; st.moveId = o.id; st.panel = null; st.cursor = null; }
+  function tryMoveAt(tx, ty) {
+    const o = w.objs.get(st.moveId); if (!o) { st.mode = null; return; }
+    const d = DECOR[o.deco];
+    if (d.room && roomAt(w, tx, ty)?.type !== d.room) { play('fel'); toast(t('Bänkar ställs i ett klassrum')); return; }
+    const n = moveObj(w, o, tx, ty);
+    if (!n) { play('fel'); st.cursor = { x: tx, y: ty, ok: false, life: 0.6 }; return; }
+    play('place'); st.cursor = { x: tx, y: ty, ok: true, life: 0.4 };
+    sim.afterBuild(); G.persist();
+    st.mode = null; st.sel = { kind: 'obj', id: n.id };
+  }
+  function turnObj(o) {
+    const n = rotateObj(w, o);
+    if (!n) { play('fel'); toast(t('Får inte plats om den vrids här')); return; }
+    play('place'); sim.afterBuild(); G.persist(); st.sel = { kind: 'obj', id: n.id };
+  }
+
+  game.startMove = (o) => startMove(o); game.tryMoveAt = (x, y) => tryMoveAt(x, y); game.turnObj = (o) => turnObj(o);
+
   // ---------- inreda ----------
   function startDecor(key) { st.decor = key; st.mode = 'decor'; st.panel = null; st.cursor = null; }
   function tryDecorAt(tx, ty) {
@@ -121,6 +182,7 @@ export function makeGame(G) {
     if (d.iap && !owns(d.iap)) { G.openShop(d.iap); return; }
     if (d.iap && [...w.objs.values()].some((o) => o.deco === st.decor)) { toast(t('Finns redan')); play('fel'); return; }
     if (S.cash < price) { toast(t('Inte tillräckligt med pengar')); play('fel'); return; }
+    if (d.room && roomAt(w, tx, ty)?.type !== d.room) { toast(t('Bänkar ställs i ett klassrum')); play('fel'); return; }
     const o = placeDecor(w, st.decor, tx, ty);
     if (!o) { play('fel'); st.cursor = { x: tx, y: ty, ok: false, life: 0.6 }; return; }
     S.cash -= price; play('place');
@@ -144,13 +206,16 @@ export function makeGame(G) {
     if (!inMap(w, tx, ty)) return null;
     const oid = w.occ[idx(w, tx, ty)];
     const o = oid && w.objs.get(oid);
-    if (o && o.deco) return { kind: 'obj', id: o.id };
+    if (o && (o.deco || (o.out && OUT_NAME[o.key]))) return { kind: 'obj', id: o.id };
+    const zid = w.zone[idx(w, tx, ty)];
+    if (zid && w.objs.get(zid)) return { kind: 'obj', id: zid };
     for (const ob of w.objs.values()) if (ob.wall && ob.deco && ob.y === ty && tx >= ob.x && tx < ob.x + ob.fw) return { kind: 'obj', id: ob.id };
     const r = roomAt(w, tx, ty);
     if (r) return { kind: 'room', id: r.id };
     return null;
   }
 
+  const OUT_NAME = { tree: 'Träd', bush: 'Buske', flowerbed: 'Rabatt' };
   // ---------- inmatning ----------
   let drag = null;
   game.pointerDown = (ux, uy) => {
@@ -158,7 +223,7 @@ export function makeGame(G) {
     if (st.mode === 'build' && st.ghost) {
       const [wx, wy] = toWorld(ux, uy), g = st.ghost;
       const hx = (g.x + g.w) * T, hy = (g.y + g.h) * T;
-      if (Math.abs(wx - hx) < 14 / Math.min(cam.z, 1.5) && Math.abs(wy - hy) < 14 / Math.min(cam.z, 1.5)) drag.what = 'resize';
+      if (!g.yard && Math.abs(wx - hx) < 14 / Math.min(cam.z, 1.5) && Math.abs(wy - hy) < 14 / Math.min(cam.z, 1.5)) drag.what = 'resize';
       else if (wx >= g.x * T && wx < hx && wy >= g.y * T && wy < hy) drag.what = 'move';
       drag.g = { ...g };
     }
@@ -172,7 +237,10 @@ export function makeGame(G) {
     const g = st.ghost, def = ROOMS[g.type];
     const tdx = Math.round(dx / cam.z / T), tdy = Math.round(dy / cam.z / T);
     const before = `${g.x},${g.y},${g.w},${g.h}`;
-    if (drag.what === 'move') {
+    if (g.yard) {
+      g.x = Math.max(1, Math.min(w.W - g.w - 1, drag.g.x + tdx));
+      g.y = Math.max(1, Math.min(w.H - g.h - 1, drag.g.y + tdy));
+    } else if (drag.what === 'move') {
       g.x = Math.max(w.bx, Math.min(w.bx + w.bw - g.w, drag.g.x + tdx));
       g.y = Math.max(w.by, Math.min(w.by + w.bh - g.h, drag.g.y + tdy));
     } else {
@@ -186,6 +254,7 @@ export function makeGame(G) {
     if (!d || d.moved) return;
     // tryck i världen
     if (st.mode === 'decor') { const [tx, ty] = toTile(ux, uy); tryDecorAt(tx, ty); return; }
+    if (st.mode === 'move') { const [tx, ty] = toTile(ux, uy); tryMoveAt(tx, ty); return; }
     if (st.mode === 'build') return;
     const p = pickAt(ux, uy);
     st.sel = p;
@@ -287,6 +356,7 @@ export function makeGame(G) {
     }
     if (st.mode === 'build') drawBuildBar(c);
     if (st.mode === 'decor') drawDecorBar(c);
+    if (st.mode === 'move') drawMoveBar(c);
     if (st.sel && !st.panel && !st.mode) drawSelCard(c);
     if (st.panel) drawPanel(c);
     if (st.toast) {
@@ -313,13 +383,15 @@ export function makeGame(G) {
     const g = st.ghost, W = ui.W, H = ui.H, def = ROOMS[g.type];
     const y = H - 26;
     const ok = g.chk.ok, cost = g.chk.cost || 0;
-    const msg = ok ? `${t(def.name)} ${g.w}x${g.h - 1}  ${fmt(cost)} kr` : t(g.chk.why);
+    const msg = g.yard ? (ok ? `${t(YARD[g.yard].name)}  ${fmt(cost)} kr` : t(g.chk.why)) : ok ? `${t(def.name)} ${g.w}x${g.h - 1}  ${fmt(cost)} kr` : t(g.chk.why);
     const mw = Math.min(W - 160, tw(msg, true) + 16);
     chalkPanel(c, (W - mw) >> 1, 26, mw, 18);
     text(c, fit(msg, mw - 10, true), W >> 1, 32, { big: true, align: 'center', color: ok ? C.chalk : '#ff9a8a' });
-    { const hs = t('Dra rummet. Dra i hörnet för storlek.'), hw = tw(hs) + 10; c.fillStyle = '#2b1d2ecc'; c.fillRect((W - hw) >> 1, 45, hw, 11); text(c, hs, W >> 1, 48, { align: 'center', color: C.white }); }
-    button(c, (W >> 1) - 92, y, 88, 22, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost });
-    button(c, (W >> 1) + 4, y, 88, 22, t('Avbryt'), () => { st.mode = null; st.ghost = null; }, { color: 'red', icon: 'close' });
+    { const hs = g.yard ? t('Dra lekplatsen dit du vill ha den.') : t('Dra rummet. Dra i hörnet för storlek. Vrid flyttar dörren.'), hw = tw(hs) + 10; c.fillStyle = '#2b1d2ecc'; c.fillRect((W - hw) >> 1, 45, hw, 11); text(c, hs, W >> 1, 48, { align: 'center', color: C.white }); }
+    const bx0 = g.yard ? (W >> 1) - 92 : (W >> 1) - 138;
+    button(c, bx0, y, 88, 22, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost });
+    if (!g.yard) button(c, bx0 + 92, y, 88, 22, t('Vrid'), turnGhost, { color: 'blue', sound: false });
+    button(c, bx0 + (g.yard ? 96 : 184), y, 88, 22, t('Avbryt'), () => { st.mode = null; st.ghost = null; }, { color: 'red', icon: 'close' });
   }
   function drawDecorBar(c) {
     const d = DECOR[st.decor], W = ui.W, H = ui.H;
@@ -329,6 +401,17 @@ export function makeGame(G) {
     text(c, msg, W >> 1, 32, { big: true, align: 'center', color: C.chalk });
     text(c, d.wall ? t('Tryck på en vägg för att hänga upp.') : t('Tryck på golvet där den ska stå.'), W >> 1, 48, { align: 'center', color: C.white, shadow: C.ink });
     button(c, (W >> 1) - 44, H - 26, 88, 22, t('Klar'), () => { st.mode = null; }, { color: 'green', icon: 'check' });
+  }
+
+  function drawMoveBar(c) {
+    const o = w.objs.get(st.moveId), W = ui.W, H = ui.H;
+    if (!o) { st.mode = null; return; }
+    const msg = t('Flytta: {0}', t(DECOR[o.deco].name));
+    const mw = Math.min(W - 160, tw(msg, true) + 16);
+    chalkPanel(c, (W - mw) >> 1, 26, mw, 18);
+    text(c, fit(msg, mw - 10, true), W >> 1, 32, { big: true, align: 'center', color: C.chalk });
+    text(c, DECOR[o.deco].wall ? t('Tryck på en vägg för att hänga upp.') : t('Tryck på golvet där den ska stå.'), W >> 1, 48, { align: 'center', color: C.white, shadow: C.ink });
+    button(c, (W >> 1) - 44, H - 26, 88, 22, t('Avbryt'), () => { st.mode = null; }, { color: 'red', icon: 'close' });
   }
 
   // ---- rutan för det markerade ----
@@ -346,6 +429,7 @@ export function makeGame(G) {
         const fg = sim.forecast(p), g = fg || gradeOf(p.know);
         if (fg) { c.fillStyle = GRADE_COLOR[fg]; c.fillRect(inner.x + inner.w - 14, inner.y - 2, 12, 12); text(c, fg, inner.x + inner.w - 8, inner.y, { big: true, align: 'center', color: '#fff' }); text(c, t('prognos'), inner.x + inner.w - 16, inner.y + 1, { align: 'right', color: C.ink2 }); }
         text(c, teacher ? t('Klass hos {0}', teacher.name.split(' ')[0]) : t('Ingen lärare'), inner.x, inner.y + 11, { color: C.ink2 });
+        if (sim.unruly(p)) text(c, t('Bråkig!'), inner.x + inner.w, inner.y + 11, { align: 'right', color: C.red });
         text(c, t('Kunskap'), inner.x, inner.y + 20); bar(c, inner.x + 40, inner.y + 19, inner.w - 42, p.know / 100, GRADE_COLOR[g]);
         text(c, t('Trivsel'), inner.x, inner.y + 29); bar(c, inner.x + 40, inner.y + 28, inner.w - 42, p.happy / 100, p.happy > 60 ? C.green2 : p.happy > 35 ? C.gold : C.red);
         text(c, t('Toa'), inner.x, inner.y + 38); bar(c, inner.x + 40, inner.y + 37, inner.w - 42, Math.min(1, p.toilet), p.toilet > 0.9 ? C.red : C.blue);
@@ -376,7 +460,7 @@ export function makeGame(G) {
     } else if (s.kind === 'room') {
       const r = w.rooms.get(s.id); if (!r) { st.sel = null; return; }
       const def = ROOMS[r.type];
-      const inner = paperPanel(c, x, y, w0, 96, null, () => { st.sel = null; });
+      const inner = paperPanel(c, x, y, w0, 114, null, () => { st.sel = null; });
       icon(c, def.icon, inner.x, inner.y - 3);
       text(c, t(def.name), inner.x + 18, inner.y, { big: true });
       let yy = inner.y + 14;
@@ -385,22 +469,52 @@ export function makeGame(G) {
       if (r.type === 'class') {
         const n = S.students.filter((q) => q.cls === r.id).length;
         text(c, t('{0} elever, {1} bänkar', n, sim.deskCount(r)), inner.x, yy); yy += 9;
-        text(c, t('Lärtakt {0} %', Math.round(sim.learnRate(r) * 100)), inner.x, yy); yy += 9;
+        text(c, t('Lärtakt {0} %', Math.round(sim.learnRate(r) * 100)), inner.x, yy);
+        const nu = sim.unrulyIn(r);
+        if (nu) text(c, t('{0} bråkiga', nu), inner.x + inner.w, yy, { align: 'right', color: C.red });
+        yy += 9;
       }
       if (['nurse', 'principal', 'counsel', 'psych'].includes(r.type)) { text(c, t('I kö: {0}', sim.queueLen(r)), inner.x, yy); yy += 9; }
       para(c, t(def.desc), inner.x, yy, inner.w, { color: C.ink2 });
+      button(c, inner.x, inner.y + inner.h - 35, inner.w, 16, t('Vrid (flytta dörren)'), () => {
+        if (turnRoom(w, r)) { play('build'); sim.afterBuild(); G.persist(); }
+        else { play('fel'); toast(t('Dörren får inte plats på någon annan vägg här')); }
+      }, { color: 'blue', sound: false });
       button(c, inner.x, inner.y + inner.h - 17, inner.w, 16, t('Riv (+{0} kr)', fmt(Math.round(r.cost * ECON.refund))), () => {
         const back = demolishRoom(w, r); S.cash += back; play('riv'); st.sel = null;
         for (const st0 of S.students) if (st0.cls === r.id) st0.cls = 0;
         S.students = S.students.filter((q) => q.cls !== 0 || false);
         sim.afterBuild(); G.persist();
       }, { color: 'red', sound: false });
+    } else if (s.kind === 'obj' && w.objs.get(s.id)?.yard) {
+      const o = w.objs.get(s.id), d = YARD[o.yard];
+      const pl = o.spots.filter((q) => q.taken && sim.agents.get(q.taken)?.goal === 'play').length;
+      const inner = paperPanel(c, x, y, w0, 66, null, () => { st.sel = null; });
+      text(c, t(d.name), inner.x, inner.y, { big: true });
+      text(c, t('{0} av {1} leker här', pl, d.slots.length), inner.x, inner.y + 11, { color: C.green });
+      para(c, t(d.desc), inner.x, inner.y + 20, inner.w, { color: C.ink2 });
+      button(c, inner.x, inner.y + inner.h - 16, inner.w, 16, t('Riv (+{0} kr)', fmt(Math.round(d.price * 0.5))), () => {
+        removeObj(w, o); S.cash += Math.round(d.price * 0.5); play('riv'); st.sel = null; sim.afterBuild(); G.persist();
+      }, { color: 'red', sound: false });
+    } else if (s.kind === 'obj' && OUT_NAME[w.objs.get(s.id)?.key] && !w.objs.get(s.id).deco) {
+      const o = w.objs.get(s.id);
+      const inner = paperPanel(c, x, y, w0, 50, null, () => { st.sel = null; });
+      text(c, t(OUT_NAME[o.key]), inner.x, inner.y, { big: true });
+      para(c, t('Ta bort den för att få plats på skolgården.'), inner.x, inner.y + 11, inner.w, { color: C.ink2 });
+      button(c, inner.x, inner.y + inner.h - 16, inner.w, 16, t('Ta bort (50 kr)'), () => {
+        if (S.cash < 50) { play('fel'); toast(t('Inte tillräckligt med pengar')); return; }
+        removeObj(w, o); S.cash -= 50; play('riv'); st.sel = null; sim.afterBuild(); G.persist();
+      }, { color: 'red', sound: false });
     } else if (s.kind === 'obj') {
       const o = w.objs.get(s.id); if (!o) { st.sel = null; return; }
       const d = DECOR[o.deco];
-      const inner = paperPanel(c, x, y, w0, 58, null, () => { st.sel = null; });
+      const inner = paperPanel(c, x, y, w0, d.vending ? 86 : 76, null, () => { st.sel = null; });
       text(c, t(d.name), inner.x, inner.y, { big: true });
       para(c, t(d.desc), inner.x, inner.y + 11, inner.w, { color: C.ink2 });
+      if (d.vending) text(c, t('Har sålt för {0} kr', fmt(o.earned || 0)), inner.x, inner.y + 30, { color: C.green });
+      const half = (inner.w - 2) >> 1, by = inner.y + inner.h - 34;
+      button(c, inner.x, by, d.rot ? half : inner.w, 16, t('Flytta'), () => startMove(o), { color: 'blue', sound: 'tap' });
+      if (d.rot) button(c, inner.x + half + 2, by, inner.w - half - 2, 16, t('Vrid'), () => turnObj(o), { color: 'blue', sound: false });
       button(c, inner.x, inner.y + inner.h - 16, inner.w, 16, d.iap ? t('Ta bort') : t('Sälj (+{0} kr)', Math.round(d.price * 0.5)), () => {
         removeObj(w, o); if (!d.iap) S.cash += Math.round(d.price * 0.5); play('riv'); st.sel = null; sim.afterBuild(); G.persist();
       }, { color: 'red', sound: false });
@@ -427,8 +541,24 @@ export function makeGame(G) {
   function panelBuild(c, r) {
     const all = ROOM_ORDER;
     const cols = r.w >= 260 ? 3 : 2, cw = Math.floor((r.w - (cols - 1) * 4) / cols), ch = 40;
-    const rows = Math.ceil(all.length / cols);
-    list(c, 'build', r, ch + 4, rows, (row, y) => {
+    const rows = Math.ceil(all.length / cols), yrows = Math.ceil(YARD_ORDER.length / cols);
+    list(c, 'build', r, ch + 4, rows + 1 + yrows, (row, y) => {
+      if (row === rows) { text(c, t('Skolgården – lek på rasterna'), r.x, y + 26, { big: true, color: C.ink2 }); return; }
+      if (row > rows) {
+        for (let k = 0; k < cols; k++) {
+          const i = (row - rows - 1) * cols + k; if (i >= YARD_ORDER.length) break;
+          const key = YARD_ORDER[i], d = YARD[key], x = r.x + k * (cw + 4);
+          nine(c, 'panel_note', x, y, cw, ch, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, '#d8f0c0', '#3e8f4a'));
+          const im = d.sprite ? yardImg(d.sprite) : null;
+          if (im) { const sc = 16 / Math.max(im.width, im.height); c.drawImage(im, x + 3, y + 3 + (16 - im.height * sc) / 2, Math.round(im.width * sc), Math.round(im.height * sc)); }
+          else { const e = emoteImg(d.icon); if (e) c.drawImage(e, x + 11 - (e.width >> 1), y + 11 - (e.height >> 1)); }
+          text(c, fit(t(d.name), cw - 24), x + 21, y + 5, { big: true });
+          text(c, t('{0} kr', fmt(d.price)), x + 21, y + 16, { color: S.cash >= d.price ? C.green : C.red });
+          para(c, t(d.desc), x + 3, y + 25, cw - 6, { color: C.ink2, lh: 6 });
+          ui.hit(x, y, cw, ch, () => startYard(key));
+        }
+        return;
+      }
       for (let k = 0; k < cols; k++) {
         const i = row * cols + k; if (i >= all.length) break;
         const type = all[i], def = ROOMS[type], x = r.x + k * (cw + 4);

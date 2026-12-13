@@ -7,3 +7,4 @@ app/ios/App/build/
 *.log
 __pycache__/
 bygg-*.log
+.vscode/

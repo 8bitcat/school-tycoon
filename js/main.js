@@ -32,10 +32,24 @@ function resize() {
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
   S = Math.max(1, Math.floor(Math.min(ch / 225, cw / 470)));
   ui.S = S; ui.W = Math.floor(cw / S); ui.H = Math.floor(ch / S);
-  const cs = getComputedStyle(probe);
-  ui.safeL = Math.ceil((parseFloat(cs.paddingLeft) || 0) * dpr / S); ui.safeR = Math.ceil((parseFloat(cs.paddingRight) || 0) * dpr / S);
+  const m = safeInset();
+  lastSafe = m;
+  ui.safeL = ui.safeR = Math.ceil(m * dpr / S);
   G.scene?.onResize?.();
 }
+// Kameraön/notchen i liggande läge (TestFlight 13 dec: «Menyn ligger under den svarta rutan»). Marginalen läggs på
+// BÅDA sidor, eftersom ön hamnar till vänster eller höger beroende på hur telefonen vänds. WKWebView ger ibland
+// env(safe-area-inset-*) = 0 de första bildrutorna – därför mäts den om varje halvsekund, och i appen på en smal
+// iPhone (bredd/höjd > 1,9) antas minst 50 pt om värdet ändå är 0.
+let lastSafe = -1;
+function safeInset() {
+  const cs = getComputedStyle(probe);
+  let m = Math.max(parseFloat(cs.paddingLeft) || 0, parseFloat(cs.paddingRight) || 0);
+  const native = !!window.Capacitor?.isNativePlatform?.();
+  if (!m && native && window.innerWidth / window.innerHeight > 1.9) m = 50;
+  return m;
+}
+setInterval(() => { if (safeInset() !== lastSafe) resize(); }, 500);
 
 // ---------- sparningar ----------
 const PROG = 'schooltycoon.prog';
