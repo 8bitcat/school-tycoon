@@ -66,11 +66,11 @@ https://8bitcat.github.io/school-tycoon/
 
 **Notes**
 ```
-1) No account or login. The app opens on the title screen (a living pixel school in the background). Tap PLAY to start the first school, Ekbacka Village School. SCHOOLS shows all five schools with their goals and stars. The round buttons under it open the daily reward (gift), the in-app purchases (bag), MORE GAMES (only lists our other apps and opens the App Store) and the settings (gear).
+1) No account or login. The app opens on the title screen. Tap PLAY to start the first school, Ekbacka Village School. SCHOOLS shows all five schools with their goals and stars. The round buttons under it open the daily reward (gift), the in-app purchases (bag), MORE GAMES (only lists our other apps and opens the App Store) and the settings (gear).
 
 2) How to play (landscape): a yellow sticky note at the top left always shows the next step – tap it to jump there. BUILD (bottom bar) lists the rooms: tap one, drag the green box into place and drag its corner to resize, then tap BUILD. STAFF lists candidates for each job; tap HIRE. Students arrive in the morning, learn in their classroom and go home at 15:00; a school day lasts about 80 seconds (the fast-forward button at the top right speeds it up, the pause button pauses). When a student gets an ailment, a bubble appears over their head and they walk to the right room by themselves. RESEARCH (from the third school) picks what the lab works on. STUDENTS shows each class's grades and who needs help, GOALS shows the three stars of the current school. After 8 days the term ends and the report card screen shows the grades A–F. Tap a student, staff member or room to see details.
 
-3) Purpose and audience: a casual school management simulation for all ages (4+). The ailments are invented and harmless (sniffles, scraped knee, test jitters …) – no real medical conditions. No violence, no chat, no user generated content, no gambling.
+3) Purpose and audience: a casual school management simulation for all ages (4+). The ailments are invented and harmless (sniffles, scraped knee, test jitters …) – no real medical conditions. No realistic violence (students can have a cartoon scuffle cloud at recess), no chat, no free text from other users, no gambling.
 
 4) In-app purchases (all non-consumable except the school funds): Everything (starter pack + research grant + top candidates), Starter pack (5,000 in-game kr and the Golden Apple statue), Research grant (+50 % research speed), Top candidates (a 5-star candidate is always among the applicants), and three consumable school funds with in-game money. Nothing is required to progress. Restore purchases is in the shop and in the settings.
 
@@ -81,4 +81,6 @@ https://8bitcat.github.io/school-tycoon/
 7) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
 
 8) Third-party content: none. All art, characters, names and code are original (8bitcat).
+
+9) Compete with friends (COMPETE on the title screen): no account. A generated principal name (re-rollable, never typed) and an 8-character friend code; ENTER CODE or SHARE to add friends. FRIENDS and WORLD rank schools by best term grade average. A demo friend, "Demo Rektor", is always there. Tap a name to Remove, Block or Report and block; "Visible to all" can be turned off; CONTACT US opens hello@8bitcat.io. Only the generated name and school results are shared. A friend may get one push "X passed you" (max once per 12 h, never 21-08). Stored on schooltycoon.8bitcat.io, declared in App Privacy. Added by a content update (HTML/JS).
 ```
