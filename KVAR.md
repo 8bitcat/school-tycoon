@@ -1,11 +1,6 @@
 # School Tycoon – kvar efter 1.0-inskicket (13 dec 2026)
 
-1. **AI-ljuden** – kedjan `D:\GamesProjects\ai-ljud\st_kedja.sh` står i GPU-kön (`_lock\KO.md`, raden «School-ljud»)
-   och startar själv. Logg: `ai-ljud\ut-st-kedja.log`. När den skrivit KLART:
-   - `cd D:\GamesProjects\ai-ljud && venv-ace\Scripts\python.exe st_valj.py auto` (väljer och kodar till
-     `school-tycoon\audio\sfx\*.m4a` och `audio\music\dag.m4a`, `meny.m4a`), sedan `st_valj.py kontroll`.
-   - Ta bort raden «School-ljud» i KO.md och skriv «din tur» till nästa.
-   - Släpp som självuppdatering: `node tools/slapp.mjs 1.2.1 "Musik och ljud"` (webben + appen, inget nytt bygge).
+1. **AI-ljuden – KLART 14 dec**: släppt som självuppdatering 1.3.1 «Musik och ljud» (commit 642004f, tagg v1.3.1). 2 låtar + 18 effekter (st_kedja.sh, st_valj.py auto, kontroll 0 varningar). Kedjan hängde 03:41–05:17 (processen från en stängd session läste disken extremt långsamt); tornet startade om den 05:30, klar 05:54.
 2. **Cafe Tycoon i «Fler spel»** när det är ute (id 6846571385, ikon i img/more/).
 3. **Efter godkännande:** kolla statistiken för `school-tycoon` på stats.8bitcat.io (intro_klar, forsta_vinst, termin1_klar).
 4. **1.1.0 släppt 13 dec** (självuppdatering, commit 065032c): livet i skolan, skolgården, större klassrum, köpa bänkar, vrida rum och saker, snackpengar. Prov: `node tools/liv-prov.mjs <mapp>` och `node tools/rum-prov.mjs <mapp>`. Släpps med `node tools/slapp.mjs 1.1.0 "Livet i skolan och skolgården"`. AI-ljuden släpps nu som 1.2.1.
