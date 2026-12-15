@@ -58,6 +58,16 @@ Made by 8bitcat.
 school,teacher,students,classroom,management,simulator,builder,pixel,retro,grades,campus,tycoon
 ```
 
+**What's New**
+```
+New world: Knowledge Island! Two new schools – Splash Art School and North Star Space Academy – with a Music Room, Art Room and Observatory.
+• Four school pets to collect: cat, rabbit, dog and turtle
+• Collections with golden statues as rewards
+• Achievements and leaderboards in Game Center
+• The "Knowledge Island Opens" event: seven days of gifts and daily missions
+• Now in 15 languages, with a guide for new players
+```
+
 **Support URL**
 ```
 https://8bitcat.github.io/school-tycoon/privacy.html

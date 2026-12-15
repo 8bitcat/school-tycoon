@@ -39,6 +39,9 @@ Byg hinkeleg, gynger, sandkasse, basketkurv og fodboldbane. Eleverne leger, får
 FRA INDSKOLING TIL UNIVERSITET
 Fem skoler: to indskolinger, en udskoling, et gymnasium og et universitet med auditorier og professorer. Hver skole har tre mål – en stjerne låser op for den næste. Næste skridt står altid på en gul seddel øverst, og en guide viser dig de første skridt.
 
+NYT: VIDENØEN
+En helt ny verden med en kunstskole og et rumakademi. Byg musiklokalet, kunstlokalet og observatoriet, saml fire skoledyr – en kat, en kanin, en hund og en skildpadde – og fuldfør samlinger for at vinde guldstatuer. Tag præstationer og kravl op ad ranglisterne i Game Center.
+
 DYST MED VENNER
 Tilføj venner med en vennekode og se, hvis skole har de bedste karakterer – blandt dine venner og i hele verden.
 
@@ -53,6 +56,16 @@ Lavet af 8bitcat.
 **Keywords**
 ```
 skole,lærer,elever,klasse,karakterer,simulator,byg,bygge,pixel,retro,spil,manager,campus,ledelse
+```
+
+**What's New**
+```
+Ny verden: Videnøen! To nye skoler – Kunstskolen Farveklat og Rumakademiet Nordstjernen – med musiklokale, kunstlokale og observatorium.
+• Fire skoledyr at samle: kat, kanin, hund og skildpadde
+• Samlinger med guldstatuer som belønning
+• Præstationer og ranglister i Game Center
+• Eventet "Videnøen åbner": syv dage med gaver og daglige opgaver
+• Spillet findes nu på 15 sprog, med en guide til nye spillere
 ```
 
 **Support URL**

@@ -39,6 +39,9 @@ Baue Hüpfkästchen, Schaukeln, einen Sandkasten, einen Basketballkorb und einen
 VON DER GRUNDSCHULE BIS ZUR UNI
 Fünf Schulen: zwei Grundschulen, eine Mittelschule, ein Gymnasium und eine Universität mit Hörsälen und Professoren. Jede Schule hat drei Ziele – ein Stern schaltet die nächste frei. Der nächste Schritt steht immer auf einem gelben Zettel oben, und eine Anleitung zeigt dir die ersten Schritte.
 
+NEU: WISSENSINSEL
+Eine ganz neue Welt mit einer Kunstschule und einer Weltraumakademie. Baue den Musikraum, den Kunstraum und die Sternwarte, sammle vier Schultiere – eine Katze, ein Kaninchen, einen Hund und eine Schildkröte – und vervollständige Sammlungen, um goldene Statuen zu gewinnen. Hol dir Erfolge und klettere in den Bestenlisten von Game Center nach oben.
+
 TRITT GEGEN FREUNDE AN
 Füge Freunde mit einem Freundescode hinzu und schau, wessen Schule die besten Noten hat – unter deinen Freunden und weltweit.
 
@@ -53,6 +56,16 @@ Von 8bitcat.
 **Keywords**
 ```
 schule,lehrer,schüler,klassenzimmer,simulation,aufbauspiel,wirtschaftsspiel,pixel,retro,noten
+```
+
+**What's New**
+```
+Neue Welt: Wissensinsel! Zwei neue Schulen – Kunstschule Farbklecks und Weltraumakademie Polarstern – mit Musikraum, Kunstraum und Sternwarte.
+• Vier Schultiere zum Sammeln: Katze, Kaninchen, Hund und Schildkröte
+• Sammlungen mit goldenen Statuen als Belohnung
+• Erfolge und Bestenlisten in Game Center
+• Das Event „Die Wissensinsel öffnet“: sieben Tage mit Geschenken und täglichen Aufgaben
+• Jetzt in 15 Sprachen, mit einer Anleitung für neue Spieler
 ```
 
 **Support URL**

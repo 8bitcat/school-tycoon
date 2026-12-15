@@ -39,6 +39,9 @@ Bangun engklek, ayunan, bak pasir, ring basket, dan lapangan bola. Murid bermain
 DARI SD SAMPAI UNIVERSITAS
 Lima sekolah: dua SD, satu SMP, satu SMA, dan satu universitas dengan ruang kuliah dan profesor. Setiap sekolah punya tiga target – satu bintang membuka sekolah berikutnya. Langkah berikutnya selalu tampil di catatan kuning di atas, dan panduan menunjukkan langkah-langkah pertama.
 
+BARU: PULAU ILMU
+Dunia yang benar-benar baru dengan sekolah seni dan akademi antariksa. Bangun Ruang Musik, Ruang Seni, dan Observatorium, kumpulkan empat hewan sekolah – kucing, kelinci, anjing, dan kura-kura – dan lengkapi koleksi untuk memenangkan patung emas. Raih pencapaian dan naiki papan peringkat di Game Center.
+
 BERTANDING DENGAN TEMAN
 Tambahkan teman dengan kode teman dan lihat sekolah siapa yang nilainya terbaik – di antara temanmu dan di seluruh dunia.
 
@@ -53,6 +56,16 @@ Dibuat oleh 8bitcat.
 **Keywords**
 ```
 sekolah,guru,murid,kelas,simulasi,simulator,manajemen,bangun,pixel,retro,nilai,kampus,game,mengelola
+```
+
+**What's New**
+```
+Dunia baru: Pulau Ilmu! Dua sekolah baru – Sekolah Seni Percik Warna dan Akademi Antariksa Bintang Utara – dengan Ruang Musik, Ruang Seni, dan Observatorium.
+• Empat hewan sekolah untuk dikoleksi: kucing, kelinci, anjing, dan kura-kura
+• Koleksi dengan hadiah patung emas
+• Pencapaian dan papan peringkat di Game Center
+• Acara "Pulau Ilmu Dibuka": tujuh hari penuh hadiah dan misi harian
+• Kini tersedia dalam 15 bahasa, dengan panduan untuk pemain baru
 ```
 
 **Support URL**

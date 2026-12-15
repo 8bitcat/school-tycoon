@@ -5,5 +5,9 @@
  "recruit": ["Top Candidates", "Always a 5-star applicant to hire"],
  "kassa1": ["Small School Fund", "5,000 kr for your school"],
  "kassa2": ["School Fund", "15,000 kr for your school"],
- "kassa3": ["Town Grant", "50,000 kr for your school"]
+ "kassa3": ["Town Grant", "50,000 kr for your school"],
+ "kunskapson": ["Knowledge Island", "Both island schools now + 10,000 kr"],
+ "djurpaket": ["School Pet Pack", "Cat, rabbit, dog and turtle right away"],
+ "valkommen": ["Welcome Pack", "8,000 kr and Crumbs the cat"],
+ "kassa4": ["State Budget", "200,000 kr for your school"]
 }

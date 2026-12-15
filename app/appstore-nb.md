@@ -39,6 +39,9 @@ Bygg paradis, husker, sandkasse, basketkurv og fotballbane. Elevene leker, får 
 FRA BARNESKOLE TIL UNIVERSITET
 Fem skoler: to barneskoler, en ungdomsskole, en videregående skole og et universitet med auditorier og professorer. Hver skole har tre mål – én stjerne låser opp den neste. Neste steg vises alltid på en gul lapp øverst, og en guide viser deg de første stegene.
 
+NYTT: KUNNSKAPSØYA
+En helt ny verden med en kunstskole og et romakademi. Bygg musikkrommet, kunstrommet og observatoriet, samle fire skoledyr – en katt, en kanin, en hund og en skilpadde – og fullfør samlinger for å vinne gullstatuer. Ta prestasjoner og klatre på topplistene i Game Center.
+
 KONKURRER MED VENNER
 Legg til venner med en vennekode og se hvem sin skole har de beste karakterene – blant vennene dine og i hele verden.
 
@@ -53,6 +56,16 @@ Laget av 8bitcat.
 **Keywords**
 ```
 skole,skolespill,lærer,elever,klasserom,simulator,bygge,piksel,retro,karakterer,tycoon,rektor,barn
+```
+
+**What's New**
+```
+Ny verden: Kunnskapsøya! To nye skoler – Kunstskolen Fargeklatt og Romakademiet Nordstjernen – med musikkrom, kunstrom og observatorium.
+• Fire skoledyr å samle: katt, kanin, hund og skilpadde
+• Samlinger med gullstatuer som belønning
+• Prestasjoner og ledertavler i Game Center
+• Eventet «Kunnskapsøya åpner»: sju dager med gaver og daglige oppdrag
+• Spillet finnes nå på 15 språk, med en guide for nye spillere
 ```
 
 **Support URL**

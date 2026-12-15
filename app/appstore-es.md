@@ -39,6 +39,9 @@ Construye una rayuela, columpios, un arenero, una canasta y un campo de fútbol.
 DE PRIMARIA A LA UNIVERSIDAD
 Cinco escuelas: dos de primaria, una de secundaria, un bachillerato y una universidad con aulas magnas y catedráticos. Cada escuela tiene tres metas, y una estrella desbloquea la siguiente. El siguiente paso siempre aparece en una nota amarilla arriba, y una guía te enseña los primeros pasos.
 
+NUEVO: LA ISLA DEL SABER
+Un mundo totalmente nuevo con una escuela de arte y una academia espacial. Construye la Sala de Música, la Sala de Arte y el Observatorio, colecciona cuatro mascotas escolares – un gato, un conejo, un perro y una tortuga – y completa colecciones para ganar estatuas doradas. Consigue logros y sube en las clasificaciones de Game Center.
+
 COMPITE CON TUS AMIGOS
 Añade amigos con un código de amigo y mirad qué escuela tiene las mejores notas, entre amigos y en todo el mundo.
 
@@ -53,6 +56,16 @@ Hecho por 8bitcat.
 **Keywords**
 ```
 escuela,colegio,profesor,alumnos,aula,simulador,gestión,construir,pixel,retro,notas,instituto
+```
+
+**What's New**
+```
+Nuevo mundo: ¡la Isla del Saber! Dos escuelas nuevas – la Escuela de Arte Pincelada y la Academia Espacial Estrella Polar – con Sala de Música, Sala de Arte y Observatorio.
+• Cuatro mascotas para coleccionar: gato, conejo, perro y tortuga
+• Colecciones con estatuas de oro como premio
+• Logros y clasificaciones en Game Center
+• El evento «Abre la Isla del Saber»: siete días de regalos y misiones diarias
+• Ahora en 15 idiomas, con una guía para nuevos jugadores
 ```
 
 **Support URL**

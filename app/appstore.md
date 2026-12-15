@@ -57,3 +57,13 @@ Gjort av 8bitcat.
 ```
 skola,lärare,elever,klassrum,betyg,rektor,simulator,bygga,pixel,retro,tycoon,management,spel
 ```
+
+**What's New**
+```
+Ny värld: Kunskapsön! Två nya skolor – Konstskolan Färgklick och Rymdakademin Polstjärnan – med Musiksalen, Bildsalen och Observatoriet.
+• Fyra skoldjur att samla: katt, kanin, hund och sköldpadda
+• Samlingar med guldstatyer som belöning
+• Prestationer och topplistor i Game Center
+• Händelsen «Kunskapsön öppnar»: sju dagar med gåvor och dagliga uppdrag
+• Spelet finns nu på 15 språk, med en guide för nya spelare
+```

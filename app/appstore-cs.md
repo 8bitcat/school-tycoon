@@ -39,6 +39,9 @@ Postav skákacího panáka, houpačky, pískoviště, basketbalový koš a fotba
 OD PRVNÍHO STUPNĚ AŽ NA UNIVERZITU
 Pět škol: dvě školy prvního stupně, škola druhého stupně, gymnázium a univerzita s posluchárnami a profesory. Každá škola má tři cíle – jedna hvězda odemkne další školu. Další krok vždy ukazuje žlutý lístek nahoře a průvodce tě provede prvními kroky.
 
+NOVINKA: OSTROV VĚDĚNÍ
+Úplně nový svět s výtvarnou školou a vesmírnou akademií. Postav hudebnu, ateliér a observatoř, posbírej čtyři školní zvířátka – kočku, králíka, psa a želvu – a dokonči sbírky, abys vyhrál zlaté sochy. Získávej úspěchy a šplhej v žebříčcích Game Center.
+
 SOUTĚŽ S KAMARÁDY
 Přidej si kamarády pomocí kódu a sleduj, čí škola má nejlepší známky – mezi kamarády i po celém světě.
 
@@ -53,6 +56,16 @@ Vytvořilo 8bitcat.
 **Keywords**
 ```
 škola,učitel,žáci,třída,simulátor,budování,manažer,pixel,retro,známky,ředitel,stavění,vysvědčení
+```
+
+**What's New**
+```
+Nový svět: Ostrov vědění! Dvě nové školy – Výtvarná škola Kaňka a Vesmírná akademie Polárka – s hudebnou, ateliérem a observatoří.
+• Čtyři školní mazlíčci ke sbírání: kočka, králík, pes a želva
+• Sbírky se zlatými sochami jako odměnou
+• Úspěchy a žebříčky v Game Center
+• Událost „Ostrov vědění se otvírá“: sedm dní dárků a denních úkolů
+• Hra je teď v 15 jazycích a s průvodcem pro nové hráče
 ```
 
 **Support URL**

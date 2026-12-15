@@ -39,6 +39,9 @@ Seksek, salıncak, kum havuzu, basket potası ve futbol sahası kur. Öğrencile
 İLKOKULDAN ÜNİVERSİTEYE
 Beş okul: iki ilkokul, bir ortaokul, bir lise ve amfileri ve profesörleriyle bir üniversite. Her okulun üç hedefi var – bir yıldız sıradaki okulu açar. Sıradaki adım hep üstteki sarı notta yazar ve bir öğretici ilk adımlarını gösterir.
 
+YENİ: BİLGİ ADASI
+Bir sanat okulu ve bir uzay akademisiyle bambaşka bir dünya. Müzik Odası, Resim Odası ve Gözlemevi inşa et, dört okul hayvanı topla – bir kedi, bir tavşan, bir köpek ve bir kaplumbağa – ve altın heykeller kazanmak için koleksiyonları tamamla. Başarımlar kazan ve Game Center puan tablolarında yüksel.
+
 ARKADAŞLARINLA YARIŞ
 Arkadaşlarını arkadaş koduyla ekle ve kimin okulunun en iyi notları aldığını gör – arkadaşların arasında ve tüm dünyada.
 
@@ -53,6 +56,16 @@ Hesap yok, reklam yok. İsteğe bağlı tek seferlik satın almalar – her şey
 **Keywords**
 ```
 okul,öğretmen,öğrenci,sınıf,yönetim,simülasyon,inşa,piksel,retro,karne,not,kampüs,müdür,oyun
+```
+
+**What's New**
+```
+Yeni dünya: Bilgi Adası! İki yeni okul – Rengarenk Sanat Okulu ve Kutup Yıldızı Uzay Akademisi – Müzik Odası, Resim Odası ve Gözlemevi ile.
+• Toplanacak dört okul hayvanı: kedi, tavşan, köpek ve kaplumbağa
+• Ödül olarak altın heykeller veren koleksiyonlar
+• Game Center'da başarımlar ve liderlik tabloları
+• "Bilgi Adası Açılıyor" etkinliği: hediyeler ve günlük görevlerle dolu yedi gün
+• Oyun artık 15 dilde, yeni oyuncular için bir öğreticiyle
 ```
 
 **Support URL**

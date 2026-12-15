@@ -39,6 +39,9 @@ Bouw een hinkelbaan, schommels, een zandbak, een basketbalring en een voetbalvel
 VAN BASISSCHOOL TOT UNIVERSITEIT
 Vijf scholen: twee basisscholen, een middenschool, een middelbare school en een universiteit met collegezalen en professoren. Elke school heeft drie doelen – één ster ontgrendelt de volgende. De volgende stap staat altijd op een geel briefje bovenaan, en een gids laat je de eerste stappen zien.
 
+NIEUW: KENNISEILAND
+Een gloednieuwe wereld met een kunstschool en een ruimteacademie. Bouw het muzieklokaal, het tekenlokaal en de sterrenwacht, verzamel vier schooldieren – een kat, een konijn, een hond en een schildpad – en maak collecties compleet om gouden beelden te winnen. Verdien prestaties en klim in de ranglijsten van Game Center.
+
 SPEEL TEGEN VRIENDEN
 Voeg vrienden toe met een vriendcode en zie wiens school de beste cijfers heeft – onder je vrienden en in de hele wereld.
 
@@ -53,6 +56,16 @@ Gemaakt door 8bitcat.
 **Keywords**
 ```
 leraar,leerlingen,klas,juf,meester,simulatie,bouwen,management,pixel,retro,cijfers,rapport,spel
+```
+
+**What's New**
+```
+Nieuwe wereld: Kenniseiland! Twee nieuwe scholen – Kunstschool Kleurspat en Ruimteacademie Poolster – met een muzieklokaal, tekenlokaal en sterrenwacht.
+• Vier schooldieren om te verzamelen: kat, konijn, hond en schildpad
+• Collecties met gouden beelden als beloning
+• Prestaties en ranglijsten in Game Center
+• Het evenement "Kenniseiland gaat open": zeven dagen vol cadeaus en dagelijkse opdrachten
+• Nu in 15 talen, met een gids voor nieuwe spelers
 ```
 
 **Support URL**

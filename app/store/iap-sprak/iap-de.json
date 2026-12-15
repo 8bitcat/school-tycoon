@@ -5,5 +5,9 @@
  "recruit": ["Top-Bewerber", "Immer ein 5-Sterne-Bewerber dabei"],
  "kassa1": ["Kleine Schulkasse", "5.000 kr für deine Schule"],
  "kassa2": ["Schulkasse", "15.000 kr für deine Schule"],
- "kassa3": ["Stadtzuschuss", "50.000 kr für deine Schule"]
+ "kassa3": ["Stadtzuschuss", "50.000 kr für deine Schule"],
+ "kunskapson": ["Wissensinsel", "Beide Inselschulen sofort + 10.000 kr"],
+ "djurpaket": ["Schultier-Paket", "Katze, Kaninchen, Hund und Schildkröte"],
+ "valkommen": ["Willkommenspaket", "8.000 kr und Katze Krümel"],
+ "kassa4": ["Staatshaushalt", "200.000 kr für deine Schule"]
 }

@@ -39,6 +39,9 @@ Zbuduj grę w klasy, huśtawki, piaskownicę, kosz do koszykówki i boisko do pi
 OD PODSTAWÓWKI PO UNIWERSYTET
 Pięć szkół: dwie szkoły podstawowe, gimnazjum, liceum i uniwersytet z salami wykładowymi i profesorami. Każda szkoła ma trzy cele – jedna gwiazdka odblokowuje następną. Następny krok zawsze widać na żółtej karteczce u góry, a przewodnik pokazuje pierwsze kroki.
 
+NOWOŚĆ: WYSPA WIEDZY
+Zupełnie nowy świat ze szkołą plastyczną i akademią kosmiczną. Zbuduj Salę Muzyczną, Pracownię Plastyczną i Obserwatorium, zbierz cztery szkolne zwierzaki – kota, królika, psa i żółwia – i kompletuj kolekcje, by zdobyć złote posągi. Zdobywaj osiągnięcia i wspinaj się w tabelach wyników Game Center.
+
 RYWALIZUJ Z PRZYJACIÓŁMI
 Dodawaj przyjaciół kodem przyjaciela i sprawdź, czyja szkoła ma najlepsze oceny – wśród przyjaciół i na całym świecie.
 
@@ -53,6 +56,16 @@ Stworzone przez 8bitcat.
 **Keywords**
 ```
 szkoła,nauczyciel,uczniowie,klasa,symulator,zarządzanie,budowanie,pikselowa,retro,oceny,ekonomiczna
+```
+
+**What's New**
+```
+Nowy świat: Wyspa Wiedzy! Dwie nowe szkoły – Szkoła Plastyczna Kleks i Akademia Kosmiczna Gwiazda Polarna – z Salą Muzyczną, Pracownią Plastyczną i Obserwatorium.
+• Cztery szkolne zwierzaki do zebrania: kot, królik, pies i żółw
+• Kolekcje ze złotymi posągami w nagrodę
+• Osiągnięcia i tablice wyników w Game Center
+• Wydarzenie „Otwarcie Wyspy Wiedzy”: siedem dni prezentów i codziennych zadań
+• Gra jest teraz dostępna w 15 językach, z przewodnikiem dla nowych graczy
 ```
 
 **Support URL**
