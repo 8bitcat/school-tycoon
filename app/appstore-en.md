@@ -33,13 +33,19 @@ Students catch funny made-up ailments: Sniffles, Scraped Knee, Sugar Crash, Pran
 GRADES A–F
 Students learn in every lesson. At the end of each term the report cards are handed out: A's bring a bonus from the town and boost your reputation, and a better reputation fills your classrooms.
 
-FIVE SCHOOLS, FIFTEEN STARS
-From a small village school to the finest academy in the land. Every school has three goals – one star unlocks the next school. The next step is always shown on a sticky note at the top of the screen.
+RECESS AND THE SCHOOLYARD
+Build hopscotch, swings, a sandbox, a basketball hoop and a football pitch. Students play, make friends, high-five – and sometimes a scuffle breaks out that a grown-up has to sort out. The school bus honks at the gate every morning.
+
+FROM PRIMARY SCHOOL TO UNIVERSITY
+Five schools: two primary schools, a middle school, a high school and a university with lecture halls and professors. Every school has three goals – one star unlocks the next. The next step is always shown on a yellow note at the top, and a guide shows you the first steps.
+
+COMPETE WITH FRIENDS
+Add friends with a friend code and see whose school has the best grades – among your friends and around the world.
 
 EVERY DAY
 Collect a daily reward, keep your streak going and get a reminder when the school bell rings (only if you want one).
 
-No account and no ads. Optional one-time purchases – everything can be reached without paying. English and Swedish.
+No account and no ads. Optional one-time purchases – everything can be reached without paying. Available in 15 languages.
 
 Made by 8bitcat.
 ```
@@ -78,7 +84,7 @@ https://8bitcat.github.io/school-tycoon/
 
 6) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID, used for Analytics, not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/school-tycoon/version.json. Apple's rating prompt (SKStoreReviewController) may appear after a good moment (a star or a term with A grades), at the earliest after 3 days of play, never from a button; the "Rate" button in the settings opens the App Store review page.
 
-7) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
+7) Regional differences: none. 15 languages (English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Norwegian, Danish, Finnish, Polish, Turkish, Indonesian, Czech), following the device language; change it in Settings > Language. Not offered in China mainland.
 
 8) Third-party content: none. All art, characters, names and code are original (8bitcat).
 

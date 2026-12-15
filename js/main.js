@@ -19,6 +19,7 @@ import { buildRoom, placeDecor } from './world.js';
 import { makeVanner } from './vanner.js';
 import { SERVER } from './notify.js';
 import { makeTavla } from './tavla.js';
+import { makeGuide } from './guide.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -92,7 +93,10 @@ const G = {
     prog.last = i; writeJSON(PROG, prog);
     G.persist();
     G.goto('game');
-    if (!s.introShown) { s.introShown = true; G.game.toast(t(LEVELS[i].intro), 6); }
+    // guiden första gången (js/guide.js); annars skolans egen introduktion som en skylt
+    const tom = ![...G.sim.w.rooms.values()].some((r) => r.type === 'class');
+    if (i === 0 && tom && !G.guide.seen()) { s.introShown = true; G.guide.start(); }
+    else if (!s.introShown) { s.introShown = true; G.game.toast(t(LEVELS[i].intro), 6); }
   },
   goto(name) {
     G.menus?.hide();
@@ -180,6 +184,9 @@ G.editText = (init, max, onChange, onDone) => {
 };
 G.editDone = () => { document.getElementById('st-input')?.blur(); };
 G.menus = makeMenus(G);
+G.guide = makeGuide(G);
+// «Visa guiden» i Inställningar: i spelet direkt, annars i senaste skolan
+G.showGuide = () => { G.menus.hide(); if (G.sceneName !== 'game') G.play(); if (G.sceneName === 'game') G.guide.start(); };
 bindSave(() => G.activeSave(), () => G.persist());
 resize();
 window.addEventListener('resize', resize);
@@ -286,3 +293,4 @@ loadAssets().then(() => {
 });
 // testerna
 window.__st.newGame = (i = 0) => G.playLevel(i, true);
+window.__st.css = (ux, uy) => [(ux + 0.5) * S / dpr, (uy + 0.5) * S / dpr];   // UI-pixel → skärmpunkt (guide-prov)

@@ -1,0 +1,9 @@
+{
+ "allt": ["Everything", "Starter Pack, research grant, top hires"],
+ "starter": ["Starter Pack", "5,000 kr and the Golden Apple statue"],
+ "research": ["Research Grant", "The lab researches 50 % faster"],
+ "recruit": ["Top Candidates", "Always a 5-star applicant to hire"],
+ "kassa1": ["Small School Fund", "5,000 kr for your school"],
+ "kassa2": ["School Fund", "15,000 kr for your school"],
+ "kassa3": ["Town Grant", "50,000 kr for your school"]
+}

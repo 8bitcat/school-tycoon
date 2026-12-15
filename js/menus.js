@@ -1,7 +1,7 @@
 // Startskärmen, skolkartan (progressionen) och rutorna ovanpå: paus, inställningar, dagens belöning, butiken,
 // «Fler spel från 8bitcat», skolans egen notisfråga och belöningsrutan. Allt i skolmaterialets formspråk.
 import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box } from './ui.js';
-import { t, LANG, setLang } from './i18n.js';
+import { t, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
 import { LEVELS, GOAL_TEXT } from './data.js';
 import { CARDS, preview, giftReady, claim, gv, streakNow } from './gavor.js';
@@ -40,7 +40,7 @@ export const MORE = [
 ].filter((g) => g.id !== APP_STORE_ID);
 export const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=schooltycoon-flerspel&mt=8`;
 const RESERV = () => MORE.filter((g) => !g.bara || g.bara === LANG)
-  .map((g) => ({ id: g.id, bundle: '', namn: LANG === 'en' ? (g.en || g.sv) : g.sv, ikon: null, url: storeUrl(g.id) }));
+  .map((g) => ({ id: g.id, bundle: '', namn: LANG === 'sv' ? g.sv : (g.en || g.sv), ikon: null, url: storeUrl(g.id) }));
 // listan som rutan visar: reserven tills hämtningen är klar
 export const FLER = { appar: RESERV(), hamtad: false };
 export function hamtaFler() {
@@ -83,7 +83,7 @@ export function makeMenus(G) {
     if (!M.open) return;
     ui.block(0, 0, ui.W, ui.H, M.open === 'reward' ? M.hide : null);
     c.fillStyle = 'rgba(29,21,32,0.6)'; c.fillRect(0, 0, ui.W, ui.H);
-    ({ pause: drawPause, settings: drawSettings, gift: drawGift, shop: drawShop, more: drawMore, notis: drawNotis, reward: drawReward, tavla: (cc) => G.tavla.draw(cc, panel) })[M.open]?.(c);
+    ({ pause: drawPause, settings: drawSettings, gift: drawGift, shop: drawShop, more: drawMore, notis: drawNotis, reward: drawReward, langs: drawLangs, tavla: (cc) => G.tavla.draw(cc, panel) })[M.open]?.(c);
   };
   const panel = (w, h, title, close = true) => { const W = ui.W, H = ui.H; w = Math.min(w, W - ui.safeL - ui.safeR - 8); h = Math.min(h, H - 20); return paperPanel(ui.ctx, (W - w) >> 1, Math.max(12, (H - h) >> 1), w, h, title, close ? M.hide : null); };
 
@@ -99,23 +99,36 @@ export function makeMenus(G) {
     b(t('Till start'), 'arrow_up', () => { M.hide(); G.goto('start'); }, 'blue');
   }
   function drawSettings(c) {
-    const r = panel(240, 196, t('Inställningar'));
+    const r = panel(240, 218, t('Inställningar'));
     let y = r.y + 2;
     const row = (label, on, f) => { text(c, label, r.x, y + 6, { big: true }); button(c, r.x + r.w - 64, y, 64, 18, on ? t('På') : t('Av'), f, { color: on ? 'green' : 'red', big: false }); y += 22; };
     row(t('Musik'), !isMusicOff(), () => setMusicOff(!isMusicOff()));
     row(t('Ljud'), !isMuted(), () => setMuted(!isMuted()));
     row(t('Påminnelser'), notisOn(), () => setNotis(!notisOn()));
     text(c, t('Språk'), r.x, y + 6, { big: true });
-    button(c, r.x + r.w - 130, y, 62, 18, 'Svenska', () => setLang('sv'), { color: LANG === 'sv' ? 'green' : 'yellow', big: false });
-    button(c, r.x + r.w - 64, y, 64, 18, 'English', () => setLang('en'), { color: LANG === 'en' ? 'green' : 'yellow', big: false });
+    button(c, r.x + r.w - 96, y, 96, 18, langName(), () => M.show('langs'), { color: 'yellow', big: false });
     y += 24;
     button(c, r.x, y, (r.w >> 1) - 2, 18, t('Återställ köp'), async () => { const n = await restore(); G.toast(n === 'web' ? t('Köpen finns i appen') : n === 'error' ? t('Gick inte just nu') : t('Återställt: {0}', n)); }, { color: 'blue', big: false });
     button(c, r.x + (r.w >> 1) + 2, y, (r.w >> 1) - 2, 18, t('Betygsätt'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { color: 'blue', big: false, icon: 'star' });
     y += 22;
     button(c, r.x, y, (r.w >> 1) - 2, 18, t('Integritet'), () => openUrl('https://8bitcat.github.io/school-tycoon/privacy.html'), { color: 'yellow', big: false });
     button(c, r.x + (r.w >> 1) + 2, y, (r.w >> 1) - 2, 18, t('Fler spel'), () => M.show('more'), { color: 'yellow', big: false, icon: 'games' });
+    y += 22;
+    button(c, r.x, y, r.w, 18, t('Visa guiden'), () => G.showGuide(), { color: 'green', big: false });
     text(c, `School Tycoon · ${versionText()}`, r.x + (r.w >> 1), r.y + r.h - 6, { align: 'center', color: C.ink2 });
     if (APP.vantar) text(c, t('Version {0} är hämtad – starta om appen', APP.vantar), r.x + (r.w >> 1), r.y + r.h - 15, { align: 'center', color: C.green });
+  }
+  // språktavlan: alla 15 språk på sina egna namn, tre spalter. Ett tryck byter och laddar om.
+  function drawLangs(c) {
+    const r = panel(300, 168, t('Språk'));
+    const cw = Math.floor((r.w - 8) / 3);
+    LANGS.forEach(([id, namn], i) => {
+      const col = i % 3, row = (i / 3) | 0;
+      button(c, r.x + col * (cw + 4), r.y + 2 + row * 24, cw, 20, namn, () => {
+        if (id === LANG) { M.show('settings'); return; }
+        G.st8?.('sprak_' + id); setLang(id);
+      }, { color: id === LANG ? 'green' : 'yellow', big: false });
+    });
   }
   function drawGift(c) {
     const r = panel(330, 176, t('Dagens belöning'));

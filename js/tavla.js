@@ -19,7 +19,7 @@ export function genNamn(rnd = Math.random) {
 }
 // snittbetyg × 10 → bokstaven närmast (A 20, B 17,5, C 15, D 12,5, E 10, F 0)
 export const bokstav = (b) => (b >= 187.5 ? 'A' : b >= 162.5 ? 'B' : b >= 137.5 ? 'C' : b >= 112.5 ? 'D' : b >= 50 ? 'E' : 'F');
-const snitt = (b) => (b / 10).toFixed(1).replace('.', LANG === 'sv' ? ',' : '.');
+const snitt = (b) => (b / 10).toFixed(1).replace('.', LANG === 'en' ? '.' : ',');
 const FEL = {
   natet: 'Ingen kontakt med servern', okand: 'Ingen spelare har den koden', kod: 'Koden ser inte rätt ut', full: 'Vänlistan är full',
   sig: 'Det är din egen kod', manga: 'För många försök, vänta en stund', fulla: 'Den spelaren har för många förfrågningar',

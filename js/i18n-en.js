@@ -689,4 +689,14 @@ export const EN = {
   'Ingen kontakt med servern': 'No connection to the server', 'Ingen spelare har den koden': 'No player has that code', 'Koden ser inte rätt ut': 'That code doesn\'t look right',
   'Vänlistan är full': 'Your friend list is full', 'Det är din egen kod': 'That is your own code', 'För många försök, vänta en stund': 'Too many tries, wait a moment',
   'Den spelaren har för många förfrågningar': 'That player has too many requests', 'Något gick fel': 'Something went wrong', 'Kontakta oss': 'Contact us', 'Nytt namn': 'New name',
+  // guiden (1.4, js/guide.js)
+  'Välkommen, rektor! Skolan är tom. Bygg ett klassrum och anställ en lärare, så kommer eleverna.': 'Welcome, principal! The school is empty. Build a classroom and hire a teacher, and the students will come.',
+  'Tryck på Bygg.': 'Tap Build.',
+  'Tryck på Klassrum.': 'Tap Classroom.',
+  'Dra rutan dit du vill ha klassrummet och dra i hörnet för att göra det större. Tryck sedan på Bygg.': 'Drag the box to where you want the classroom, and drag its corner to make it bigger. Then tap Build.',
+  'Klassrummet behöver en lärare. Tryck på Personal.': 'The classroom needs a teacher. Tap Staff.',
+  'Tryck på Anställ. Fler stjärnor betyder en skickligare lärare.': 'Tap Hire. More stars means a more skilled teacher.',
+  'Den gula lappen visar alltid nästa steg. Tryck på den.': 'The yellow note always shows the next step. Tap it.',
+  'Bra jobbat! Eleverna kommer på morgonen. Guiden finns kvar i Inställningar.': 'Well done! The students arrive in the morning. You can find the guide again in Settings.',
+  'Hoppa över': 'Skip', 'Nästa': 'Next', 'Visa guiden': 'Show the guide', 'Guiden bjuder på {0} kr': 'The guide gives you {0} kr',
 };
