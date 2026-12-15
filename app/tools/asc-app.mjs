@@ -56,10 +56,15 @@ function lasTexter(fil) {
   };
 }
 const SPRAK = { 'en-US': lasTexter('appstore-en.md'), sv: lasTexter('appstore.md') };
-for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
+// 1.4: de 13 andra språken (app/appstore-<id>.md, tools/i18n-sprak.mjs kollar dem). --sprak de,fr = bara de här.
+const LOCALE = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
+for (const [id, loc] of Object.entries(LOCALE)) if (fs.existsSync(path.join(APP, `appstore-${id}.md`))) SPRAK[loc] = lasTexter(`appstore-${id}.md`);
+if (opt('sprak')) { const vill = opt('sprak').split(',').map((s) => LOCALE[s] || (s === 'en' ? 'en-US' : s)); for (const loc of Object.keys(SPRAK)) if (!vill.includes(loc)) delete SPRAK[loc]; }
+const EN_TEXT = lasTexter('appstore-en.md');
+for (const T of Object.values(SPRAK)) { T.support ||= EN_TEXT.support; T.marknad ||= EN_TEXT.marknad; }
 // spelets språk per App Store-språk: skärmbilderna i app/store/skarmbilder/<en|sv>/
 const SPELSPRAK = { sv: 'sv', 'en-US': 'en' };
-const TEXT = { integritet: 'https://8bitcat.github.io/school-tycoon/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat', noter: SPRAK['en-US'].noter };
+const TEXT = { integritet: 'https://8bitcat.github.io/school-tycoon/privacy.html', copyright: EN_TEXT.copyright || '2026 8bitcat', noter: EN_TEXT.noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
 // exakt språk – pt-BR och pt-PT är olika lokaliseringar (förr matchades på språket före bindestrecket)
@@ -78,6 +83,8 @@ async function infoAv(app) {
 }
 async function versionAv(app) {
   const vs = await alla(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`);
+  // --version 1.1: just den versionen (1.0 kan ligga hos Apple samtidigt och får inte röras)
+  if (opt('version')) { const v = vs.find((x) => x.attributes.versionString === opt('version')); if (!v) throw new Error(`ingen version ${opt('version')} i ASC`); return v; }
   const v = vs.find((x) => /PREPARE_FOR_SUBMISSION|DEVELOPER_REJECTED|REJECTED|WAITING_FOR_REVIEW|READY_FOR_REVIEW|IN_REVIEW/.test(x.attributes.appStoreState || x.attributes.appVersionState || ''));
   if (!v) throw new Error('ingen iOS-version att fylla i (skapa 1.0 under Distribution i ASC)');
   return v;

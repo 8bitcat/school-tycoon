@@ -1,0 +1,9 @@
+{
+ "allt": ["Todo", "Pack de Inicio, beca y mejores fichajes"],
+ "starter": ["Pack de Inicio", "5.000 kr y la estatua Manzana de Oro"],
+ "research": ["Beca de Investigación", "El laboratorio investiga un 50 % más rápido"],
+ "recruit": ["Mejores Candidatos", "Siempre un candidato de 5 estrellas"],
+ "kassa1": ["Pequeño Fondo Escolar", "5.000 kr para tu escuela"],
+ "kassa2": ["Fondo Escolar", "15.000 kr para tu escuela"],
+ "kassa3": ["Beca Municipal", "50.000 kr para tu escuela"]
+}

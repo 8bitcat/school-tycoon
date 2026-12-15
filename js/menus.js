@@ -120,7 +120,7 @@ export function makeMenus(G) {
   }
   // språktavlan: alla 15 språk på sina egna namn, tre spalter. Ett tryck byter och laddar om.
   function drawLangs(c) {
-    const r = panel(300, 168, t('Språk'));
+    const r = panel(300, 150, t('Språk'));
     const cw = Math.floor((r.w - 8) / 3);
     LANGS.forEach(([id, namn], i) => {
       const col = i % 3, row = (i / 3) | 0;

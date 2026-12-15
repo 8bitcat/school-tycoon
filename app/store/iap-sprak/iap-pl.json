@@ -1,0 +1,9 @@
+{
+ "allt": ["Wszystko", "Pakiet Startowy, grant, najlepsi kandydaci"],
+ "starter": ["Pakiet Startowy", "5 000 kr i posąg Złotego Jabłka"],
+ "research": ["Grant Badawczy", "Laboratorium bada o 50 % szybciej"],
+ "recruit": ["Najlepsi Kandydaci", "Zawsze kandydat z 5 gwiazdkami"],
+ "kassa1": ["Mały Fundusz Szkolny", "5 000 kr dla twojej szkoły"],
+ "kassa2": ["Fundusz Szkolny", "15 000 kr dla twojej szkoły"],
+ "kassa3": ["Dotacja Miasta", "50 000 kr dla twojej szkoły"]
+}

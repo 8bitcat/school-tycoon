@@ -1,0 +1,9 @@
+{
+ "allt": ["Alt", "Startpakke, forskningsstøtte, topfolk"],
+ "starter": ["Startpakken", "5.000 kr og statuen Guldæblet"],
+ "research": ["Forskningsstøtte", "Laboratoriet forsker 50 % hurtigere"],
+ "recruit": ["Topkandidater", "Altid en ansøger med 5 stjerner"],
+ "kassa1": ["Lille skolekasse", "5.000 kr til din skole"],
+ "kassa2": ["Skolekasse", "15.000 kr til din skole"],
+ "kassa3": ["Kommunetilskud", "50.000 kr til din skole"]
+}
