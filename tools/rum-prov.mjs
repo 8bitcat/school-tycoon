@@ -14,6 +14,8 @@ const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e.stack || e)));
 await page.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+// guiden (1.4.0) pausar en ny Ekbacka – de här proven gäller spelet, inte guiden (tools/guide-prov.mjs)
+await page.addInitScript(() => { try { localStorage.setItem('schooltycoon.guide', 'hoppad'); } catch { /* */ } });
 await page.goto(`http://127.0.0.1:${PORT}/?lang=${process.argv.includes('--en') ? 'en' : 'sv'}`);
 await page.waitForFunction(() => window.__st?.scene === 'start', null, { timeout: 15000 });
 await page.evaluate(() => window.__st.newGame(0));
