@@ -39,6 +39,9 @@ Costruisci la campana, le altalene, la sabbiera, il canestro e il campo da calci
 DALLE ELEMENTARI ALL'UNIVERSITÀ
 Cinque scuole: due scuole elementari, una scuola media, un liceo e un'università con aule magne e professori. Ogni scuola ha tre obiettivi – una stella sblocca la scuola successiva. Il prossimo passo è sempre scritto su un foglietto giallo in alto, e una guida ti mostra i primi passi.
 
+NOVITÀ: L'ISOLA DEL SAPERE
+Un mondo tutto nuovo con una scuola d'arte e un'accademia spaziale. Costruisci l'Aula di musica, l'Aula d'arte e l'Osservatorio, colleziona quattro animali della scuola – un gatto, un coniglio, un cane e una tartaruga – e completa le collezioni per vincere statue d'oro. Ottieni traguardi e scala le classifiche di Game Center.
+
 SFIDA GLI AMICI
 Aggiungi amici con un codice amico e scopri quale scuola ha i voti migliori – tra i tuoi amici e in tutto il mondo.
 
@@ -53,6 +56,16 @@ Creato da 8bitcat.
 **Keywords**
 ```
 scuola,insegnante,alunni,classe,gestionale,simulatore,costruire,pixel,retro,voti,preside,pagella
+```
+
+**What's New**
+```
+Nuovo mondo: l'Isola del Sapere! Due nuove scuole – la Scuola d'Arte Pennellata e l'Accademia Spaziale Stella Polare – con Aula di musica, Aula d'arte e Osservatorio.
+• Quattro animali della scuola da collezionare: gatto, coniglio, cane e tartaruga
+• Collezioni con statue d'oro in premio
+• Traguardi e classifiche in Game Center
+• L'evento «Apre l'Isola del Sapere»: sette giorni di regali e missioni giornaliere
+• Il gioco ora è in 15 lingue, con una guida per i nuovi giocatori
 ```
 
 **Support URL**

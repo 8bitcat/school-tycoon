@@ -39,6 +39,9 @@ Construis une marelle, des balançoires, un bac à sable, un panier de basket et
 DE L'ÉCOLE PRIMAIRE À L'UNIVERSITÉ
 Cinq écoles: deux écoles primaires, un collège, un lycée et une université avec amphis et professeurs. Chaque école a trois défis – une étoile débloque la suivante. La prochaine étape s'affiche toujours sur un petit mot jaune en haut, et un guide te montre les premiers pas.
 
+NOUVEAU : L'ÎLE DU SAVOIR
+Un tout nouveau monde avec une école d'art et une académie spatiale. Construis la Salle de musique, la Salle d'art et l'Observatoire, collectionne quatre animaux de l'école – un chat, un lapin, un chien et une tortue – et complète des collections pour gagner des statues dorées. Débloque des succès et grimpe dans les classements de Game Center.
+
 DÉFIE TES COPAINS
 Ajoute des copains avec un code ami et regarde quelle école a les meilleures notes – entre copains et dans le monde entier.
 
@@ -53,6 +56,16 @@ Créé par 8bitcat.
 **Keywords**
 ```
 école,prof,élèves,classe,gestion,simulation,construction,pixel,rétro,notes,collège,lycée,campus
+```
+
+**What's New**
+```
+Nouveau monde: l'île du Savoir! Deux nouvelles écoles – l'École d'art Coup de Pinceau et l'Académie spatiale Étoile Polaire – avec une Salle de musique, une Salle d'art et un Observatoire.
+• Quatre animaux de l'école à collectionner: chat, lapin, chien et tortue
+• Des collections avec des statues dorées en récompense
+• Succès et classements dans Game Center
+• L'événement «L'île du Savoir ouvre»: sept jours de cadeaux et de missions quotidiennes
+• Le jeu existe maintenant en 15 langues, avec un guide pour les nouveaux joueurs
 ```
 
 **Support URL**

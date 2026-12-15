@@ -5,5 +5,9 @@
  "recruit": ["Topkandidater", "Altid en ansøger med 5 stjerner"],
  "kassa1": ["Lille skolekasse", "5.000 kr til din skole"],
  "kassa2": ["Skolekasse", "15.000 kr til din skole"],
- "kassa3": ["Kommunetilskud", "50.000 kr til din skole"]
+ "kassa3": ["Kommunetilskud", "50.000 kr til din skole"],
+ "kunskapson": ["Videnøen", "Begge øens skoler nu + 10.000 kr"],
+ "djurpaket": ["Skoledyrspakken", "Kat, kanin, hund og skildpadde med det samme"],
+ "valkommen": ["Velkomstpakken", "8.000 kr og katten Krumme"],
+ "kassa4": ["Statsbudgettet", "200.000 kr til din skole"]
 }

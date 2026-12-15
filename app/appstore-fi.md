@@ -39,6 +39,9 @@ Rakenna ruutuhyppely, keinut, hiekkalaatikko, koripallokori ja jalkapallokenttä
 ALAKOULUSTA YLIOPISTOON
 Viisi koulua: kaksi alakoulua, yläkoulu, lukio ja yliopisto luentosaleineen ja professoreineen. Jokaisella koululla on kolme tavoitetta – yksi tähti avaa seuraavan. Seuraava askel näkyy aina keltaisessa lapussa ylhäällä, ja opas näyttää ensimmäiset askeleet.
 
+UUTTA: TIETOSAARI
+Aivan uusi maailma, jossa on taidekoulu ja avaruusakatemia. Rakenna musiikkiluokka, taideluokka ja observatorio, kerää neljä koulun lemmikkiä – kissa, kani, koira ja kilpikonna – ja täydennä kokoelmia voittaaksesi kultaisia patsaita. Ansaitse saavutuksia ja kiipeä Game Centerin tulostaulukoissa.
+
 KISAA KAVEREIDEN KANSSA
 Lisää kavereita kaverikoodilla ja katso, kenen koululla on parhaat arvosanat – kavereiden kesken ja koko maailmassa.
 
@@ -53,6 +56,16 @@ Tekijä: 8bitcat.
 **Keywords**
 ```
 koulu,opettaja,oppilaat,luokka,simulaattori,rakennuspeli,pikseli,retro,arvosanat,johtaminen,kampus
+```
+
+**What's New**
+```
+Uusi maailma: Tietosaari! Kaksi uutta koulua – Väriläiskän taidekoulu ja Pohjantähden avaruusakatemia – sekä musiikkiluokka, taideluokka ja observatorio.
+• Neljä koulueläintä kerättäväksi: kissa, kani, koira ja kilpikonna
+• Kokoelmia, joiden palkintona on kultapatsaita
+• Saavutuksia ja tulostauluja Game Centerissä
+• Tapahtuma "Tietosaari aukeaa": seitsemän päivää lahjoja ja päivittäisiä tehtäviä
+• Peli on nyt 15 kielellä, ja uusille pelaajille on opas
 ```
 
 **Support URL**

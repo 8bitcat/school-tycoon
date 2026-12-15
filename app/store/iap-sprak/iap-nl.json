@@ -5,5 +5,9 @@
  "recruit": ["Topkandidaten", "Altijd een sollicitant met 5 sterren"],
  "kassa1": ["Kleine schoolkas", "5.000 kr voor je school"],
  "kassa2": ["Schoolkas", "15.000 kr voor je school"],
- "kassa3": ["Gemeentesubsidie", "50.000 kr voor je school"]
+ "kassa3": ["Gemeentesubsidie", "50.000 kr voor je school"],
+ "kunskapson": ["Kenniseiland", "Beide eilandscholen nu + 10.000 kr"],
+ "djurpaket": ["Schooldierenpakket", "Kat, konijn, hond en schildpad meteen"],
+ "valkommen": ["Welkomstpakket", "8.000 kr en kat Kruimel"],
+ "kassa4": ["Staatsbegroting", "200.000 kr voor je school"]
 }
