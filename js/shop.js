@@ -13,6 +13,9 @@ const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
+// 1.1-köpen (isNew/offer) finns hos Apple först när 1.1 är godkänd. I appen visas de bara när App Store gav ett pris,
+// så att en 1.0-app som fått Kunskapsön som OTA inte visar köp som inte går att göra. Webben och ?testkop=1 visar allt.
+export const forSale = (k) => !(PRODUCTS[k]?.isNew || PRODUCTS[k]?.offer) || !plug() || k in prices;
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');

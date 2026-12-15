@@ -13,7 +13,7 @@ import { VERSION, STATS_APP } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
 import { bindSave, claimPendingCash, owns } from './kop.js';
-import { startShop } from './shop.js';
+import { startShop, forSale } from './shop.js';
 import { startNotify } from './notify.js';
 import { buildRoom, placeDecor } from './world.js';
 import { makeVanner } from './vanner.js';
@@ -163,7 +163,7 @@ G.metaCheck = () => {
 // Välkomstpaketet (G2): en gång, efter första stjärnan, från tredje sessionen, i 72 timmar
 G.offerOn = () => !!meta.offer && Date.now() - meta.offer < 72 * 3600e3 && !owns('valkommen');
 G.offerCheck = () => {
-  if (meta.offer || owns('valkommen') || owns('allt')) return;
+  if (meta.offer || owns('valkommen') || owns('allt') || !forSale('valkommen')) return;
   const stars = LEVELS.reduce((n, L, i) => n + G.levelStars(i).filter(Boolean).length, 0);
   if (stars < 1 || (meta.sessions || 0) < 3) return;
   meta.offer = Date.now(); saveMeta();

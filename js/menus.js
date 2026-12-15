@@ -9,7 +9,7 @@ import { EVENT, GAVOR, eventActive, eventDay, eventDaysLeft, giftOpen, takeGift,
 import { CARDS, preview, giftReady, claim, gv, streakNow } from './gavor.js';
 import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
 import { PRODUCTS, ORDER, owns, kop } from './kop.js';
-import { buy, restore, priceText, canBuy } from './shop.js';
+import { buy, restore, priceText, canBuy, forSale } from './shop.js';
 import { APP_STORE_ID, VERSION } from './config.js';
 import { uiImg } from './assets.js';
 import { drawWorld } from './render.js';
@@ -147,7 +147,7 @@ export function makeMenus(G) {
   function drawShop(c) {
     const r = panel(330, 210, t('Skolbutiken'));
     const rowH = 26;
-    const keys = ORDER.filter((k) => !PRODUCTS[k].offer || G.offerOn() || owns(k));
+    const keys = ORDER.filter((k) => owns(k) || (forSale(k) && (!PRODUCTS[k].offer || G.offerOn())));
     const s = ui.scroll('m:shop', r.x, r.y, r.w, r.h - 14, keys.length * rowH); ui.liveScroll('m:shop');
     if (!M.shopSeenT) M.shopSeenT = setTimeout(() => { for (const k of keys) if (PRODUCTS[k].isNew) seen('kop_' + k); M.shopSeenT = null; }, 2500);
     if (!M.shopOpened) { M.shopOpened = true; G.st8('butik_oppnad'); }

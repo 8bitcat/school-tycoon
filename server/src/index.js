@@ -11,7 +11,8 @@
 //   POST /test/skicka {nyckel, token}      → skickar en push till en kod och svarar med Apples svar
 //   POST /test/stada {nyckel, tokens:[]}   → tar bort testkoder
 //   GET  /                                 → {ok, tjanst, koder}
-// Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
+// Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC, NY_VARLD (1.1: «En ny värld
+// är öppen!» en gång till dem som varit borta ≥ 3 dagar, i 14 dagar från den tiden; tom = av).
 //
 // Vänner och topplistan (1.3): POST /van/… → Durable Object Vanner (src/skolor.js ovanpå vanner.js och demo.js;
 // kontrakten står där). Skicka ALDRIG /intern/… vidare: den adressen litar på att anropet kommer inifrån.
@@ -28,6 +29,11 @@ const TYST = 6 * DAG, MELLAN = 4 * DAG, SLUTA = 21 * DAG;
 const TEXT = {
   sv: 'Eleverna saknar sin rektor! Skolklockan ringer – öppna skolan igen. 🔔',
   en: 'Your students miss you! The school bell is ringing – open your school again. 🔔',
+};
+// 1.1 (E6): en gång per kod, till dem som varit borta minst 3 dagar, i 14 dagar från NY_VARLD (wrangler.toml, ISO-tid)
+const NYVARLD = {
+  sv: 'En ny värld är öppen! Kunskapsön väntar med en konstskola, en rymdakademi och fyra skoldjur. 🏝️',
+  en: 'A new world is open! Knowledge Island awaits with an art school, a space academy and four school pets. 🏝️',
 };
 // telefonens lokala timme: tz = Date.getTimezoneOffset() (minuter, UTC − lokal)
 const lokalTimme = (nu, tz) => new Date(nu - (tz || 0) * 60000).getUTCHours();
@@ -47,13 +53,13 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-async function skickaPush(env, token, body) {
+async function skickaPush(env, token, body, collapse = 'tillbaka') {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   const r = await fetch(`https://api.push.apple.com/3/device/${token}`, {
     method: 'POST',
     headers: {
       authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5',
-      'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600), 'apns-collapse-id': 'tillbaka', 'content-type': 'application/json',
+      'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600), 'apns-collapse-id': collapse, 'content-type': 'application/json',
     },
     body: JSON.stringify({ aps: { alert: { title: 'School Tycoon', body }, sound: 'default' }, typ: 'tillbaka' }),
   });
@@ -66,6 +72,14 @@ const borta = (r) => r.status === 410 || /BadDeviceToken|DeviceTokenNotForTopic|
 const hubOf = (env) => env.HUB.get(env.HUB.idFromName('hub'));
 async function tillbaka(env, nu = Date.now()) {
   const hub = hubOf(env);
+  const ny = Date.parse(env.NY_VARLD || '');
+  if (ny && nu >= ny && nu < ny + 14 * DAG) {
+    const nyLista = await hub.planNy(nu);
+    const nyRes = await Promise.all(nyLista.map((p) => skickaPush(env, p.token, NYVARLD[p.lang] || NYVARLD.en, 'nyvarld').catch((e) => ({ status: 0, reason: String(e) }))));
+    await hub.nyvarldSkickat(nyLista.filter((p, i) => nyRes[i].status === 200).map((p) => p.token), nu);
+    const nyBort = nyLista.filter((p, i) => borta(nyRes[i])).map((p) => p.token);
+    if (nyBort.length) await hub.glom(nyBort);
+  }
   const lista = await hub.plan(nu);
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, TEXT[p.lang] || TEXT.en).catch((e) => ({ status: 0, reason: String(e) }))));
   await hub.skickat(lista.filter((p, i) => res[i].status === 200).map((p) => p.token), nu);
@@ -87,7 +101,7 @@ export default {
     const hub = hubOf(env);
     if (url.pathname.startsWith('/test/')) {
       if (!env.TEST_NYCKEL || String(d.nyckel || '') !== env.TEST_NYCKEL) return svar({ ok: false, fel: 'fel nyckel' }, 403);
-      if (url.pathname === '/test/plan') return svar({ ok: true, plan: (await hub.plan(+d.nu || Date.now())).map((p) => p.token) });
+      if (url.pathname === '/test/plan') return svar({ ok: true, plan: (await hub.plan(+d.nu || Date.now())).map((p) => p.token), ny: (await hub.planNy(+d.nu || Date.now())).map((p) => p.token) });
       if (url.pathname === '/test/skicka') {
         const tok = String(d.token || '');
         if (!TOKEN_RE.test(tok)) return svar({ ok: false, fel: 'token' }, 400);
@@ -119,6 +133,8 @@ export class Hub extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS koder (token TEXT PRIMARY KEY, lang TEXT NOT NULL, tz INTEGER NOT NULL, sedd INTEGER NOT NULL, skickat INTEGER);
       CREATE INDEX IF NOT EXISTS koder_sedd ON koder (sedd);`);
+    // 1.1: kolumnen nyvarld (när «En ny värld är öppen!» skickades) – läggs till en gång
+    if (!this.sql.exec("SELECT name FROM pragma_table_info('koder') WHERE name = 'nyvarld'").toArray().length) this.sql.exec('ALTER TABLE koder ADD COLUMN nyvarld INTEGER');
   }
   antal() { return this.sql.exec('SELECT COUNT(*) AS n FROM koder').one().n; }
   spara(token, lang, tz, nu) {
@@ -126,6 +142,11 @@ export class Hub extends DurableObject {
       ON CONFLICT(token) DO UPDATE SET lang = excluded.lang, tz = excluded.tz, sedd = excluded.sedd`, token, lang, tz, nu);
   }
   glom(tokens) { let n = 0; for (const t of tokens) n += this.sql.exec('DELETE FROM koder WHERE token = ?', t).rowsWritten; return n; }
+  planNy(nu) {
+    return this.sql.exec('SELECT token, lang, tz FROM koder WHERE sedd < ? AND nyvarld IS NULL LIMIT 500', nu - 3 * DAG).toArray()
+      .filter((r) => { const h = lokalTimme(nu, r.tz); return h >= 17 && h < 20; });
+  }
+  nyvarldSkickat(tokens, nu) { for (const t of tokens) this.sql.exec('UPDATE koder SET nyvarld = ?, skickat = ? WHERE token = ?', nu, nu, t); }
   skickat(tokens, nu) { for (const t of tokens) this.sql.exec('UPDATE koder SET skickat = ? WHERE token = ?', nu, t); }
   // vilka som ska få en kom-tillbaka-push nu: tysta i 6–21 dagar, ingen push på 4 dagar, klockan 17–19 hos dem
   plan(nu) {
