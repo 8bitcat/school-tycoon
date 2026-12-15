@@ -67,6 +67,22 @@ export function startShop(onBought) {
   try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } onBought?.(null); })
-    .catch(() => {});
+    .catch(() => {})
+    .finally(() => framhavda(onBought));
   setTimeout(() => { restore(true).then((n) => { if (n > 0) onBought?.(null); }).catch(() => {}); }, 3000);
+}
+// Framhävda köp (1.1): ett tryck på köpet på appens sida i App Store öppnar spelet. Game Center-pluginen tar emot
+// Apples PurchaseIntent (native-purchases gör det inte); här startas köpet som om spelaren tryckt i butiken.
+function framhavda(onBought) {
+  let GC = null;
+  try { GC = window.Capacitor?.Plugins?.GameCenter || null; } catch { /* ingen plugin (1.0-appen) */ }
+  if (!GC?.promoted) return;
+  const kor = async (id) => {
+    const k = String(id || '').startsWith(PFX) ? String(id).slice(PFX.length) : '';
+    if (!PRODUCTS[k] || kopPagar) return;
+    st8('framhavt_kop');
+    if ((await buy(k)) === 'ok') onBought?.(k);
+  };
+  try { GC.addListener?.('promoted', (d) => { kor(d?.productId); }); } catch { /* ok */ }
+  GC.promoted().then((r) => kor(r?.productId)).catch(() => {});
 }

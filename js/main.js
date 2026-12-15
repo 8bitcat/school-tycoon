@@ -12,7 +12,7 @@ import { makeMenus, makeStart, makeMap } from './menus.js';
 import { VERSION, STATS_APP } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
-import { bindSave, claimPendingCash, owns } from './kop.js';
+import { bindSave, claimPendingCash, owns, PRODUCTS } from './kop.js';
 import { startShop, forSale } from './shop.js';
 import { startNotify } from './notify.js';
 import { buildRoom, placeDecor } from './world.js';
@@ -319,7 +319,14 @@ startNotify(G);
 meta.sessions = (meta.sessions || 0) + 1; saveMeta();
 startEvent();
 gcLogin().then(() => G.metaCheck()).catch(() => {});
-startShop(() => { G.persist(); });
+// k = köp som blev klart utanför butiken (godkänt senare eller framhävt köp från App Store): tacka och ge det direkt
+startShop((k) => {
+  G.persist();
+  if (!k) return;
+  G.sim?.spawnPets?.(); G.metaCheck?.();
+  const p = PRODUCTS[k];
+  if (p && G.menus.open !== 'shop') G.menus.show('reward', { title: t('Tack för köpet!'), lines: [t(p.name), t(p.desc)], icon: p.icon });
+});
 loadAssets().then(() => {
   G.goto('start');
   requestAnimationFrame((n) => { last = n; frame(n); });

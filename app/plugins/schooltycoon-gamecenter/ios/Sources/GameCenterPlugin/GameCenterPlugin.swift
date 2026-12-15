@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import GameKit
+import StoreKit
 import Capacitor
 
 // Game Center för School Tycoon (1.1, kopierad från Frostline Angler). JS når den som window.Capacitor.Plugins.GameCenter (js/gamecenter.js).
@@ -14,6 +15,11 @@ import Capacitor
 // Väntade fel (inte inloggad, ingen anslutning, Game Center avstängt) ger resolve med ok:false/error, aldrig reject,
 // så att spelet aldrig får ett ohanterat fel. Bara fel i anropet (id saknas) ger reject.
 // Händelser: "authChanged" (samma data som login) och "closed" (Game Center-rutan stängd).
+//
+// Framhävda köp (1.1): trycker man på ett köp på appens sida i App Store öppnas spelet med ett PurchaseIntent
+// (iOS 16.4+). @capgo/native-purchases lyssnar inte på dem, så det gör den här pluginen: produkt-id:t sparas tills
+// spelet frågar (promoted() vid start) eller skickas som händelsen "promoted" {productId} om spelet redan är igång.
+// Själva köpet görs sedan av spelet med native-purchases (js/shop.js), som vanligt.
 @objc(GameCenterPlugin)
 public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
     public let identifier = "GameCenterPlugin"
@@ -23,8 +29,38 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reportAchievement", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "promoted", returnType: CAPPluginReturnPromise)
     ]
+
+    // framhävda köp: id som väntar på att spelet tar emot dem (bara huvudtråden)
+    private var framhavda: [String] = []
+    private var spelarLyssnar = false
+
+    override public func load() {
+        if #available(iOS 16.4, *) {
+            Task.detached { [weak self] in
+                for await intent in PurchaseIntent.intents {
+                    let id = intent.product.id
+                    await MainActor.run {
+                        guard let self = self else { return }
+                        if self.spelarLyssnar { self.notifyListeners("promoted", data: ["productId": id]) }
+                        else { self.framhavda.append(id) }
+                    }
+                }
+            }
+        }
+    }
+
+    // spelet är redo: ger köpet som väntar (om något) och skickar senare köp som händelsen "promoted"
+    @objc func promoted(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.spelarLyssnar = true
+            let id = self.framhavda.last
+            self.framhavda = []
+            if let id = id { call.resolve(["productId": id]) } else { call.resolve([:]) }
+        }
+    }
 
     // allt nedan läses och skrivs bara på huvudtråden
     private var handlerSatt = false
