@@ -18,7 +18,7 @@ DEMO = "1"
 DEMO_KOD = "SKLADEMA"
 DEMO_NAMN = "Demo Rektor"
 # 1.1: «En ny värld är öppen!» (src/index.js NYVARLD) i 14 dagar från den här tiden. Sätts när Kunskapsön släpps (OTA).
-NY_VARLD = ""
+NY_VARLD = "2026-12-15T14:52:00Z"
 
 [triggers]
 crons = ["23 * * * *"]
