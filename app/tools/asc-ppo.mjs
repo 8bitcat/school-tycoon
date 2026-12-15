@@ -3,7 +3,8 @@
 //   node app/tools/asc-ppo.mjs kop        bild (app/store/kop/<köp>.png) + framhävt köp för Allt och Startpaketet (påslagna)
 //   node app/tools/asc-ppo.mjs skapa      testet med varianterna A och B, en-US + sv, bilderna i app/store/ppo/<A|B>/<en|sv>/
 //                                         (node tools/ppo-bilder.mjs). Kan köras om: fyller bara på det som saknas.
-//   node app/tools/asc-ppo.mjs starta     skickar testet till App Review och startar det (Apple startar det efter godkännandet)
+//   node app/tools/asc-ppo.mjs starta     första gången: skickar testet till App Review (eget inskick). Efter godkännandet: startar det
+//                                         (Apple startar det inte själv – «Can't start experiment, must be reviewed!»)
 // Rör inte appversionerna, Game Center, händelserna eller andra köp (1.1 sköts av en annan session).
 import fs from 'fs';
 import path from 'path';
@@ -107,7 +108,7 @@ if (cmd === 'kop') {
 if (cmd === 'skapa') {
   let t = (await testen()).find((x) => x.attributes.name === TEST);
   if (!t) {
-    t = (await call('POST', '/v2/appStoreVersionExperiments', { data: { type: 'appStoreVersionExperiments', attributes: { name: TEST, trafficProportion: 66 }, relationships: { app: rel('apps', APP) } } })).data;
+    t = (await call('POST', '/v2/appStoreVersionExperiments', { data: { type: 'appStoreVersionExperiments', attributes: { name: TEST, platform: 'IOS', trafficProportion: 66 }, relationships: { app: rel('apps', APP) } } })).data;
     console.log(`+ test ${t.id}`);
   } else console.log(`✓ test finns ${t.id} (${t.attributes.state})`);
   const finns = await behandlingar(t.id);
@@ -125,7 +126,11 @@ if (cmd === 'skapa') {
         let set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
         if (!set) set = (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionExperimentTreatmentLocalization: rel('appStoreVersionExperimentTreatmentLocalizations', l.id) } } })).data;
         const gamla = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
-        if (gamla.length === filer.length && !process.argv.includes('--om')) { console.log(`  ✓ ${v} ${loc} ${B.typ}: ${gamla.length} bilder finns`); continue; }
+        // Apple fyller en ny variant med dagens skärmbilder (samma filnamn som våra), så varken antal eller namn
+        // säger något: jämför md5 (sourceFileChecksum) med våra filer
+        const md5 = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(mapp, f))).digest('hex');
+        const namn = gamla.map((g) => g.attributes.sourceFileChecksum).sort().join(','), vara = filer.map(md5).sort().join(',');
+        if (namn === vara && !process.argv.includes('--om')) { console.log(`  ✓ ${v} ${loc} ${B.typ}: ${gamla.length} bilder finns`); continue; }
         for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
         for (const f of filer) await laddaUpp('appScreenshots', { appScreenshotSet: rel('appScreenshotSets', set.id) }, path.join(mapp, f));
         console.log(`  ✓ ${v} ${loc} ${B.typ}: ${filer.length} bilder uppladdade`);
@@ -144,6 +149,8 @@ if (cmd === 'starta') {
     console.log(`✓ startat: ${r.data.attributes.state}`);
   } catch (e) {
     console.log(`(start direkt gick inte: ${e.message.slice(0, 400)})`);
+    // redan inskickat eller under granskning: vänta på Apple, skicka inte in en gång till
+    if (t.attributes.state !== 'PREPARE_FOR_SUBMISSION') { console.log(`väntar på Apple (${t.attributes.state}) – kör starta igen när testet är godkänt`); process.exit(0); }
     // annars: ett eget inskick med bara testet (rör inte appversionens inskick)
     const s = (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APP) } } })).data;
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', s.id), appStoreVersionExperimentV2: rel('appStoreVersionExperiments', t.id) } } });
