@@ -57,6 +57,15 @@ const PRODUKTER = [
     'en-US': ['School Fund', '15,000 kr for your school'], sv: ['Skolkassa', '15 000 kr till skolan'] } },
   { sku: PFX + 'kassa3', typ: 'CONSUMABLE', usd: 9.99, loc: {
     'en-US': ['Town Grant', '50,000 kr for your school'], sv: ['Kommunens bidrag', '50 000 kr till skolan'] } },
+  // 1.1 (Kunskapsön, E4): de gamla köpens priser ändras aldrig; de nya följer spelets butik (js/kop.js)
+  { sku: PFX + 'kunskapson', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
+    'en-US': ['Knowledge Island', 'Both island schools now + 10,000 kr'], sv: ['Kunskapsön', 'Öns två skolor direkt + 10 000 kr'] } },
+  { sku: PFX + 'djurpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['School Pet Pack', 'Cat, rabbit, dog and turtle right away'], sv: ['Skoldjurspaketet', 'Katt, kanin, hund och sköldpadda direkt'] } },
+  { sku: PFX + 'valkommen', typ: 'NON_CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Welcome Pack', '8,000 kr and Crumbs the cat'], sv: ['Välkomstpaketet', '8 000 kr och katten Smulan'] } },
+  { sku: PFX + 'kassa4', typ: 'CONSUMABLE', usd: 19.99, loc: {
+    'en-US': ['State Budget', '200,000 kr for your school'], sv: ['Statsbudgeten', '200 000 kr till skolan'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
