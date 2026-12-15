@@ -1,3 +1,36 @@
+# Överlämning – School Tycoon (2026-12-15, session school-tycoon-a8, uppdrag «15 språk och guiden»)
+
+## Läget
+- **Självuppdatering 1.4.0 «15 språk och guiden» är live** (tagg v1.4.0, commit cfa994b, version.json på Pages).
+- **1.1 (Kunskapsön, 0d) finns på 15 språk:** dev/sprak-1-1 (82aff0f) är mergad i dev/expansion-1-1 (a616073).
+  Butikstexterna för version 1.1 och de nya köpens språk laddas upp av a8 (se nedan). 0d bygger, skickar in och
+  sätter granskarens anteckningar.
+
+## Vad som gjordes
+- **15 språk:** en sv de fr es it pt nl nb da fi pl tr id cs. Texterna ligger i `js/i18n/<id>.js`, motorn i `js/i18n.js`
+  (?lang, sedan sparat val, sedan enhetens språk). Språkknappen finns i Inställningar och öppnar en tavla med 15 språk.
+  Pixeltypsnittet (`js/core/floor-pix.js`) har fått hake och ring för tjeckiska.
+- **Guiden (grundregel 1c):** `js/guide.js`, 8 steg. Spelaren trycker på den utpekade knappen för att gå vidare (Bygg →
+  Klassrum → placera → Personal → Anställ → lappen). Resten av skärmen är nedtonad, och en pil och en blinkande ram visar
+  vart man ska trycka. Den startar första gången på första skolan. «Hoppa över» stänger den, och Inställningar →
+  «Visa guiden» öppnar den igen.
+- **Butikstexter:** `app/appstore-<id>.md` för 13 språk, `asc-app.mjs` (LOCALE, `--sprak`, `--version`). Köpen på alla
+  språk ligger i `app/store/iap-sprak/iap-<id>.json`, och `asc-iap.mjs` läser dem.
+- **1.1:** 145 nya texter i 13 språk, `app/gamecenter.json` (3 topplistor, 24 prestationer) på 15 språk, 4 nya köp och
+  What's New på 15 språk. 0d:s stycke «NYTT: KUNSKAPSÖN» står i alla beskrivningar.
+- `asc-app.mjs` väntar ut 429 (samma som asc-iap.mjs), eftersom API-nyckeln delas av många sessioner.
+
+## Prov
+- `node tools/guide-prov.mjs` (sv, och `?lang=en`): godkänt. På 1.1-grenen syns ett 404 på `event.json` på Pages
+  tills 0d släpper 1.5.0.
+- `node tools/i18n-sprak.mjs`: SPRÅKEN GODKÄNDA (nycklar, {0}, typsnittets tecken, köp ≤30/45, butikstexter).
+- `node tools/i18n-lista.mjs`: 0 saknas på engelska. `node tools/sprak-skarm.mjs`: skärmbilder på alla 15 språk.
+
+## Att veta
+- Tjeckisk och polsk böjning efter tal är bara delvis rätt (t.ex. «gwiazdek» för 2–4). Där talet varierar används
+  formen «etikett: {0}».
+- Den svenska butikstexten (`app/appstore.md`) har ingen Support URL, så What's New står sist i filen.
+
 # Överlämning – School Tycoon (2026-12-15, session school-tycoon-a0/09, uppdrag «Dela + Fler spel»)
 
 ## Läget
