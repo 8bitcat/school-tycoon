@@ -70,7 +70,7 @@ export function makeGame(G) {
   }
 
   // ---------- rutorna ----------
-  function openPanel(p, tab = null) { st.panel = p; st.tab = tab; st.mode = null; st.ghost = null; st.sel = null; ui.resetScroll(p); play('open'); }
+  function openPanel(p, tab = null) { st.panel = p; st.tab = tab; st.toast = null; st.mode = null; st.ghost = null; st.sel = null; ui.resetScroll(p); play('open'); }
   game.openPanel = openPanel;
   game.startBuild = (type) => startBuild(type);
   function closePanel() { st.panel = null; game.flushSeen?.(); }
@@ -751,10 +751,11 @@ export function makeGame(G) {
       const x = r0.x - 4 + i * (tabW + 2), on = (st.tab || null) === id;
       nine(c, on ? 'tab_on' : 'tab', x, r0.y, tabW, 16, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, on ? C.gold : C.paper2, C.ink));
       icon(c, ic, x + 2, r0.y);
-      text(c, fit(label, tabW - 22), x + 19, r0.y + 5, { color: C.ink });
+      const ny = id && isNew('tab_' + id);
+      text(c, fit(label, tabW - (ny ? 42 : 22)), x + 19, r0.y + 5, { color: C.ink });
       const dot = id === 'prest' ? prestAttHamta(st.T) > 0 : id === 'saml' ? SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) : false;
       if (dot) { c.fillStyle = C.ink; c.fillRect(x + tabW - 7, r0.y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + tabW - 6, r0.y, 5, 5); }
-      if (id && isNew('tab_' + id)) { nyBadge(c, x + tabW - 18, r0.y - 5); }
+      if (ny) nyBadge(c, x + tabW - (dot ? 28 : 20), r0.y + 4);
       ui.hit(x, r0.y, tabW, 16, () => { st.tab = id; ui.resetScroll('goals'); if (id) seen('tab_' + id); });
     });
     const r = { x: r0.x, y: r0.y + 20, w: r0.w, h: r0.h - 20 };
