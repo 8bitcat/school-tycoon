@@ -1,0 +1,526 @@
+{
+  "_om": "Game Center för School Tycoon (1.1). Läses av app/tools/asc-gamecenter.mjs (koll | allt). id blir vendorIdentifier schooltycoon.<id> i ASC och i spelet (js/meta.js gcSync, js/gamecenter.js). Prestationerna är brons (steg 1) och guld (steg 3) för de tolv grupperna i PREST i js/meta.js. Format: se frostline-angler/app/gamecenter.json. sv+en här; övriga 13 språk läggs till av språksessionen.",
+  "leaderboards": [
+    {
+      "id": "basta",
+      "referens": "Bästa termin (snittbetyg x10)",
+      "namn": {
+        "sv": "Bästa terminen",
+        "en": "Best Term"
+      },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 200,
+      "enhet": {
+        "sv": " poäng",
+        "en": " points"
+      },
+      "enhetEtt": {
+        "sv": " poäng",
+        "en": " point"
+      }
+    },
+    {
+      "id": "atotalt",
+      "referens": "A-betyg totalt",
+      "namn": {
+        "sv": "Flest A-betyg",
+        "en": "Most A Grades"
+      },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 1000000,
+      "enhet": {
+        "sv": " A-betyg",
+        "en": " A grades"
+      },
+      "enhetEtt": {
+        "sv": " A-betyg",
+        "en": " A grade"
+      }
+    },
+    {
+      "id": "stjarnor",
+      "referens": "Stjärnor totalt",
+      "namn": {
+        "sv": "Flest stjärnor",
+        "en": "Most Stars"
+      },
+      "format": "INTEGER",
+      "sort": "DESC",
+      "typ": "BEST_SCORE",
+      "min": 1,
+      "max": 21,
+      "enhet": {
+        "sv": " stjärnor",
+        "en": " stars"
+      },
+      "enhetEtt": {
+        "sv": " stjärna",
+        "en": " star"
+      }
+    }
+  ],
+  "achievements": [
+    {
+      "id": "betyg_b",
+      "referens": "A-fabriken brons (betyg_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "A-fabriken – brons",
+        "en": "A Factory – Bronze"
+      },
+      "fore": {
+        "sv": "25 A-betyg totalt",
+        "en": "25 A grades in total"
+      },
+      "efter": {
+        "sv": "25 A-betyg totalt",
+        "en": "25 A grades in total"
+      },
+      "bild": "gc/betyg_b.png"
+    },
+    {
+      "id": "betyg_g",
+      "referens": "A-fabriken guld (betyg_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "A-fabriken – guld",
+        "en": "A Factory – Gold"
+      },
+      "fore": {
+        "sv": "500 A-betyg totalt",
+        "en": "500 A grades in total"
+      },
+      "efter": {
+        "sv": "500 A-betyg totalt",
+        "en": "500 A grades in total"
+      },
+      "bild": "gc/betyg_g.png"
+    },
+    {
+      "id": "elever_b",
+      "referens": "Full skola brons (elever_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Full skola – brons",
+        "en": "Full School – Bronze"
+      },
+      "fore": {
+        "sv": "30 elever samtidigt",
+        "en": "30 students at once"
+      },
+      "efter": {
+        "sv": "30 elever samtidigt",
+        "en": "30 students at once"
+      },
+      "bild": "gc/elever_b.png"
+    },
+    {
+      "id": "elever_g",
+      "referens": "Full skola guld (elever_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Full skola – guld",
+        "en": "Full School – Gold"
+      },
+      "fore": {
+        "sv": "150 elever samtidigt",
+        "en": "150 students at once"
+      },
+      "efter": {
+        "sv": "150 elever samtidigt",
+        "en": "150 students at once"
+      },
+      "bild": "gc/elever_g.png"
+    },
+    {
+      "id": "botade_b",
+      "referens": "Elevhälsan brons (botade_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Elevhälsan – brons",
+        "en": "School Nurse Hero – Bronze"
+      },
+      "fore": {
+        "sv": "Hjälp 25 elever med krämpor",
+        "en": "Help 25 students with ailments"
+      },
+      "efter": {
+        "sv": "Hjälp 25 elever med krämpor",
+        "en": "Help 25 students with ailments"
+      },
+      "bild": "gc/botade_b.png"
+    },
+    {
+      "id": "botade_g",
+      "referens": "Elevhälsan guld (botade_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Elevhälsan – guld",
+        "en": "School Nurse Hero – Gold"
+      },
+      "fore": {
+        "sv": "Hjälp 500 elever med krämpor",
+        "en": "Help 500 students with ailments"
+      },
+      "efter": {
+        "sv": "Hjälp 500 elever med krämpor",
+        "en": "Help 500 students with ailments"
+      },
+      "bild": "gc/botade_g.png"
+    },
+    {
+      "id": "forskning_b",
+      "referens": "Forskarskolan brons (forskning_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Forskarskolan – brons",
+        "en": "Research School – Bronze"
+      },
+      "fore": {
+        "sv": "3 färdiga forskningar",
+        "en": "3 finished research projects"
+      },
+      "efter": {
+        "sv": "3 färdiga forskningar",
+        "en": "3 finished research projects"
+      },
+      "bild": "gc/forskning_b.png"
+    },
+    {
+      "id": "forskning_g",
+      "referens": "Forskarskolan guld (forskning_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Forskarskolan – guld",
+        "en": "Research School – Gold"
+      },
+      "fore": {
+        "sv": "25 färdiga forskningar",
+        "en": "25 finished research projects"
+      },
+      "efter": {
+        "sv": "25 färdiga forskningar",
+        "en": "25 finished research projects"
+      },
+      "bild": "gc/forskning_g.png"
+    },
+    {
+      "id": "stjarnor_b",
+      "referens": "Stjärnskolan brons (stjarnor_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Stjärnskolan – brons",
+        "en": "Star School – Bronze"
+      },
+      "fore": {
+        "sv": "5 stjärnor totalt",
+        "en": "5 stars in total"
+      },
+      "efter": {
+        "sv": "5 stjärnor totalt",
+        "en": "5 stars in total"
+      },
+      "bild": "gc/stjarnor_b.png"
+    },
+    {
+      "id": "stjarnor_g",
+      "referens": "Stjärnskolan guld (stjarnor_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Stjärnskolan – guld",
+        "en": "Star School – Gold"
+      },
+      "fore": {
+        "sv": "21 stjärnor totalt",
+        "en": "21 stars in total"
+      },
+      "efter": {
+        "sv": "21 stjärnor totalt",
+        "en": "21 stars in total"
+      },
+      "bild": "gc/stjarnor_g.png"
+    },
+    {
+      "id": "kassa_b",
+      "referens": "Kassakungen brons (kassa_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Kassakungen – brons",
+        "en": "Cash King – Bronze"
+      },
+      "fore": {
+        "sv": "50 000 kr i en skolkassa",
+        "en": "50,000 kr in one school's budget"
+      },
+      "efter": {
+        "sv": "50 000 kr i en skolkassa",
+        "en": "50,000 kr in one school's budget"
+      },
+      "bild": "gc/kassa_b.png"
+    },
+    {
+      "id": "kassa_g",
+      "referens": "Kassakungen guld (kassa_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Kassakungen – guld",
+        "en": "Cash King – Gold"
+      },
+      "fore": {
+        "sv": "1 000 000 kr i en skolkassa",
+        "en": "1,000,000 kr in one school's budget"
+      },
+      "efter": {
+        "sv": "1 000 000 kr i en skolkassa",
+        "en": "1,000,000 kr in one school's budget"
+      },
+      "bild": "gc/kassa_g.png"
+    },
+    {
+      "id": "lek_b",
+      "referens": "Rastens hjälte brons (lek_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Rastens hjälte – brons",
+        "en": "Break-time Hero – Bronze"
+      },
+      "fore": {
+        "sv": "Bygg 3 lekplatser",
+        "en": "Build 3 playgrounds"
+      },
+      "efter": {
+        "sv": "Bygg 3 lekplatser",
+        "en": "Build 3 playgrounds"
+      },
+      "bild": "gc/lek_b.png"
+    },
+    {
+      "id": "lek_g",
+      "referens": "Rastens hjälte guld (lek_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Rastens hjälte – guld",
+        "en": "Break-time Hero – Gold"
+      },
+      "fore": {
+        "sv": "Bygg 15 lekplatser",
+        "en": "Build 15 playgrounds"
+      },
+      "efter": {
+        "sv": "Bygg 15 lekplatser",
+        "en": "Build 15 playgrounds"
+      },
+      "bild": "gc/lek_g.png"
+    },
+    {
+      "id": "samlingar_b",
+      "referens": "Samlaren brons (samlingar_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Samlaren – brons",
+        "en": "Collector – Bronze"
+      },
+      "fore": {
+        "sv": "Klara en samling",
+        "en": "Complete a collection"
+      },
+      "efter": {
+        "sv": "Klara en samling",
+        "en": "Complete a collection"
+      },
+      "bild": "gc/samlingar_b.png"
+    },
+    {
+      "id": "samlingar_g",
+      "referens": "Samlaren guld (samlingar_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Samlaren – guld",
+        "en": "Collector – Gold"
+      },
+      "fore": {
+        "sv": "Klara 4 samlingar",
+        "en": "Complete 4 collections"
+      },
+      "efter": {
+        "sv": "Klara 4 samlingar",
+        "en": "Complete 4 collections"
+      },
+      "bild": "gc/samlingar_g.png"
+    },
+    {
+      "id": "husdjur_b",
+      "referens": "Djurvännen brons (husdjur_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Djurvännen – brons",
+        "en": "Animal Friend – Bronze"
+      },
+      "fore": {
+        "sv": "Skaffa ett skoldjur",
+        "en": "Get a school pet"
+      },
+      "efter": {
+        "sv": "Skaffa ett skoldjur",
+        "en": "Get a school pet"
+      },
+      "bild": "gc/husdjur_b.png"
+    },
+    {
+      "id": "husdjur_g",
+      "referens": "Djurvännen guld (husdjur_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Djurvännen – guld",
+        "en": "Animal Friend – Gold"
+      },
+      "fore": {
+        "sv": "Skaffa 4 skoldjur",
+        "en": "Get 4 school pets"
+      },
+      "efter": {
+        "sv": "Skaffa 4 skoldjur",
+        "en": "Get 4 school pets"
+      },
+      "bild": "gc/husdjur_g.png"
+    },
+    {
+      "id": "dagar_b",
+      "referens": "Skolåret brons (dagar_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Skolåret – brons",
+        "en": "School Year – Bronze"
+      },
+      "fore": {
+        "sv": "Spela 20 skoldagar",
+        "en": "Play 20 school days"
+      },
+      "efter": {
+        "sv": "Spela 20 skoldagar",
+        "en": "Play 20 school days"
+      },
+      "bild": "gc/dagar_b.png"
+    },
+    {
+      "id": "dagar_g",
+      "referens": "Skolåret guld (dagar_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Skolåret – guld",
+        "en": "School Year – Gold"
+      },
+      "fore": {
+        "sv": "Spela 300 skoldagar",
+        "en": "Play 300 school days"
+      },
+      "efter": {
+        "sv": "Spela 300 skoldagar",
+        "en": "Play 300 school days"
+      },
+      "bild": "gc/dagar_g.png"
+    },
+    {
+      "id": "on_b",
+      "referens": "Öns rektor brons (on_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Öns rektor – brons",
+        "en": "Island Principal – Bronze"
+      },
+      "fore": {
+        "sv": "En stjärna på Kunskapsön",
+        "en": "A star on Knowledge Island"
+      },
+      "efter": {
+        "sv": "En stjärna på Kunskapsön",
+        "en": "A star on Knowledge Island"
+      },
+      "bild": "gc/on_b.png"
+    },
+    {
+      "id": "on_g",
+      "referens": "Öns rektor guld (on_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Öns rektor – guld",
+        "en": "Island Principal – Gold"
+      },
+      "fore": {
+        "sv": "6 stjärnor på Kunskapsön",
+        "en": "6 stars on Knowledge Island"
+      },
+      "efter": {
+        "sv": "6 stjärnor på Kunskapsön",
+        "en": "6 stars on Knowledge Island"
+      },
+      "bild": "gc/on_g.png"
+    },
+    {
+      "id": "toppskola_b",
+      "referens": "Toppskolan brons (toppskola_b)",
+      "poang": 15,
+      "dold": false,
+      "namn": {
+        "sv": "Toppskolan – brons",
+        "en": "Top School – Bronze"
+      },
+      "fore": {
+        "sv": "Snittbetyg C på en termin",
+        "en": "Average grade C in a term"
+      },
+      "efter": {
+        "sv": "Snittbetyg C på en termin",
+        "en": "Average grade C in a term"
+      },
+      "bild": "gc/toppskola_b.png"
+    },
+    {
+      "id": "toppskola_g",
+      "referens": "Toppskolan guld (toppskola_g)",
+      "poang": 60,
+      "dold": false,
+      "namn": {
+        "sv": "Toppskolan – guld",
+        "en": "Top School – Gold"
+      },
+      "fore": {
+        "sv": "Snittbetyg A- på en termin",
+        "en": "Average grade A- in a term"
+      },
+      "efter": {
+        "sv": "Snittbetyg A- på en termin",
+        "en": "Average grade A- in a term"
+      },
+      "bild": "gc/toppskola_g.png"
+    }
+  ]
+}
