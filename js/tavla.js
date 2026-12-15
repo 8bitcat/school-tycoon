@@ -169,13 +169,14 @@ export function makeTavla(G) {
   }
 
   async function dela(kod) {
-    const msg = t('Tävla mot min skola i School Tycoon! Min vänkod: {0}', visaKod(kod)) + ` https://apps.apple.com/app/id${APP_STORE_ID}`;
-    try {
-      const Sh = window.Capacitor?.Plugins?.Share;
-      if (Sh?.share) { await Sh.share({ text: msg }); G.st8('van_dela'); return; }
-      if (navigator.share) { await navigator.share({ text: msg }); G.st8('van_dela'); return; }
-    } catch { return; }   // avbrutet
-    try { await navigator.clipboard.writeText(msg); say(t('Koden är kopierad')); } catch { say(visaKod(kod)); }
+    // flerspel8.dela delar appens riktiga App Store-länk (apps.apple.com/app/id…), koden står i texten
+    const text = t('Tävla mot min skola i School Tycoon! Min vänkod: {0}', visaKod(kod));
+    const F = window.flerspel8;
+    const res = F?.dela ? await F.dela({ id: APP_STORE_ID, text, titel: 'School Tycoon' }) : 'avbruten';
+    if (res === 'delad') G.st8('van_dela');
+    else if (res === 'kopierad') say(t('Koden är kopierad'));
+    else if (!F) say(visaKod(kod));
   }
+  T.dela = dela;   // för tools/dela-prov.mjs
   return T;
 }

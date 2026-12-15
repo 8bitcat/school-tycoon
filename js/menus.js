@@ -23,8 +23,10 @@ export function versionText() {
   return s;
 }
 
-// «Fler spel från 8bitcat»: allt som är ute i App Store (2026-12-13), namnen på svenska och engelska och ikonerna i
-// img/more/<id>.jpg (ligger i appen, fungerar utan nät). Appen själv står aldrig här. bara = visas bara på det språket.
+// «Fler spel från 8bitcat»: listan kommer från https://appar.8bitcat.io/flerspel via flerspel8.hamta (App Store direkt,
+// bara våra spel som är ute, på spelarens land, utan appen själv, Apples ikoner). MORE nedan är bara reserven utan nät:
+// namnen på svenska och engelska och ikonerna i img/more/<id>.jpg (ligger i appen). bara = visas bara på det språket.
+export const BUNDLE = 'io.eightbitcat.schooltycoon';
 export const MORE = [
   { id: '6818844405', sv: 'Pixelcity: Familj & husdjur', en: 'Pixelcity: Life Sim' },
   { id: '6844266864', sv: 'Add & Conquer', en: 'Add & Conquer' },
@@ -35,21 +37,37 @@ export const MORE = [
   { id: '6839119728', sv: 'Mobilfabriken: Tycoon', en: 'Smartphone Empire: Tycoon' },
   { id: '6840295031', sv: 'Imperium: Lagar & Nationer', en: 'Imperium: Laws & Nations' },
   { id: '6843678986', sv: '2011 Jupiter Incident Lite', en: '2011 Jupiter Incident Lite' },
-  { id: '6841989640', sv: 'Momiji: Lär dig japanska', en: 'Momiji: Learn Japanese' },
-  { id: '6840662887', sv: 'Strength Stretching', en: 'Strength Stretching' },
-  { id: '6821125548', sv: 'Pixelskolan: Matte & läxor', bara: 'sv' },
-  { id: '6842198520', sv: 'Elprisprognos: Elpris idag', bara: 'sv' },
 ].filter((g) => g.id !== APP_STORE_ID);
+export const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=schooltycoon-flerspel&mt=8`;
+const RESERV = () => MORE.filter((g) => !g.bara || g.bara === LANG)
+  .map((g) => ({ id: g.id, bundle: '', namn: LANG === 'en' ? (g.en || g.sv) : g.sv, ikon: null, url: storeUrl(g.id) }));
+// listan som rutan visar: reserven tills hämtningen är klar
+export const FLER = { appar: RESERV(), hamtad: false };
+export function hamtaFler() {
+  const F = window.flerspel8;
+  if (!F?.hamta) return Promise.resolve(FLER.appar);
+  return F.hamta({ app: 'schooltycoon', bundle: BUNDLE, reserv: RESERV() })
+    .then((a) => { if (Array.isArray(a) && a.length) { FLER.appar = a.filter((g) => g.id !== APP_STORE_ID); FLER.hamtad = true; } return FLER.appar; })
+    .catch(() => FLER.appar);
+}
+hamtaFler();
 const iconCache = {};
-function moreIcon(id) {
-  if (iconCache[id] !== undefined) return iconCache[id];
-  iconCache[id] = null;
-  const img = new Image();
-  img.onload = () => { const c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, 24, 24); iconCache[id] = c; };
-  img.src = `img/more/${id}.jpg`;
+// Apples ikon (mzstatic, CORS öppet) när den finns, annars appens egen img/more/<id>.jpg; inget alls → bara namnet
+function moreIcon(g) {
+  const k = g.ikon || g.id;
+  if (iconCache[k] !== undefined) return iconCache[k];
+  iconCache[k] = null;
+  const ladda = (src, igen) => {
+    const img = new Image();
+    if (/^https?:/.test(src)) img.crossOrigin = 'anonymous';
+    img.onload = () => { const c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, 24, 24); iconCache[k] = c; };
+    img.onerror = () => { if (igen) ladda(igen, null); };
+    img.src = src;
+  };
+  const egen = `img/more/${g.id}.jpg`;
+  if (g.ikon) ladda(g.ikon, egen); else ladda(egen, null);
   return null;
 }
-export const storeUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=schooltycoon-flerspel&mt=8`;
 function openUrl(u) {
   try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) { B.open({ url: u }); return; } } catch { /* ok */ }
   window.open(u, '_blank');
@@ -58,7 +76,7 @@ function openUrl(u) {
 // ---------- rutorna ovanpå (modal) ----------
 export function makeMenus(G) {
   const M = { open: null, data: null };
-  M.show = (kind, data = null) => { if (kind === 'tavla') { G.tavla.open(); G.st8('tavla'); } M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') G.st8('fler_spel'); };
+  M.show = (kind, data = null) => { if (kind === 'tavla') { G.tavla.open(); G.st8('tavla'); } M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') { G.st8('fler_spel'); if (!FLER.hamtad) hamtaFler(); } };
   M.hide = () => { M.open = null; M.data = null; };
 
   M.draw = (c) => {
@@ -152,18 +170,18 @@ export function makeMenus(G) {
   }
   function drawMore(c) {
     const r = panel(320, 210, t('Fler spel från 8bitcat'));
-    const list = MORE.filter((g) => !g.bara || g.bara === LANG);
+    const list = FLER.appar;
     const cols = 2, cw = Math.floor((r.w - 4) / cols), rowH = 30;
     const rows = Math.ceil(list.length / cols);
     const s = ui.scroll('m:more', r.x, r.y, r.w, r.h, rows * rowH); ui.liveScroll('m:more');
     ui.clip(c, r.x - 2, r.y, r.w + 4, r.h);
     list.forEach((g, i) => {
       const x = r.x + (i % cols) * (cw + 4), y = r.y + Math.floor(i / cols) * rowH - s.y;
-      const ic = moreIcon(g.id);
+      const ic = moreIcon(g);
       c.fillStyle = C.ink; c.fillRect(x, y + 1, 26, 26);
       if (ic) c.drawImage(ic, x + 1, y + 2);
-      para(c, LANG === 'en' ? (g.en || g.sv) : g.sv, x + 30, y + 6, cw - 34, { color: C.ink });
-      ui.hit(x, y, cw, rowH - 2, () => { G.st8('fler_spel_tryck'); openUrl(storeUrl(g.id)); });
+      para(c, g.namn, x + 30, y + 6, cw - 34, { color: C.ink });
+      ui.hit(x, y, cw, rowH - 2, () => { G.st8('fler_spel_tryck'); openUrl(g.url || storeUrl(g.id)); });
     });
     ui.unclip(c);
   }
