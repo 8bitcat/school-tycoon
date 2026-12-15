@@ -694,7 +694,7 @@ export const EN = {
   "20 % färre krämpor.": "20 % fewer ailments.",
   "200 000 kr i skolkassan – bäst värde": "200,000 kr for your school – best value",
   "3 … 2 … 1 … Rymdsamlingen.": "3 … 2 … 1 … Space Collection.",
-  "8 000 kr och katten Smulan – bara i 72 timmar": "8,000 kr and Crumbs the cat – only for 72 hours",
+  "8 000 kr och katten Smulan": "8,000 kr and Crumbs the cat",
   "A-fabriken": "A Factory",
   "Akvarium": "Aquarium",
   "Alla fyra skoldjuren direkt: katt, kanin, hund och sköldpadda": "All four school pets right away: cat, rabbit, dog and turtle",
