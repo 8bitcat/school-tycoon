@@ -39,6 +39,9 @@ Build hopscotch, swings, a sandbox, a basketball hoop and a football pitch. Stud
 FROM PRIMARY SCHOOL TO UNIVERSITY
 Five schools: two primary schools, a middle school, a high school and a university with lecture halls and professors. Every school has three goals – one star unlocks the next. The next step is always shown on a yellow note at the top, and a guide shows you the first steps.
 
+NEW: KNOWLEDGE ISLAND
+A whole new world with an art school and a space academy. Build the Music Room, the Art Room and the Observatory, collect four school pets – a cat, a rabbit, a dog and a turtle – and complete collections to win golden statues. Earn achievements and climb the leaderboards in Game Center.
+
 COMPETE WITH FRIENDS
 Add friends with a friend code and see whose school has the best grades – among your friends and around the world.
 
@@ -72,21 +75,23 @@ https://8bitcat.github.io/school-tycoon/
 
 **Notes**
 ```
-1) No account or login. The app opens on the title screen. Tap PLAY to start the first school, Ekbacka Village School. A short first-time guide points at the real buttons (SKIP closes it; Settings > SHOW THE GUIDE reopens it). SCHOOLS shows all five schools with their goals and stars. The round buttons under it open the daily reward (gift), the in-app purchases (bag), MORE GAMES (only lists our other apps and opens the App Store) and the settings (gear).
+1) No account or login. Tap PLAY to start the first school. A short first-time guide points at the real buttons (SKIP closes it; Settings > SHOW THE GUIDE reopens it). SCHOOLS shows the schools in two worlds, School Town and Knowledge Island. The round buttons open the daily reward, the shop (bag), MORE GAMES (lists our apps, opens the App Store) and settings.
 
-2) How to play (landscape): a yellow sticky note at the top left always shows the next step – tap it to jump there. BUILD (bottom bar) lists the rooms: tap one, drag the green box into place and drag its corner to resize, then tap BUILD. STAFF lists candidates for each job; tap HIRE. Students arrive in the morning, learn in their classroom and go home at 15:00; a school day lasts about 80 seconds. When a student gets an ailment, a bubble appears over their head and they walk to the right room by themselves. RESEARCH (from the third school) picks what the lab works on. STUDENTS shows each class's grades and who needs help, GOALS shows the three stars of the current school. After 8 days the term ends and the report card screen shows the grades A–F. Tap a student, staff member or room to see details.
+2) How to play (landscape): the yellow note at the top left always shows the next step. BUILD lists the rooms: tap one, drag the box into place, tap BUILD. STAFF: tap HIRE. A school day lasts about 80 s; students with an ailment walk to the right room by themselves. RESEARCH picks the lab's work, STUDENTS shows grades, GOALS shows the stars plus the ACHIEVEMENTS and COLLECTIONS tabs. After 8 days the term ends with grades A-F.
 
-3) Purpose and audience: a casual school management simulation for all ages (4+). The ailments are invented and harmless – no real medical conditions. No realistic violence (students can have a cartoon scuffle cloud at recess), no chat, no free text from other users, no gambling.
+3) New in 1.1: Knowledge Island, two new schools, unlocked by one star at Crown Hill University (the fifth school) or by the Knowledge Island purchase. Music Room, Art Room, Observatory, four school pets, collections with golden statues, achievements, and a 7-day in-game event (island button, top right) with a daily gift and mission.
 
-4) In-app purchases (all non-consumable except the school funds): Everything (starter pack + research grant + top candidates), Starter pack (5,000 in-game kr and the Golden Apple statue), Research grant (+50 % research speed), Top candidates (a 5-star candidate is always among the applicants), and three consumable school funds with in-game money. Nothing is required to progress. Restore purchases is in the shop and in the settings.
+4) Game Center (optional): silent sign-in at start; 24 achievements and 3 leaderboards; GOALS > ACHIEVEMENTS > GAME CENTER opens it. The game works fully without it.
 
-5) Notifications: the game asks for permission only after the first successful school day, with its own explanation first. Local reminders (daily reward, streak) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to our own server schooltycoon.8bitcat.io, which sends one "your students miss you" push after 6 days without play; the token is deleted after four weeks or when reminders are turned off in the settings.
+5) Audience 4+. The ailments are invented and harmless. No realistic violence, no chat, no free text from other users, no gambling.
 
-6) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID, used for Analytics, not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/school-tycoon/version.json. Apple's rating prompt (SKStoreReviewController) may appear after a good moment (a star or a term with A grades), at the earliest after 3 days of play, never from a button; the "Rate" button in the settings opens the App Store review page.
+6) Purchases (non-consumable except the school funds and State Budget): Everything, Starter pack, Research grant, Top candidates, three school funds; new in 1.1: Knowledge Island (opens both island schools + in-game money), School Pet Pack (all four pets), State Budget (consumable in-game money) and Welcome Pack (8,000 in-game kr + the cat; always in the shop; also offered once in a pop-up for 72 h after the first star). Nothing is required to progress. Restore is in the shop and settings.
 
-7) Regional differences: none. 15 languages, following the device language (Settings > Language). Not offered in China mainland.
+7) Notifications: asked only after the first good school day, with our own explanation first. Local reminders at most twice a day, never at night. If allowed, the push token, language and time zone go to our server schooltycoon.8bitcat.io: one "students miss you" push after 6 days away, and once "A new world is open!" to players away 3+ days in the 2 weeks after 1.1. Tokens are deleted after 4 weeks or when reminders are turned off.
 
-8) Third-party content: none. All art, characters, names and code are original (8bitcat).
+8) Data: no tracking, no ATT/IDFA, no ad or analytics SDK. Anonymous usage stats (random install id, app version, game events) to stats.8bitcat.io, declared in App Privacy (Analytics, not linked). Content updates (HTML/JS only) via 8bitcat.github.io/school-tycoon/version.json. The rating prompt may appear after a good moment, never from a button.
 
-9) Compete with friends (COMPETE on the title screen): no account. A generated principal name (re-rollable, never typed) and an 8-character friend code; ENTER CODE or SHARE to add friends. FRIENDS and WORLD rank schools by best term grade average. A demo friend, "Demo Rektor", is always there. Tap a name to Remove, Block or Report and block; "Visible to all" can be turned off; CONTACT US opens hello@8bitcat.io. Only the generated name and school results are shared. A friend may get one push "X passed you" (max once per 12 h, never 21-08). Stored on schooltycoon.8bitcat.io, declared in App Privacy. Added by a content update (HTML/JS).
+9) 15 languages (device language, Settings > Language). Not offered in China mainland. All art and code are original (8bitcat).
+
+10) COMPETE (title screen): no account; a generated principal name and a friend code; ENTER CODE or SHARE adds friends. FRIENDS and WORLD rank best term grades. Demo friend "Demo Rektor" is always there. Tap a name to Remove, Block or Report; CONTACT US opens hello@8bitcat.io. A friend may get one push "X passed you" (max once per 12 h, never 21-08).
 ```

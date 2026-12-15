@@ -39,6 +39,9 @@ Bygg hoppa hage, gungor, sandlåda, basket och fotbollsplan. Eleverna leker, bli
 FRÅN LÅGSTADIUM TILL UNIVERSITET
 Fem skolor: två lågstadieskolor, ett högstadium, ett gymnasium och ett universitet med föreläsningssalar och professorer. Varje skola har tre mål – en stjärna låser upp nästa. Nästa steg står alltid på en gul lapp högst upp, och en guide visar dig de första stegen.
 
+NYTT: KUNSKAPSÖN
+En helt ny värld med en konstskola och en rymdakademi. Bygg Musiksalen, Bildsalen och Observatoriet, samla fyra skoldjur – en katt, en kanin, en hund och en sköldpadda – och klara samlingar för att vinna guldstatyer. Ta prestationer och klättra på topplistorna i Game Center.
+
 TÄVLA MED KOMPISAR
 Lägg till kompisar med en vänkod och se vems skola som har bäst betyg – bland kompisarna och i hela världen.
 

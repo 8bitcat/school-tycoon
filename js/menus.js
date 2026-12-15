@@ -160,7 +160,8 @@ export function makeMenus(G) {
   function drawShop(c) {
     const r = panel(330, 210, t('Skolbutiken'));
     const rowH = 26;
-    const keys = ORDER.filter((k) => owns(k) || (forSale(k) && (!PRODUCTS[k].offer || G.offerOn())));
+    // Välkomstpaketet står alltid i butiken (granskaren ska hitta köpet); rutan och «{0} h kvar» bara i 72 h efter första stjärnan
+    const keys = ORDER.filter((k) => owns(k) || forSale(k));
     const s = ui.scroll('m:shop', r.x, r.y, r.w, r.h - 14, keys.length * rowH); ui.liveScroll('m:shop');
     if (!M.shopSeenT) M.shopSeenT = setTimeout(() => { for (const k of keys) if (PRODUCTS[k].isNew) seen('kop_' + k); M.shopSeenT = null; }, 2500);
     if (!M.shopOpened) { M.shopOpened = true; G.st8('butik_oppnad'); }
