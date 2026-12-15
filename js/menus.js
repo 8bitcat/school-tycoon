@@ -1,9 +1,11 @@
 // Startskärmen, skolkartan (progressionen) och rutorna ovanpå: paus, inställningar, dagens belöning, butiken,
 // «Fler spel från 8bitcat», skolans egen notisfråga och belöningsrutan. Allt i skolmaterialets formspråk.
-import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box } from './ui.js';
+import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box, bar } from './ui.js';
 import { t, LANG, setLang } from './i18n.js';
 import { play, music, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
-import { LEVELS, GOAL_TEXT } from './data.js';
+import { LEVELS, GOAL_TEXT, WORLDS } from './data.js';
+import { meta, isNew, seen } from './meta.js';
+import { EVENT, GAVOR, eventActive, eventDay, eventDaysLeft, giftOpen, takeGift, mission, takeMission, MISSION_KR } from './handelse.js';
 import { CARDS, preview, giftReady, claim, gv, streakNow } from './gavor.js';
 import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
 import { PRODUCTS, ORDER, owns, kop } from './kop.js';
@@ -77,13 +79,13 @@ function openUrl(u) {
 export function makeMenus(G) {
   const M = { open: null, data: null };
   M.show = (kind, data = null) => { if (kind === 'tavla') { G.tavla.open(); G.st8('tavla'); } M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') { G.st8('fler_spel'); if (!FLER.hamtad) hamtaFler(); } };
-  M.hide = () => { M.open = null; M.data = null; };
+  M.hide = () => { M.open = null; M.data = null; M.shopOpened = false; };
 
   M.draw = (c) => {
     if (!M.open) return;
     ui.block(0, 0, ui.W, ui.H, M.open === 'reward' ? M.hide : null);
     c.fillStyle = 'rgba(29,21,32,0.6)'; c.fillRect(0, 0, ui.W, ui.H);
-    ({ pause: drawPause, settings: drawSettings, gift: drawGift, shop: drawShop, more: drawMore, notis: drawNotis, reward: drawReward, tavla: (cc) => G.tavla.draw(cc, panel) })[M.open]?.(c);
+    ({ pause: drawPause, settings: drawSettings, gift: drawGift, shop: drawShop, more: drawMore, notis: drawNotis, reward: drawReward, event: drawEvent, offer: drawOffer, tavla: (cc) => G.tavla.draw(cc, panel) })[M.open]?.(c);
   };
   const panel = (w, h, title, close = true) => { const W = ui.W, H = ui.H; w = Math.min(w, W - ui.safeL - ui.safeR - 8); h = Math.min(h, H - 20); return paperPanel(ui.ctx, (W - w) >> 1, Math.max(12, (H - h) >> 1), w, h, title, close ? M.hide : null); };
 
@@ -145,8 +147,10 @@ export function makeMenus(G) {
   function drawShop(c) {
     const r = panel(330, 210, t('Skolbutiken'));
     const rowH = 26;
-    const keys = ORDER;
+    const keys = ORDER.filter((k) => !PRODUCTS[k].offer || G.offerOn() || owns(k));
     const s = ui.scroll('m:shop', r.x, r.y, r.w, r.h - 14, keys.length * rowH); ui.liveScroll('m:shop');
+    if (!M.shopSeenT) M.shopSeenT = setTimeout(() => { for (const k of keys) if (PRODUCTS[k].isNew) seen('kop_' + k); M.shopSeenT = null; }, 2500);
+    if (!M.shopOpened) { M.shopOpened = true; G.st8('butik_oppnad'); }
     ui.clip(c, r.x - 2, r.y, r.w + 4, r.h - 14);
     keys.forEach((k, i) => {
       const p = PRODUCTS[k], y = r.y + i * rowH - s.y;
@@ -154,12 +158,15 @@ export function makeMenus(G) {
       if (k === 'allt' || hl) { c.fillStyle = hl ? '#fff3a8' : '#ffe9a0'; c.fillRect(r.x - 2, y, r.w + 4, rowH - 2); }
       icon(c, p.icon, r.x, y + 4);
       text(c, t(p.name), r.x + 18, y + 4, { big: true });
+      // märken (G3): Populärast på Allt, Bäst värde på den största kassan, NY på de nya köpen, och erbjudandets tid
+      const tag = k === 'allt' ? t('Populärast') : p.best ? t('Bäst värde') : p.offer && G.offerOn() ? t('{0} h kvar', Math.max(1, Math.ceil((72 * 3600e3 - (Date.now() - meta.offer)) / 3600e3))) : p.isNew && isNew('kop_' + k) ? t('NY') : null;
+      if (tag) { const tx = r.x + 22 + tw(t(p.name), true), bw0 = tw(tag) + 6; c.fillStyle = C.ink; c.fillRect(tx - 1, y + 3, bw0 + 2, 9); c.fillStyle = p.offer || p.isNew && !p.best ? C.red : C.green; c.fillRect(tx, y + 4, bw0, 7); text(c, tag, tx + 3, y + 5, { color: '#fff' }); }
       text(c, fit(t(p.desc), r.w - 100), r.x + 18, y + 14, { color: C.ink2 });
       const own = p.once && owns(k);
       button(c, r.x + r.w - 74, y + 3, 72, 19, own ? '✓ ' + t('Upplåst') : priceText(k), async () => {
         if (own) return;
         const res = await buy(k);
-        if (res === 'ok') { play('buy'); G.persist(); M.show('reward', { title: t('Tack för köpet!'), lines: [t(p.name), t(p.desc)], icon: p.icon }); }
+        if (res === 'ok') { play('buy'); G.persist(); G.sim?.spawnPets(); G.metaCheck?.(); M.show('reward', { title: t('Tack för köpet!'), lines: [t(p.name), t(p.desc)], icon: p.icon }); }
         else if (res === 'web') G.toast(t('Köpen finns i appen'));
         else if (res === 'error') G.toast(t('Köpet gick inte igenom'));
       }, { color: own ? 'yellow' : 'green', disabled: own, big: false, sound: false });
@@ -167,6 +174,61 @@ export function makeMenus(G) {
     ui.unclip(c);
     text(c, t('Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto.'), r.x + (r.w >> 1), r.y + r.h - 8, { align: 'center', color: C.ink2 });
     button(c, r.x, r.y - 20, 80, 14, t('Återställ köp'), async () => { const n = await restore(); G.toast(n === 'web' ? t('Köpen finns i appen') : n === 'error' ? t('Gick inte just nu') : t('Återställt: {0}', n)); }, { color: 'blue', big: false });
+  }
+  // ---- händelsen «Kunskapsön öppnar» (1.4): dagens gåva och dagens uppdrag ----
+  function drawEvent(c) {
+    seen('event');
+    const r = panel(330, 196, t(meta.ev?.namn || EVENT.name));
+    const now = Date.now(), d = eventDay(now), left = eventDaysLeft(now);
+    if (!eventActive(now)) { para(c, t('Händelsen är slut. Tack för att du var med!'), r.x, r.y + 4, r.w, { big: true }); return; }
+    para(c, t('Kunskapsön har öppnat! Varje dag under händelsen finns en gåva och ett uppdrag. Konstskolan och Rymdakademin väntar.'), r.x, r.y, r.w, { color: C.ink2 });
+    text(c, t('Dag {0} av {1} · {2} dagar kvar', d + 1, meta.ev?.dagar || EVENT.dagar, left), r.x, r.y + 24, { big: true, color: C.red });
+    // gåvorna i rad
+    const n = GAVOR.length, cw = Math.floor((r.w - (n - 1) * 3) / n), y = r.y + 36;
+    GAVOR.forEach((kr, i) => {
+      const x = r.x + i * (cw + 3), cur = i === d, got = !!meta.ev?.tog?.[i];
+      nine(c, cur ? 'panel_note' : 'panel_paper', x, y, cw, 40, (cc, X, Y, W, H) => box(cc, X, Y, W, H, cur ? C.note : C.paper, C.ink));
+      text(c, t('Dag {0}', i + 1), x + (cw >> 1), y + 3, { align: 'center', color: C.ink2 });
+      icon(c, i === n - 1 ? 'trophy' : 'gift', x + ((cw - 16) >> 1), y + 11);
+      text(c, fmt(kr), x + (cw >> 1), y + 30, { align: 'center' });
+      if (got) icon(c, 'check', x + cw - 14, y + 26);
+    });
+    const save = G.activeSave();
+    if (giftOpen(now)) button(c, r.x, y + 44, 130, 20, t('Ta emot {0} kr', fmt(GAVOR[Math.min(d, n - 1)])), () => {
+      const kr = takeGift(); if (!kr || !save) return;
+      save.cash += kr; play('gift'); G.persist(); G.st8('handelse_gava');
+      M.show('reward', { title: t(EVENT.name), lines: [t('+{0} kr', fmt(kr))], icon: 'gift' });
+    }, { color: 'green', icon: 'gift', sound: false });
+    else text(c, t('Dagens gåva är hämtad'), r.x, y + 50, { color: C.green });
+    // dagens uppdrag
+    const has = (type) => !!G.sim && [...G.sim.w.rooms.values()].some((q) => q.type === type);
+    const m = mission(G.sim?.S, has, (G.sim?.petIds?.() || []).length > 0, now);
+    const my = y + 70;
+    text(c, t('Dagens uppdrag'), r.x, my, { big: true });
+    if (!m) { text(c, t('Starta en skola för att få dagens uppdrag'), r.x, my + 12, { color: C.ink2 }); return; }
+    text(c, fit(t(m.u.txt, fmt(m.u.n)), r.w - 90), r.x, my + 12, { color: C.ink2 });
+    bar(c, r.x, my + 22, Math.min(160, r.w - 100), m.have / m.u.n, m.klar ? C.green2 : C.gold, 5);
+    text(c, `${fmt(m.have)}/${fmt(m.u.n)}`, r.x + Math.min(160, r.w - 100) + 4, my + 21, { color: C.ink2 });
+    if (m.klar && !m.tagen) button(c, r.x + r.w - 84, my + 6, 84, 20, t('+{0} kr', fmt(MISSION_KR)), () => {
+      const kr = takeMission(); if (!kr || !save) return;
+      save.cash += kr; save.rep = Math.min(100, (save.rep || 0) + 1); play('star'); G.persist(); G.happy('uppdrag'); G.st8('handelse_uppdrag');
+      M.show('reward', { title: t('Uppdraget klart!'), lines: [t('+{0} kr', fmt(kr)), t('+{0} rykte', 1)], icon: 'trophy' });
+    }, { color: 'green', big: false, sound: false });
+    else if (m.tagen) text(c, t('Klart! Nytt uppdrag i morgon.'), r.x + r.w, my + 12, { align: 'right', color: C.green });
+  }
+  G.missionReady = () => { const e = meta.ev; return !!(e?.upp && e.upp.klar && !e.upp.tagen); };
+  // ---- Välkomstpaketet (G2): visas en gång när erbjudandet startar ----
+  function drawOffer(c) {
+    const r = panel(260, 130, t('Välkomstpaketet'));
+    icon(c, 'gift', r.x, r.y);
+    para(c, t('Tack för att du spelar! Ett erbjudande bara för dig: 8 000 kr och katten Smulan, som går runt i alla dina skolor.'), r.x + 20, r.y, r.w - 20, { color: C.ink });
+    text(c, t('Gäller i 72 timmar'), r.x + 20, r.y + 40, { color: C.red });
+    button(c, r.x, r.y + r.h - 22, (r.w >> 1) - 2, 20, priceText('valkommen'), async () => {
+      const res = await buy('valkommen');
+      if (res === 'ok') { play('buy'); G.persist(); G.sim?.spawnPets(); G.metaCheck?.(); M.show('reward', { title: t('Tack för köpet!'), lines: [t('Välkomstpaketet'), t('+{0} kr', fmt(8000))], icon: 'gift' }); }
+      else if (res === 'web') G.toast(t('Köpen finns i appen'));
+    }, { color: 'green', sound: false });
+    button(c, r.x + (r.w >> 1) + 2, r.y + r.h - 22, (r.w >> 1) - 2, 20, t('Inte nu'), M.hide, { color: 'yellow' });
   }
   function drawMore(c) {
     const r = panel(320, 210, t('Fler spel från 8bitcat'));
@@ -250,7 +312,7 @@ export function makeStart(G) {
 
 // ---------- skolkartan (progressionen) ----------
 export function makeMap(G) {
-  const sc = {};
+  const sc = { world: LEVELS[G.lastLevel() ?? 0]?.world || 'stad' };
   music('meny');
   sc.draw = (c, dt, layers) => {
     layers.ui((c2) => {
@@ -258,10 +320,30 @@ export function makeMap(G) {
       // bakgrund: griffeltavla med kritlinjer
       c2.fillStyle = '#24382d'; c2.fillRect(0, 0, W, H);
       c2.fillStyle = '#2f4a3a'; for (let y = 0; y < H; y += 2) c2.fillRect(0, y, W, 1);
-      const r = paperPanel(c2, ui.safeL + 8, 18, W - ui.safeL - ui.safeR - 16, H - 26, t('Skolorna'), () => G.goto(G.prevScene || 'start'));
-      const n = LEVELS.length, cw = Math.floor((r.w - (n - 1) * 4) / n);
-      LEVELS.forEach((L, i) => {
-        const x = r.x + i * (cw + 4), y = r.y + 4, h = r.h - 8;
+      const r0 = paperPanel(c2, ui.safeL + 8, 18, W - ui.safeL - ui.safeR - 16, H - 26, t('Skolorna'), () => G.goto(G.prevScene || 'start'));
+      // världarna (1.4): Skolstaden och Kunskapsön som flikar
+      const tabW = Math.min(150, Math.floor((r0.w + 8) / WORLDS.length) - 2);
+      WORLDS.forEach((Wd, i) => {
+        const x = r0.x - 4 + i * (tabW + 2), on = sc.world === Wd.id;
+        nine(c2, on ? 'tab_on' : 'tab', x, r0.y, tabW, 16, (cc, X, Y, Ww, Hh) => box(cc, X, Y, Ww, Hh, on ? C.gold : C.paper2, C.ink));
+        icon(c2, Wd.icon, x + 2, r0.y);
+        text(c2, t(Wd.name), x + 20, r0.y + 5, { color: C.ink });
+        if (Wd.isNew && isNew('varld_' + Wd.id)) { const s0 = t('NY'), bw0 = tw(s0) + 5, bx = x + tabW - bw0 - 3; c2.fillStyle = C.ink; c2.fillRect(bx - 1, r0.y - 5, bw0 + 2, 9); c2.fillStyle = C.red; c2.fillRect(bx, r0.y - 4, bw0, 7); text(c2, s0, bx + 3, r0.y - 3, { color: '#fff' }); }
+        ui.hit(x, r0.y, tabW, 16, () => { sc.world = Wd.id; if (Wd.isNew) seen('varld_' + Wd.id); play('tap'); });
+      });
+      const r = { x: r0.x, y: r0.y + 18, w: r0.w, h: r0.h - 18 };
+      const world = WORLDS.find((x) => x.id === sc.world) || WORLDS[0];
+      const idxs = world.levels;
+      const n = Math.max(idxs.length, 3), cw = Math.floor((r.w - (n - 1) * 4) / n);
+      // Kunskapsön låst: hur man öppnar den
+      if (world.iap && !G.levelOpen(idxs[0])) {
+        const ix = r.x + idxs.length * (cw + 4);
+        para(c2, t('Kunskapsön öppnas med en stjärna i Kronhöjdens universitet – eller direkt med köpet Kunskapsön.'), ix, r.y + 8, r.x + r.w - ix, { big: true, color: C.ink2 });
+        button(c2, ix, r.y + 56, Math.min(150, r.x + r.w - ix), 22, t('Kunskapsön'), () => G.menus.show('shop', world.iap), { color: 'blue', icon: 'island' });
+      }
+      idxs.forEach((i, col) => {
+        const L = LEVELS[i];
+        const x = r.x + col * (cw + 4), y = r.y + 4, h = r.h - 8;
         const open = G.levelOpen(i), st = G.levelStars(i), save = G.hasSave(i);
         nine(c2, open ? 'panel_note' : 'panel_paper', x, y, cw, h, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, open ? C.note : C.paper2, C.ink));
         text(c2, String(i + 1), x + 4, y + 4, { big: true, color: C.ink2 });

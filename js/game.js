@@ -7,7 +7,11 @@ import { ui, text, tw, para, wrap, fit, button, iconButton, paperPanel, chalkPan
 import { t } from './i18n.js';
 import { play, music } from './sound.js';
 import { owns } from './kop.js';
-import { objImg, charImg, emoteImg, yardImg } from './assets.js';
+import { objImg, charImg, emoteImg, yardImg, iconImg } from './assets.js';
+import { SETS, SET_ORDER, PETS, PET_ORDER, PET_HOW, WORLDS } from './data.js';
+import { meta, saveMeta, isNew, seen, setProgress, setComplete, collect, statueOpen, petOwned, totals, PREST, STEG, prestLage, prestHamta, prestAttHamta } from './meta.js';
+import { gcState, gcShow } from './gamecenter.js';
+import { eventActive, giftOpen } from './handelse.js';
 
 const ROLE_ICON = { teacher: 'teacher', nurse: 'room_nurse', principal: 'room_principal', counselor: 'room_counsel', psychologist: 'room_psych', researcher: 'flask', janitor: 'trash' };
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
@@ -69,7 +73,7 @@ export function makeGame(G) {
   function openPanel(p, tab = null) { st.panel = p; st.tab = tab; st.mode = null; st.ghost = null; st.sel = null; ui.resetScroll(p); play('open'); }
   game.openPanel = openPanel;
   game.startBuild = (type) => startBuild(type);
-  function closePanel() { st.panel = null; }
+  function closePanel() { st.panel = null; game.flushSeen?.(); }
 
   // ---------- bygga rum ----------
   function startBuild(type) {
@@ -120,6 +124,7 @@ export function makeGame(G) {
     sim.float(g.x + g.w / 2 - 0.5, g.y, '-' + fmt(g.chk.cost), '#d9493d');
     play('build');
     try { window.stats8?.h('gard_' + g.yard); } catch { /* ingen statistik */ }
+    meta.yards = (meta.yards || 0) + 1; saveMeta();
     sim.afterBuild(); G.persist();
     st.mode = null; st.ghost = null;
     toast(t('{0} är klar! Eleverna leker här på rasterna.', t(YARD[o.yard].name)));
@@ -178,9 +183,10 @@ export function makeGame(G) {
   function startDecor(key) { st.decor = key; st.mode = 'decor'; st.panel = null; st.cursor = null; }
   function tryDecorAt(tx, ty) {
     const d = DECOR[st.decor];
-    const price = d.iap ? 0 : d.price;
+    const price = d.iap || d.reward ? 0 : d.price;
     if (d.iap && !owns(d.iap)) { G.openShop(d.iap); return; }
-    if (d.iap && [...w.objs.values()].some((o) => o.deco === st.decor)) { toast(t('Finns redan')); play('fel'); return; }
+    if (d.reward && !statueOpen(d.reward)) { openPanel('goals', 'saml'); return; }
+    if ((d.iap || d.reward) && [...w.objs.values()].some((o) => o.deco === st.decor)) { toast(t('Finns redan')); play('fel'); return; }
     if (S.cash < price) { toast(t('Inte tillräckligt med pengar')); play('fel'); return; }
     if (d.room && roomAt(w, tx, ty)?.type !== d.room) { toast(t('Bänkar ställs i ett klassrum')); play('fel'); return; }
     const o = placeDecor(w, st.decor, tx, ty);
@@ -190,7 +196,13 @@ export function makeGame(G) {
     if (d.rep) S.rep = Math.min(100, S.rep + d.rep);
     st.cursor = { x: tx, y: ty, ok: true, life: 0.4 };
     sim.afterBuild(); G.persist();
-    if (d.iap) st.mode = null;
+    if (d.iap || d.reward) st.mode = null;
+    // samlingarna: en ny sak i en samling
+    if (d.set && collect(st.decor)) {
+      const pr = setProgress(d.set);
+      toast(pr.have >= pr.of && !meta.sets[d.set] ? t('{0} är komplett! Hämta belöningen under Mål → Samlingar.', t(SETS[d.set].name)) : t('{0}: {1} av {2}', t(SETS[d.set].name), pr.have, pr.of), 3.4);
+      if (pr.have >= pr.of) { play('star'); st.mode = null; }
+    }
   }
 
   // ---------- markera i världen ----------
@@ -215,7 +227,7 @@ export function makeGame(G) {
     return null;
   }
 
-  const OUT_NAME = { tree: 'Träd', bush: 'Buske', flowerbed: 'Rabatt' };
+  const OUT_NAME = { tree: 'Träd', bush: 'Buske', flowerbed: 'Rabatt', palm: 'Palm', rock: 'Sten', shell_bed: 'Snäckrabatt' };
   // ---------- inmatning ----------
   let drag = null;
   game.pointerDown = (ux, uy) => {
@@ -276,6 +288,7 @@ export function makeGame(G) {
     if (report) { st.report = report; st.panel = null; st.mode = null; play('report'); if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
     G.dayDone?.({ profit: sum.income - sum.salaries });
     G.persist();
+    G.metaCheck?.(); G.offerCheck?.(); st.T = null;
   };
   sim.hooks.onStar = (i) => { st.star = { i, life: 0 }; play('star'); G.onStar(i); G.persist(); };
 
@@ -311,6 +324,9 @@ export function makeGame(G) {
     iconButton(c, R0 - 42, 2, 20, 'bag', () => G.openShop());
     iconButton(c, R0 - 70, 2, 20, sim.paused ? 'play' : 'pause', () => { sim.paused = !sim.paused; });
     iconButton(c, R0 - 92, 2, 20, 'fast', () => { sim.speed = sim.speed >= 3 ? 1 : sim.speed + 1; sim.paused = false; }, { badge: sim.speed + 'x' });
+    // händelsen «Kunskapsön öppnar» (1.4): ön-knappen med prick när dagens gåva väntar
+    if (eventActive()) { iconButton(c, R0 - 118, 2, 20, 'island', () => G.menus.show('event'), { dot: giftOpen() || G.missionReady?.() }); if (isNew('event')) nyBadge(c, R0 - 120, 18); }
+    if (!st.T || sim.t - (st.Tt || 0) > 3) { st.T = totals(G); st.Tt = sim.t; }
     // ---- nästa mål (post-it) ----
     if (!st.mode) {
       const ns = nextStep();
@@ -340,7 +356,7 @@ export function makeGame(G) {
       let x = L0 + Math.floor((R0 - L0 - total) / 2);
       for (const [id, ic, label] of items) {
         const active = st.panel === id;
-        const dot = id === 'research' ? needsResearchDot() : id === 'staff' ? needsStaffDot() : false;
+        const dot = id === 'research' ? needsResearchDot() : id === 'staff' ? needsStaffDot() : id === 'goals' ? (prestAttHamta(st.T) > 0 || SET_ORDER.some((k) => setComplete(k) && !meta.sets[k])) : false;
         button(c, x, y, bw, bh, '', () => (st.panel === id ? closePanel() : openPanel(id, id === 'staff' ? firstRole() : null)), { color: active ? 'green' : 'yellow' });
         // blyertspennan: suddet till vänster (~6 px) och spetsen till höger (~6 px) – ikon och text på en rad mellan dem
         const inner = bw - 14, lw = tw(label), showL = 18 + lw <= inner;
@@ -348,6 +364,7 @@ export function makeGame(G) {
         icon(c, id === 'decor' ? 'heart' : ic, cx0, y + 1 + pr);
         if (showL) text(c, label, cx0 + 18, y + 7 + pr, { color: active ? C.white : C.ink, shadow: active ? '#00000055' : null });
         if (dot) { c.fillStyle = C.ink; c.fillRect(x + bw - 7, y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + bw - 6, y, 5, 5); }
+        else if ((id === 'goals' && (isNew('tab_prest') || isNew('tab_saml'))) || (id === 'build' && L.rooms.some((k) => ROOMS[k].isNew && isNew('rum_' + k)))) nyBadge(c, x + bw - 16, y - 5);
         x += bw + 2;
       }
     }
@@ -433,7 +450,14 @@ export function makeGame(G) {
     if (s.kind === 'agent') {
       const a = sim.agents.get(s.id);
       if (!a) { st.sel = null; return; }
-      if (a.kind === 's') {
+      if (a.kind === 'd') {
+        const P = PETS[a.ref.pet];
+        const inner = paperPanel(c, x, y, w0, 58, null, () => { st.sel = null; });
+        const im = charImg(P.sprite); if (im) c.drawImage(im, 48, 0, 16, 16, inner.x, inner.y - 3, 16, 16);
+        text(c, fit(t(P.name), inner.w - 20), inner.x + 18, inner.y, { big: true });
+        para(c, t(P.desc), inner.x, inner.y + 14, inner.w, { color: C.ink2 });
+        text(c, t('Klappad {0} gånger i den här skolan', S.stats.petted || 0), inner.x, inner.y + 36, { color: C.green });
+      } else if (a.kind === 's') {
         const p = a.ref, r = w.rooms.get(p.cls), teacher = r && S.staff.find((q) => q.room === r.id);
         const mates = (p.friends || []).map((id) => S.students.find((q) => q.id === id)?.name).filter(Boolean);
         const fy = mates.length || p.foe ? 9 : 0;   // en rad för kompisarna
@@ -534,8 +558,8 @@ export function makeGame(G) {
       const half = (inner.w - 2) >> 1, by = inner.y + inner.h - 34;
       button(c, inner.x, by, d.rot ? half : inner.w, 16, t('Flytta'), () => startMove(o), { color: 'blue', sound: 'tap' });
       if (d.rot) button(c, inner.x + half + 2, by, inner.w - half - 2, 16, t('Vrid'), () => turnObj(o), { color: 'blue', sound: false });
-      button(c, inner.x, inner.y + inner.h - 16, inner.w, 16, d.iap ? t('Ta bort') : t('Sälj (+{0} kr)', Math.round(d.price * 0.5)), () => {
-        removeObj(w, o); if (!d.iap) S.cash += Math.round(d.price * 0.5); play('riv'); st.sel = null; sim.afterBuild(); G.persist();
+      button(c, inner.x, inner.y + inner.h - 16, inner.w, 16, d.iap || d.reward ? t('Ta bort') : t('Sälj (+{0} kr)', Math.round(d.price * 0.5)), () => {
+        removeObj(w, o); if (!d.iap && !d.reward) S.cash += Math.round(d.price * 0.5); play('riv'); st.sel = null; sim.afterBuild(); G.persist();
       }, { color: 'red', sound: false });
     }
   }
@@ -557,6 +581,9 @@ export function makeGame(G) {
     ui.unclip(c);
     if (s.max > 0) { const sh = Math.max(10, r.h * r.h / (n * rowH)); c.fillStyle = C.grey; c.fillRect(r.x + r.w + 1, r.y + (r.h - sh) * (s.y / s.max), 2, sh); }
   }
+  // «Nytt»-märket (E6): en liten röd lapp med NY
+  function nyBadge(c, x, y) { const s0 = t('NY'), bw = tw(s0) + 5; c.fillStyle = C.ink; c.fillRect(x - 1, y - 1, bw + 2, 9); c.fillStyle = C.red; c.fillRect(x, y, bw, 7); text(c, s0, x + 3, y + 1, { color: '#fff' }); }
+  game.nyBadge = nyBadge;
   function panelBuild(c, r) {
     const all = ROOM_ORDER;
     const cols = r.w >= 260 ? 3 : 2, cw = Math.floor((r.w - (cols - 1) * 4) / cols), ch = 40;
@@ -586,32 +613,39 @@ export function makeGame(G) {
         nine(c, 'panel_note', x, y, cw, ch, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, allowed ? C.note : C.paper2, '#b8774f'));
         icon(c, def.icon, x + 3, y + 3);
         text(c, fit(t(def.name), cw - 24), x + 21, y + 5, { big: true, color: allowed ? C.ink : C.grey });
+        if (def.isNew && isNew('rum_' + type)) { nyBadge(c, x + cw - 18, y + 2); if (allowed) seenLater('rum_' + type); }
         const minCost = def.base + def.min[0] * def.min[1] * ECON.tilePrice;
         if (allowed) {
           text(c, exists ? t('Finns redan') : t('från {0} kr', fmt(minCost)), x + 21, y + 16, { color: exists ? C.grey : (S.cash >= minCost ? C.green : C.red) });
           para(c, t(def.desc), x + 3, y + 25, cw - 6, { color: C.ink2, lh: 6 });
           if (!exists) ui.hit(x, y, cw, ch, () => startBuild(type));
         } else {
-          icon(c, 'lock', x + cw - 18, y + 3);
-          text(c, t('Senare skola'), x + 21, y + 16, { color: C.grey });
+          if (!def.isNew) icon(c, 'lock', x + cw - 18, y + 3);
+          text(c, def.isNew ? t('Kunskapsön') : t('Senare skola'), x + 21, y + 16, { color: C.grey });
         }
       }
     });
   }
   function panelDecor(c, r) {
-    const keys = DECOR_ORDER.filter((k) => !DECOR[k].iap || true);
+    const keys = DECOR_ORDER;
     const rowH = 22;
     list(c, 'decor', r, rowH, keys.length, (i, y) => {
       const k = keys[i], d = DECOR[k];
-      const locked = d.iap && !owns(d.iap);
+      const locked = (d.iap && !owns(d.iap)) || (d.reward && !statueOpen(d.reward));
       const im = objImg(d.obj);
       if (im) { const sc = Math.min(1, 20 / im.height); c.drawImage(im, r.x, y + 1 + (20 - im.height * sc), Math.round(im.width * sc), Math.round(im.height * sc)); }
-      text(c, t(d.name), r.x + 36, y + 3, { big: true });
+      text(c, fit(t(d.name), r.w - 140), r.x + 36, y + 3, { big: true });
+      if (d.set) { const got = !!meta.samlat[k]; text(c, got ? '✓' : '·', r.x + 36 + Math.min(r.w - 140, tw(t(d.name), true)) + 4, y + 3, { big: true, color: got ? C.green : C.grey }); }
+      if ((d.set || d.reward || k === 'aquarium' || k === 'pet_bed') && isNew('decor_' + k)) { nyBadge(c, r.x + 18, y); seenLater('decor_' + k); }
       text(c, fit(t(d.desc), r.w - 110), r.x + 36, y + 13, { color: C.ink2 });
-      const label = locked ? '' : d.iap ? t('Gratis') : fmt(d.price) + ' kr';
-      button(c, r.x + r.w - 62, y + 2, 60, 17, label, () => (locked ? G.openShop(d.iap) : startDecor(k)), { color: locked ? 'blue' : 'green', icon: locked ? 'lock' : null, big: false });
+      const label = locked ? '' : d.iap || d.reward ? t('Gratis') : fmt(d.price) + ' kr';
+      button(c, r.x + r.w - 62, y + 2, 60, 17, label, () => (locked ? (d.reward ? openPanel('goals', 'saml') : G.openShop(d.iap)) : startDecor(k)), { color: locked ? 'blue' : 'green', icon: locked ? 'lock' : null, big: false });
     });
   }
+  // märken som syns i en öppen ruta räknas som sedda när rutan stängs
+  const seenQ = new Set();
+  function seenLater(k) { seenQ.add(k); }
+  game.flushSeen = () => { for (const k of seenQ) seen(k); seenQ.clear(); };
   function panelStaff(c, r) {
     const roles = L.roles;
     const role = st.tab && roles.includes(st.tab) ? st.tab : roles[0];
@@ -708,7 +742,24 @@ export function makeGame(G) {
       if (a) ui.hit(r.x, y, r.w, 24, () => { closePanel(); st.sel = { kind: 'agent', id: a.id }; centerOn(a.x, a.y); });
     });
   }
-  function panelGoals(c, r) {
+  function panelGoals(c, r0) {
+    // flikar: Mål · Prestationer · Samlingar (1.4)
+    const tabs = [[null, t('Mål'), 'trophy'], ['prest', t('Prestationer'), 'medal'], ['saml', t('Samlingar'), 'album']];
+    const tabW = Math.floor((r0.w + 8) / tabs.length) - 2;
+    if (!st.T || sim.t - st.Tt > 2) { st.T = totals(G); st.Tt = sim.t; }
+    tabs.forEach(([id, label, ic], i) => {
+      const x = r0.x - 4 + i * (tabW + 2), on = (st.tab || null) === id;
+      nine(c, on ? 'tab_on' : 'tab', x, r0.y, tabW, 16, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, on ? C.gold : C.paper2, C.ink));
+      icon(c, ic, x + 2, r0.y);
+      text(c, fit(label, tabW - 22), x + 19, r0.y + 5, { color: C.ink });
+      const dot = id === 'prest' ? prestAttHamta(st.T) > 0 : id === 'saml' ? SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) : false;
+      if (dot) { c.fillStyle = C.ink; c.fillRect(x + tabW - 7, r0.y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + tabW - 6, r0.y, 5, 5); }
+      if (id && isNew('tab_' + id)) { nyBadge(c, x + tabW - 18, r0.y - 5); }
+      ui.hit(x, r0.y, tabW, 16, () => { st.tab = id; ui.resetScroll('goals'); if (id) seen('tab_' + id); });
+    });
+    const r = { x: r0.x, y: r0.y + 20, w: r0.w, h: r0.h - 20 };
+    if (st.tab === 'prest') { panelPrest(c, r); return; }
+    if (st.tab === 'saml') { panelSaml(c, r); return; }
     para(c, t(L.intro), r.x, r.y + 2, r.w, { color: C.ink2 });
     let y = r.y + 26;
     L.goals.forEach((g, i) => {
@@ -723,6 +774,60 @@ export function makeGame(G) {
     const prog = S.stats.terms.length ? S.stats.terms[S.stats.terms.length - 1] : null;
     if (prog) text(c, t('Förra terminen: {0} A, {1} B, {2} C', prog.count.A, prog.count.B, prog.count.C), r.x, y + 12, { color: C.ink2 });
     button(c, r.x, r.y + r.h - 20, 110, 20, t('Alla skolor'), () => G.goto('map'), { color: 'blue', icon: 'trophy' });
+  }
+  // ---- prestationerna (E5): 12 grupper × brons/silver/guld, belöning i kr ----
+  function panelPrest(c, r) {
+    const T = st.T, gc = gcState().available;
+    const lr = { x: r.x, y: r.y, w: r.w, h: r.h - (gc ? 22 : 0) };
+    list(c, 'goals', lr, 26, PREST.length, (i, y) => {
+      const p = PREST[i], l = prestLage(p, T);
+      icon(c, p.icon, r.x, y + 3);
+      text(c, t(p.name), r.x + 18, y + 2, { big: true, color: l.natt === 3 ? C.green : C.ink });
+      for (let k = 0; k < 3; k++) { c.fillStyle = C.ink; c.fillRect(r.x + 18 + tw(t(p.name), true) + 4 + k * 8, y + 2, 7, 7); c.fillStyle = k < l.natt ? ['#c98a4b', '#c4bdb0', '#ffd95c'][k] : C.paper2; c.fillRect(r.x + 19 + tw(t(p.name), true) + 4 + k * 8, y + 3, 5, 5); }
+      const goal = l.nasta ?? p.steg[2], show = p.fmt ? p.fmt(goal) : fmt(goal);
+      text(c, fit(t(p.txt, show), r.w - 100), r.x + 18, y + 13, { color: C.ink2 });
+      bar(c, r.x + 18, y + 21, Math.min(120, r.w - 110), Math.min(1, l.v / goal), l.natt === 3 ? C.green2 : C.gold, 3);
+      if (l.natt > l.hamtat) {
+        button(c, r.x + r.w - 76, y + 3, 74, 19, t('Hämta {0} kr', fmt([400, 1500, 5000][l.hamtat])), () => {
+          const kr = prestHamta(p.id, T); if (!kr) return;
+          S.cash += kr; play('coin'); G.persist(); G.happy('prestation');
+          G.menus.show('reward', { title: t('Prestation: {0}', t(p.name)), lines: [t(STEG[l.hamtat] === 'brons' ? 'Brons' : STEG[l.hamtat] === 'silver' ? 'Silver' : 'Guld'), t('+{0} kr', fmt(kr))], icon: 'medal' });
+          try { window.stats8?.h('prestation_' + p.id + '_' + (l.hamtat + 1)); } catch { /* ingen statistik */ }
+        }, { color: 'green', big: false, sound: false });
+      } else text(c, l.natt === 3 ? t('Klar!') : `${fmt(Math.min(l.v, goal))}/${p.fmt ? p.fmt(goal) : fmt(goal)}`, r.x + r.w - 4, y + 9, { align: 'right', color: l.natt === 3 ? C.green : C.ink2 });
+    });
+    if (gc) button(c, r.x, r.y + r.h - 20, 130, 20, t('Game Center'), () => gcShow('dashboard'), { color: 'blue', icon: 'trophy' });
+  }
+  // ---- samlingarna och skoldjuren (E3) ----
+  function panelSaml(c, r) {
+    const rowH = 44;
+    list(c, 'goals', r, rowH, SET_ORDER.length, (i, y) => {
+      const id = SET_ORDER[i], S0 = SETS[id], pr = setProgress(id), done = pr.have >= pr.of, claimed = !!meta.sets[id];
+      if (done && !claimed) { c.fillStyle = '#fff3a8'; c.fillRect(r.x - 2, y, r.w + 4, rowH - 2); }
+      icon(c, S0.icon, r.x, y + 1);
+      text(c, t(S0.name), r.x + 18, y + 3, { big: true, color: claimed ? C.green : C.ink });
+      text(c, `${pr.have}/${pr.of}`, r.x + 22 + tw(t(S0.name), true), y + 3, { big: true, color: C.ink2 });
+      // sakerna (eller djuren) i rad, med bock eller lås
+      const list0 = S0.pets || S0.items;
+      list0.forEach((k, j) => {
+        const x = r.x + 2 + j * 24, have = S0.pets ? petOwned(k) : !!meta.samlat[k];
+        c.fillStyle = have ? '#d8f0c0' : C.paper2; c.fillRect(x, y + 15, 22, 22);
+        if (S0.pets) { const im = charImg(PETS[k].sprite); if (im) { if (!have) c.globalAlpha = 0.35; c.drawImage(im, 0, 0, 16, 16, x + 3, y + 18, 16, 16); c.globalAlpha = 1; } }
+        else { const im = objImg(DECOR[k].obj); if (im) { const sc = Math.min(1, 20 / im.height, 20 / im.width); if (!have) c.globalAlpha = 0.35; c.drawImage(im, x + 1 + (20 - im.width * sc) / 2, y + 16 + (20 - im.height * sc), im.width * sc, im.height * sc); c.globalAlpha = 1; } }
+        if (have) text(c, '✓', x + 16, y + 16, { color: C.green });
+        ui.hit(x, y + 15, 22, 22, () => toast(S0.pets ? `${t(PETS[k].name)}: ${petOwned(k) ? t(PETS[k].desc) : t(PET_HOW[PETS[k].how.t], PETS[k].how.n)}` : `${t(DECOR[k].name)} – ${have ? t('samlad') : t('köp i Inred och ställ ut')}`));
+      });
+      const reward = t('{0} kr + {1}', fmt(S0.kr), t(DECOR[S0.statue].name));
+      const rx = r.x + 2 + list0.length * 24 + 4;
+      if (claimed) text(c, fit(t('Belöning hämtad: {0}', t(DECOR[S0.statue].name)), r.x + r.w - rx), rx, y + 22, { color: C.green });
+      else if (done) button(c, rx, y + 17, Math.min(150, r.x + r.w - rx), 20, t('Hämta: {0}', reward), () => {
+        meta.sets[id] = true; saveMeta(); S.cash += S0.kr; S.rep = Math.min(100, S.rep + 2); play('star'); G.persist(); G.happy('samling');
+        G.menus.show('reward', { title: t('{0} är komplett!', t(S0.name)), lines: [t('+{0} kr', fmt(S0.kr)), t('{0} finns nu gratis i Inred', t(DECOR[S0.statue].name))], icon: 'album' });
+        try { window.stats8?.h('samling_' + id); } catch { /* ingen statistik */ }
+        G.metaCheck?.(); st.T = null;
+      }, { color: 'green', big: false, sound: false });
+      else para(c, t('Belöning: {0}', reward), rx, y + 18, r.x + r.w - rx, { color: C.ink2 });
+    });
   }
 
   // ---- händelsekortet (ett val mitt i terminen) ----

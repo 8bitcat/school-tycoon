@@ -22,6 +22,7 @@ export function makeWorld(level, saved) {
   w.ey = by + bh - 1;                  // ingångens ruta (nedersta raden inne)
   w.street = H - STREET_ROWS;          // trottoarens rad; under den trottoarkant och väg
   w.lecture = !!STAGES[level.stage || 'lag']?.lecture;   // universitetet: föreläsningssalar i stället för klassrum
+  w.ground = level.ground || 'grass';   // Kunskapsön: sand i stället för gräs
   if (saved) {
     w.nextId = saved.nextId;
     for (const r of saved.rooms) addRoomRaw(w, r);
@@ -69,7 +70,7 @@ export function floorAt(w, x, y) {
   // ute: gång från ingången rakt ner, och en gård framför
   if (Math.abs(x - w.ex) <= 1 && y > w.by + w.bh - 1) return 'paving';
   if (y >= w.by + w.bh && y <= w.by + w.bh + 1 && x >= w.bx - 1 && x <= w.bx + w.bw) return 'paving';
-  return 'grass';
+  return w.ground;
 }
 
 // ---------- gå ----------
@@ -327,6 +328,17 @@ function spotsFor(w, o) {
     }
     case 'water_fountain': front('drink'); break;
     case 'beanbag': add(o.x, o.y, 'sit', 'down', o.room ? 'patient2' : 'sitbench'); break;
+    // Kunskapsön (1.4): musik, bild och rymd – eleverna besöker rummen på rasterna (VISIT i data.js)
+    case 'piano': add(o.x, o.y + 1, 'sit', 'up', 'jam'); add(o.x + 1, o.y + 1, 'stand', 'up', 'jam'); break;
+    case 'drum_kit': add(o.x, o.y + 1, 'stand', 'up', 'jam'); add(o.x + 1, o.y + 1, 'stand', 'up', 'jam'); break;
+    case 'music_stand': case 'guitar_stand': case 'jukebox': front(o.room && w.rooms.get(o.room)?.type === 'music' ? 'jam' : 'admire'); break;
+    case 'easel': case 'pottery_wheel': front(o.room && w.rooms.get(o.room)?.type === 'art' ? 'paint' : 'admire'); break;
+    case 'art_table': add(o.x, o.y + 1, 'stand', 'up', 'paint'); add(o.x + 1, o.y + 1, 'stand', 'up', 'paint'); break;
+    case 'telescope': case 'orrery': front(o.room && w.rooms.get(o.room)?.type === 'observatory' ? 'stargaze' : 'admire'); break;
+    case 'space_console': add(o.x, o.y + 1, 'stand', 'up', 'stargaze'); add(o.x + 1, o.y + 1, 'stand', 'up', 'stargaze'); break;
+    case 'pet_bed': add(o.x, o.y, 'lie', 'down', 'petbed'); break;
+    case 'aquarium': add(o.x, o.y + 1, 'stand', 'up', 'admire'); add(o.x + 1, o.y + 1, 'stand', 'up', 'admire'); break;
+    case 'sculpture': case 'astronaut_statue': case 'rocket_model': case 'golden_note': case 'golden_brush': case 'golden_rocket': case 'golden_paw': if (o.deco) front('admire'); break;
     default: break;
   }
   // lekplatser: en plats per lekare (slot = vilken roll i leken)
@@ -443,6 +455,31 @@ function furnish(w, r) {
       put('plant', x1, y0); windows();
       break;
     }
+    case 'music': {
+      put('piano', x0, y0, 2, 1) || fill('piano', tiles, 2, 1, 1);
+      put('drum_kit', x1 - 1, y0, 2, 1) || fill('drum_kit', tiles.slice(r.w), 2, 1, 1);
+      const st = []; for (let y = y0 + 2; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) st.push([x, y]);
+      fill('music_stand', st, 1, 1, Math.max(1, Math.floor(r.w * r.h / 9)));
+      put('guitar_stand', x1, y1) || put('guitar_stand', x0, y1);
+      wallPut('music_poster', x0 + 2) || wallPut('music_poster', x0 + 1); windows();
+      break;
+    }
+    case 'art': {
+      const tabs = []; for (let y = y0 + 1; y <= y1; y += 2) for (let x = x0; x < x1; x += 3) tabs.push([x, y]);
+      fill('art_table', tabs, 2, 1, Math.max(1, Math.floor(r.w * r.h / 12)));
+      put('easel', x1, y0) || fill('easel', corners, 1, 1, 1);
+      put('pottery_wheel', x0, y1) || put('pottery_wheel', x1, y1);
+      wallPut('painting_sun', x0 + 1) || wallPut('painting_sun', x0); windows();
+      break;
+    }
+    case 'observatory': {
+      put('telescope', x0 + 1, y0) || fill('telescope', tiles, 1, 1, 1);
+      if (r.w >= 6) put('telescope', x1 - 1, y0);
+      put('space_console', x0, y1, 2, 1) || fill('space_console', tiles.slice(r.w), 2, 1, 1);
+      put('orrery', x1, y1) || put('orrery', x1, y0 + 1);
+      wallPut('star_map', x0 + 2, 2) || wallPut('star_map', x0 + 1, 2);
+      break;
+    }
     case 'library': {
       const shelves = []; for (let x = x0; x <= x1; x++) if ((x - x0) % 3 !== 2) shelves.push([x, y0]);
       fill('bookshelf_tall', shelves, 1, 1, Math.max(2, r.w - 2));
@@ -470,7 +507,8 @@ function outdoorDecor(w, level) {
     if (Math.abs(x - w.ex) <= 2) continue;
     if (y >= w.by + w.bh + 3 && x >= w.bx - 3 && x < w.bx + w.bw + 2) continue;   // skolgården hålls fri
     const k = rnd();
-    if (k < 0.35) add('tree', x, y, 2, 2); else if (k < 0.7) add('bush', x, y, 1, 1); else add('flowerbed', x, y, 1, 1);
+    const isl = w.ground === 'sand';   // Kunskapsön: palmer, stenar och snäckrabatter
+    if (k < 0.35) add(isl ? 'palm' : 'tree', x, y, 2, 2); else if (k < 0.7) add(isl ? 'rock' : 'bush', x, y, 1, 1); else add(isl ? 'shell_bed' : 'flowerbed', x, y, 1, 1);
   }
 }
 

@@ -42,8 +42,14 @@ export const ROOMS = {
   lab: { name: 'Labbet', icon: 'room_lab', floor: 'lab', wall: 'wall_lab', min: [4, 4], max: [8, 7], base: 2600, staff: 'researcher', color: '#6cc05a', desc: 'Forskarna tar fram nya botemedel och bättre undervisning.' },
   cafe: { name: 'Matsalen', icon: 'room_cafe', floor: 'checker', wall: 'wall_cafe', min: [5, 4], max: [10, 8], base: 2400, staff: null, color: '#d9493d', desc: 'Lunch! Mätta elever trivs och orkar lära sig mer.' },
   library: { name: 'Biblioteket', icon: 'room_library', floor: 'carpet_blue', wall: 'wall_library', min: [4, 4], max: [9, 7], base: 2000, staff: null, color: '#3e8f4a', desc: 'Eleverna läser på rasterna. Hela skolan lär sig lite snabbare.' },
+  // Kunskapsön (1.4): rum utan personal som eleverna besöker på rasterna
+  music: { name: 'Musiksalen', icon: 'room_music', floor: 'parquet', wall: 'wall_music', min: [4, 4], max: [9, 7], base: 2400, staff: null, color: '#8d5ba8', isNew: true, desc: 'Eleverna spelar och sjunger på rasterna: gladare elever i hela skolan.' },
+  art: { name: 'Bildsalen', icon: 'room_art', floor: 'paint', wall: 'wall_art', min: [4, 4], max: [9, 7], base: 2200, staff: null, color: '#f2b33d', isNew: true, desc: 'Eleverna målar och drejar på rasterna. Kreativa elever lär sig snabbare.' },
+  observatory: { name: 'Observatoriet', icon: 'room_observatory', floor: 'starfloor', wall: 'wall_observatory', min: [4, 4], max: [8, 7], base: 3200, staff: null, color: '#2c4a8a', isNew: true, desc: 'Teleskop och planeter: labbet forskar snabbare och ryktet växer.' },
 };
-export const ROOM_ORDER = ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'];
+export const ROOM_ORDER = ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art', 'observatory'];
+// rasternas besöksrum: hur mycket ett besök ger (trivsel) och vilket slags platser (spots) rummet har
+export const VISIT = { music: { use: 'jam', happy: 4, wait: 14 }, art: { use: 'paint', happy: 3, wait: 16 }, observatory: { use: 'stargaze', happy: 3, wait: 12 } };
 
 // ---------- inredning (Inred-menyn): ställs i korridoren eller i ett rum ----------
 // decor: trivsel/lärande runt saken. wall: hängs på en väggrad. room: får bara stå i den rumstypen.
@@ -68,8 +74,49 @@ export const DECOR = {
   painting_calm: { name: 'Tavla', obj: 'painting_calm', price: 120, decor: 2, wall: true, desc: 'Lugnande konst.' },
   diploma: { name: 'Diplom', obj: 'diploma', price: 100, decor: 1, wall: true, desc: 'Skolans utmärkelser.' },
   golden_apple: { name: 'Guldäpplet', obj: 'golden_apple', price: 0, decor: 6, rep: 2, iap: 'starter', desc: 'Startpaketets staty: +trivsel och +rykte.' },
+  // Kunskapsön (1.4): samlarsaker (samlingar i js/samlingar.js) och guldstatyerna som samlingarna ger
+  jukebox: { name: 'Jukebox', obj: 'jukebox', price: 520, decor: 3, set: 'musik', desc: 'Rastens hitlista. Del av Musiksamlingen.' },
+  guitar_stand: { name: 'Gitarr', obj: 'guitar_stand', price: 240, decor: 2, set: 'musik', desc: 'Någon spelar alltid samma tre ackord. Musiksamlingen.' },
+  music_stand: { name: 'Notställ', obj: 'music_stand', price: 120, decor: 1, set: 'musik', desc: 'Noter till skolans egen sång. Musiksamlingen.' },
+  drum_kit: { name: 'Trumset', obj: 'drum_kit', price: 680, decor: 3, w: 2, set: 'musik', desc: 'Bom-tschack! Musiksamlingen.' },
+  easel: { name: 'Staffli', obj: 'easel', price: 200, decor: 2, set: 'konst', desc: 'En glad målning på gång. Konstsamlingen.' },
+  pottery_wheel: { name: 'Drejskiva', obj: 'pottery_wheel', price: 300, decor: 2, set: 'konst', desc: 'Lerkrukor i alla former. Konstsamlingen.' },
+  sculpture: { name: 'Skulptur', obj: 'sculpture', price: 420, decor: 3, set: 'konst', desc: 'Ingen vet vad den föreställer. Konstsamlingen.' },
+  painting_sun: { name: 'Solrosmålning', obj: 'painting_sun', price: 160, decor: 2, wall: true, set: 'konst', desc: 'Solrosor i guldram. Konstsamlingen.' },
+  telescope: { name: 'Teleskop', obj: 'telescope', price: 650, decor: 2, learn: 0.02, set: 'rymd', desc: 'Månens kratrar på nära håll. Rymdsamlingen.' },
+  orrery: { name: 'Planetmodell', obj: 'orrery', price: 480, decor: 2, learn: 0.02, set: 'rymd', desc: 'Planeterna snurrar runt solen. Rymdsamlingen.' },
+  rocket_model: { name: 'Raketmodell', obj: 'rocket_model', price: 520, decor: 2, set: 'rymd', desc: '3 … 2 … 1 … Rymdsamlingen.' },
+  astronaut_statue: { name: 'Astronautstaty', obj: 'astronaut_statue', price: 700, decor: 3, rep: 1, set: 'rymd', desc: 'Ett litet steg för en elev. Rymdsamlingen.' },
+  aquarium: { name: 'Akvarium', obj: 'aquarium', price: 800, decor: 4, w: 2, desc: 'Fiskarna lugnar hela korridoren.' },
+  pet_bed: { name: 'Djurbädd', obj: 'pet_bed', price: 90, decor: 1, desc: 'Skoldjuren sover gärna här.' },
+  golden_note: { name: 'Guldnoten', obj: 'golden_note', price: 0, decor: 6, rep: 2, reward: 'musik', desc: 'Belöning för Musiksamlingen: +trivsel och +rykte.' },
+  golden_brush: { name: 'Guldpenseln', obj: 'golden_brush', price: 0, decor: 6, rep: 2, reward: 'konst', desc: 'Belöning för Konstsamlingen: +trivsel och +rykte.' },
+  golden_rocket: { name: 'Guldraketen', obj: 'golden_rocket', price: 0, decor: 6, rep: 2, reward: 'rymd', desc: 'Belöning för Rymdsamlingen: +trivsel och +rykte.' },
+  golden_paw: { name: 'Guldtassen', obj: 'golden_paw', price: 0, decor: 6, rep: 2, reward: 'djur', desc: 'Belöning för alla fyra skoldjuren: +trivsel och +rykte.' },
 };
-export const DECOR_ORDER = ['desk', 'plant', 'bench', 'trash_bin', 'water_fountain', 'vending', 'locker_red', 'locker_blue', 'locker_green', 'bookshelf_tall', 'globe', 'floor_lamp', 'beanbag', 'trophy_case', 'noticeboard', 'clock', 'painting_calm', 'diploma', 'golden_apple'];
+export const DECOR_ORDER = ['desk', 'plant', 'bench', 'trash_bin', 'water_fountain', 'vending', 'locker_red', 'locker_blue', 'locker_green', 'bookshelf_tall', 'globe', 'floor_lamp', 'beanbag', 'trophy_case', 'noticeboard', 'clock', 'painting_calm', 'diploma', 'aquarium', 'pet_bed',
+  'jukebox', 'guitar_stand', 'music_stand', 'drum_kit', 'easel', 'pottery_wheel', 'sculpture', 'painting_sun', 'telescope', 'orrery', 'rocket_model', 'astronaut_statue',
+  'golden_apple', 'golden_note', 'golden_brush', 'golden_rocket', 'golden_paw'];
+
+// ---------- samlingar (1.4): placera alla saker i en samling (i vilken skola som helst) → belöning ----------
+// djur-samlingen är skoldjuren (js/samlingar.js). kr och rep ges en gång; statyn blir gratis i Inred i alla skolor.
+export const SETS = {
+  musik: { name: 'Musiksamlingen', icon: 'room_music', items: ['jukebox', 'guitar_stand', 'music_stand', 'drum_kit'], kr: 3000, statue: 'golden_note' },
+  konst: { name: 'Konstsamlingen', icon: 'room_art', items: ['easel', 'pottery_wheel', 'sculpture', 'painting_sun'], kr: 3000, statue: 'golden_brush' },
+  rymd: { name: 'Rymdsamlingen', icon: 'rocket', items: ['telescope', 'orrery', 'rocket_model', 'astronaut_statue'], kr: 5000, statue: 'golden_rocket' },
+  djur: { name: 'Skoldjuren', icon: 'paw', pets: ['cat', 'rabbit', 'dog', 'turtle'], kr: 5000, statue: 'golden_paw' },
+};
+export const SET_ORDER = ['musik', 'konst', 'rymd', 'djur'];
+// ---------- skoldjuren (1.4): går runt i skolan och på gården, eleverna klappar dem (+trivsel) ----------
+// how: vad som låser upp djuret (eller köpet Skoldjurspaketet). Ett upplåst djur finns i alla skolor.
+export const PETS = {
+  cat: { name: 'Katten Smulan', sprite: 'pet_cat', speed: 0.9, how: { t: 'starsTotal', n: 6 }, desc: 'Sover helst i solen i korridoren.' },
+  rabbit: { name: 'Kaninen Nuppe', sprite: 'pet_rabbit', speed: 1.1, how: { t: 'setDone', n: 1 }, desc: 'Hoppar runt och äter upp suddgummin.' },
+  dog: { name: 'Hunden Tass', sprite: 'pet_dog', speed: 1.2, how: { t: 'levelStar', level: 5 }, desc: 'Vill alltid vara med och leka på rasten.' },
+  turtle: { name: 'Sköldpaddan Turbo', sprite: 'pet_turtle', speed: 0.35, how: { t: 'levelStars', level: 6, n: 2 }, desc: 'Världens långsammaste skolmaskot.' },
+};
+export const PET_ORDER = ['cat', 'rabbit', 'dog', 'turtle'];
+export const PET_HOW = { starsTotal: '{0} stjärnor totalt', setDone: 'Klara en samling', levelStar: 'En stjärna i Konstskolan Färgklick', levelStars: '{0} stjärnor i Rymdakademin Polstjärnan' };
 
 // ---------- skolgården (Bygg-menyn, utomhus) ----------
 // Lekplatser är ytor på marken (blockerar inte), med platser (slots) där eleverna leker på rasterna.
@@ -162,6 +209,10 @@ export const CONDITIONS = {
   giggle: { name: 'Fnissattack', icon: 'c_giggle', role: 'principal', research: 'cure_giggle', pen: 0.6, time: 35, lvl: 4, desc: 'Kan inte sluta fnissa.' },
   homesick: { name: 'Hemlängtan', icon: 'c_homesick', role: 'counselor', pen: 0.5, time: 40, lvl: 4, desc: 'Saknar katten där hemma.' },
   late: { name: 'Sen-sjuka', icon: 'c_late', role: 'principal', research: 'cure_late', pen: 0.4, time: 30, lvl: 4, desc: 'Kommer alltid tio minuter för sent.' },
+  // Kunskapsön (1.4)
+  stagefright: { name: 'Scenskräck', icon: 'c_stagefright', role: 'counselor', pen: 0.5, time: 35, lvl: 6, desc: 'Blir knäsvag så fort någon säger «redovisning».' },
+  inky: { name: 'Bläckfingrar', icon: 'c_inky', role: 'nurse', pen: 0.3, time: 20, lvl: 6, desc: 'Har målat sig blå upp till armbågarna.' },
+  spacey: { name: 'Rymdsnurr', icon: 'c_spacey', role: 'psychologist', research: 'cure_spacey', pen: 0.6, time: 40, lvl: 7, desc: 'Har tittat för länge i teleskopet och snurrar.' },
 };
 export const ROLE_ROOM = { nurse: 'nurse', principal: 'principal', counselor: 'counsel', psychologist: 'psych', teacher: 'class', researcher: 'lab' };
 
@@ -179,8 +230,12 @@ export const RESEARCH = {
   learn2: { name: 'Flippat klassrum', kind: 'learn', val: 0.1, pts: 2200, lvl: 4, desc: '+10 % lärande i alla klassrum.' },
   prevent1: { name: 'Hälsovecka', kind: 'prevent', val: 0.25, pts: 1800, lvl: 4, desc: '25 % färre krämpor.' },
   learn3: { name: 'Framtidens skola', kind: 'learn', val: 0.12, pts: 3200, lvl: 5, desc: '+12 % lärande i alla klassrum.' },
+  happy2: { name: 'Kulturvecka', kind: 'happy', val: 0.06, pts: 1800, lvl: 6, desc: '+trivsel för alla elever.' },
+  prevent2: { name: 'Vilostunder', kind: 'prevent', val: 0.2, pts: 2600, lvl: 6, desc: '20 % färre krämpor.' },
+  cure_spacey: { name: 'Snurrstopparen', kind: 'cure', cond: 'spacey', pts: 1500, lvl: 7, desc: 'Bot mot Rymdsnurr (skolpsykologen).' },
+  learn4: { name: 'Stjärnkikarlektioner', kind: 'learn', val: 0.1, pts: 3600, lvl: 7, desc: '+10 % lärande i alla klassrum.' },
 };
-export const RESEARCH_ORDER = ['cure_screen', 'cure_forget', 'cure1', 'learn1', 'happy1', 'cure_yawn', 'cure_giggle', 'cure_late', 'prevent1', 'learn2', 'learn3'];
+export const RESEARCH_ORDER = ['cure_screen', 'cure_forget', 'cure1', 'learn1', 'happy1', 'cure_yawn', 'cure_giggle', 'cure_late', 'prevent1', 'learn2', 'learn3', 'happy2', 'cure_spacey', 'prevent2', 'learn4'];
 
 // ---------- betyg ----------
 export const GRADES = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -227,6 +282,26 @@ export const LEVELS = [
     intro: 'Universitetet! Bygg föreläsningssalar och anställ professorer. Allt ska vara A!',
     goals: [{ t: 'aTerm', n: 30 }, { t: 'rep', n: 90 }, { t: 'research', n: 8 }],
   },
+  // ---------- Kunskapsön (1.4): en ny värld med två skolor, svårare än staden ----------
+  {
+    id: 'fargklick', world: 'on', name: 'Konstskolan Färgklick', stage: 'gym', cash: 28000, size: [36, 22], out: 5, rep: 35, ground: 'sand',
+    rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
+    conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 6),
+    intro: 'Välkommen till Kunskapsön! Konstskolans elever vill måla och spela. Bygg Musiksalen och Bildsalen.',
+    goals: [{ t: 'aTerm', n: 22 }, { t: 'culture', n: 300 }, { t: 'rep', n: 85 }],
+  },
+  {
+    id: 'polstjarnan', world: 'on', name: 'Rymdakademin Polstjärnan', stage: 'uni', cash: 36000, size: [40, 24], out: 5, rep: 40, ground: 'sand',
+    rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art', 'observatory'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
+    conds: Object.keys(CONDITIONS),
+    intro: 'Rymdakademin på öns topp. Bygg Observatoriet, forska fram Snurrstopparen och ge studenterna toppbetyg!',
+    goals: [{ t: 'aTerm', n: 36 }, { t: 'research', n: 10 }, { t: 'students', n: 100 }],
+  },
+];
+// världarna på skolkartan. Kunskapsön öppnas med en stjärna i Kronhöjden eller köpet Kunskapsön.
+export const WORLDS = [
+  { id: 'stad', name: 'Skolstaden', icon: 'trophy', levels: [0, 1, 2, 3, 4] },
+  { id: 'on', name: 'Kunskapsön', icon: 'island', levels: [5, 6], iap: 'kunskapson', isNew: true },
 ];
 export const GOAL_TEXT = {
   aTerm: '{0} A på en termin',
@@ -235,4 +310,5 @@ export const GOAL_TEXT = {
   cured: 'Hjälp {0} elever med krämpor',
   students: '{0} elever i skolan',
   research: 'Forska fram {0} saker',
+  culture: '{0} besök i Musik- och Bildsalen',
 };

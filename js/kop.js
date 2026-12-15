@@ -2,6 +2,7 @@
 // Det köpta sparas för sig (schooltycoon.kop), inte i sparfilen, så att «Börja om» aldrig tar bort ett köp.
 // Skolkassorna och startpaketets pengar går till skolan som spelas just nu (eller nästa nya spel, om ingen finns).
 // Inget köp låser progressionen: allt går att klara utan att betala, köpen gör det bara snabbare.
+import { petUnlock } from './meta.js';
 export const KOP_KEY = 'schooltycoon.kop';
 
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
@@ -13,8 +14,13 @@ export const PRODUCTS = {
   kassa1: { usd: '$1.99', cash: 5000, name: 'Liten skolkassa', desc: '5 000 kr i skolkassan', icon: 'coin' },
   kassa2: { usd: '$3.99', cash: 15000, name: 'Skolkassa', desc: '15 000 kr i skolkassan', icon: 'coin' },
   kassa3: { usd: '$9.99', cash: 50000, name: 'Kommunens bidrag', desc: '50 000 kr i skolkassan', icon: 'bag' },
+  // Kunskapsön (1.4): samma prisnivåer som butiken; köpen som redan är ute har kvar sina priser
+  kunskapson: { once: true, usd: '$3.99', cash: 10000, isNew: true, name: 'Kunskapsön', desc: 'Öppna Kunskapsöns två skolor direkt + 10 000 kr i skolkassan', icon: 'island' },
+  djurpaket: { once: true, usd: '$1.99', pets: ['cat', 'rabbit', 'dog', 'turtle'], isNew: true, name: 'Skoldjurspaketet', desc: 'Alla fyra skoldjuren direkt: katt, kanin, hund och sköldpadda', icon: 'paw' },
+  valkommen: { once: true, usd: '$0.99', cash: 8000, pets: ['cat'], offer: true, name: 'Välkomstpaketet', desc: '8 000 kr och katten Smulan – bara i 72 timmar', icon: 'gift' },
+  kassa4: { usd: '$19.99', cash: 200000, best: true, isNew: true, name: 'Statsbudgeten', desc: '200 000 kr i skolkassan – bäst värde', icon: 'bag' },
 };
-export const ORDER = ['allt', 'starter', 'research', 'recruit', 'kassa1', 'kassa2', 'kassa3'];
+export const ORDER = ['valkommen', 'allt', 'kunskapson', 'djurpaket', 'starter', 'research', 'recruit', 'kassa1', 'kassa2', 'kassa3', 'kassa4'];
 
 function read() {
   try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [], cash: k.cash || 0 }; } catch { return { own: {}, tx: [], cash: 0 }; }
@@ -40,6 +46,7 @@ export function grantProduct(k) {
   if (!p) return false;
   if (p.once && kop.own[k]) return false;
   if (p.once) kop.own[k] = true;
+  for (const id of p.pets || []) petUnlock(id);
   if (p.cash) {
     const s = getSave();
     if (s) { s.cash += p.cash; saveNow(); } else kop.cash += p.cash;

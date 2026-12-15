@@ -2,7 +2,7 @@
 // Allt som sparas ligger i S (sparfilen). Figurernas positioner (agents) räknas fram igen vid start.
 import {
   DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, FIRST, LAST, STUDENT_SPRITES, applyStage,
-  CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD,
+  CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD, VISIT, PETS,
 } from './data.js';
 import { makeLife } from './life.js';
 import { makeEvents } from './events.js';
@@ -338,6 +338,8 @@ export function makeSim(S, hooks = {}) {
     }
     // snackautomaten lockar före leken (annars hinner ingen köpa när det finns en skolgård)
     if (!a.bought && rnd() < 0.35 && goSpot(a, allSpots('vend'), 'vend')) { a.bought = true; return; }
+    // Kunskapsön: Musiksalen, Bildsalen och Observatoriet lockar på rasterna (en gång per rast)
+    if (!a.visited && rnd() < 0.4 && goVisit(a)) { a.visited = true; return; }
     if (per.to - S.min > trip + 2) {
       const play = allSpots('play').filter((s) => !s.taken);
       if (play.length && rnd() < 0.7 && goPlay(a)) { a.run = 2; return; }
@@ -352,6 +354,14 @@ export function makeSim(S, hooks = {}) {
     if (k < 0.6 && goSpot(a, allSpots('sitbench'), 'bench')) return;
     wander(a);
   }
+  // ett av besöksrummen (VISIT i data.js), slumpvis bland dem som har lediga platser
+  function goVisit(a) {
+    const opts = Object.entries(VISIT).map(([type, v]) => ({ v, sp: spotsIn(roomsOf(w, type), v.use).filter((q) => !q.taken) })).filter((o) => o.sp.length);
+    if (!opts.length) return false;
+    const o = pick(opts);
+    return goSpot(a, o.sp, o.v.use);
+  }
+  const VISIT_USE = Object.fromEntries(Object.values(VISIT).map((v) => [v.use, v]));
   function firstInQueue(a, r) {
     const q = [...sim.agents.values()].filter((b) => b.task && b.task.room === r.id && b.task.state === 'queue').sort((p, q2) => (p.ref.cond?.since || 0) - (q2.ref.cond?.since || 0) || p.ref.id - q2.ref.id);
     return q[0] === a;
@@ -426,7 +436,7 @@ export function makeSim(S, hooks = {}) {
   // ---------- rörelse ----------
   function moveAgent(a, dm) {
     if (!a.path || !a.path.length) return true;
-    let budget = a.bike ? WALK * dm * 3.2 : WALK * dm * (a.kind === 'p' ? 1 + fx(a.ref, 'speed') * 0.5 : 1) * (a.run === 2 ? 2.4 : a.run ? 1.5 : 1) * (outside(a.x, a.y) ? 1.4 : 1) * (a.kind === 's' && (sim.rast || a.run === 2) ? RUSH : 1) * (Math.round(a.y) === w.street ? 2.2 : 1);
+    let budget = a.bike ? WALK * dm * 3.2 : WALK * dm * (a.kind === 'p' ? 1 + fx(a.ref, 'speed') * 0.5 : 1) * (a.run === 2 ? 2.4 : a.run ? 1.5 : 1) * (outside(a.x, a.y) ? 1.4 : 1) * (a.kind === 's' && (sim.rast || a.run === 2) ? RUSH : 1) * (Math.round(a.y) === w.street ? 2.2 : 1) * (a.kind === 'd' ? a.speed : 1);
     while (budget > 0 && a.path.length) {
       const [tx, ty] = a.path[0];
       // vägen kan ha blivit blockerad (nytt rum): räkna om
@@ -456,6 +466,8 @@ export function makeSim(S, hooks = {}) {
     if (a.goal === 'eat') { a.wait = 25; }
     if (a.goal === 'read') { a.wait = 20; }
     if (a.goal === 'bench') { a.wait = 15; }
+    if (VISIT_USE[a.goal]) { const v = VISIT_USE[a.goal]; a.wait = v.wait; if (a.ref.happy != null) a.ref.happy = clamp(a.ref.happy + v.happy, 0, 100); if (a.goal !== 'stargaze') S.stats.culture = (S.stats.culture || 0) + 1; else S.stats.stars = (S.stats.stars || 0) + 1; }
+    if (a.kind === 'd') { a.wait = 5 + rnd() * 14; if (!a.spot) a.pose = rnd() < 0.6 ? 'sit' : 'stand'; petted(a); }
     if (a.goal === 'wander' || a.goal === 'queue') { a.wait = 4 + rnd() * 10; }
     if (a.goal === 'play' || a.goal === 'out' || a.goal === 'duty') { const per = periodAt(S.min); a.wait = Math.max(3, per.to - S.min - (a.kind === 's' ? backIn(a, a.ref) : 10)); if (a.goal === 'out') a.wait = Math.min(a.wait, 6 + rnd() * 8); }
     a.run = false;
@@ -489,7 +501,7 @@ export function makeSim(S, hooks = {}) {
     const per = periodAt(S.min);
     if (lastPeriod !== per.kind + per.from) {
       const was = lastPeriod; lastPeriod = per.kind + per.from;
-      if (was !== null && (per.kind === 'lesson' || per.kind === 'break' || per.kind === 'lunch' || per.kind === 'home')) { sound('bell'); sim.life?.bell(per); for (const ag of sim.agents.values()) ag.bought = false; }
+      if (was !== null && (per.kind === 'lesson' || per.kind === 'break' || per.kind === 'lunch' || per.kind === 'home')) { sound('bell'); sim.life?.bell(per); for (const ag of sim.agents.values()) { ag.bought = false; ag.visited = false; } }
       // nytt pass: alla tänker om direkt (även de som är på väg någonstans)
       const keep = new Set(['home', 'patient', 'toilet', 'clean']);
       for (const a of sim.agents.values()) {
@@ -518,7 +530,7 @@ export function makeSim(S, hooks = {}) {
 
   function tickAgents(dm, per) {
     for (const a of [...sim.agents.values()]) {
-      if (a.kind === 's') {
+      if (a.kind === 'd') { /* skoldjur: inga behov */ } else if (a.kind === 's') {
         const st = a.ref;
         st.toilet += dm * 0.0016;
         if (a.goal === 'toilet' && !a.path) st.toilet = Math.max(0, st.toilet - dm * 0.05);
@@ -547,7 +559,7 @@ export function makeSim(S, hooks = {}) {
       a.think -= dm;
       if (a.think > 0 && a.goal) continue;
       a.think = 8 + rnd() * 6;
-      if (a.kind === 's') decideStudent(a, per); else decideStaff(a, per);
+      if (a.kind === 's') decideStudent(a, per); else if (a.kind === 'd') decidePet(a, per); else decideStaff(a, per);
     }
   }
   function releaseSpotIfTransient(a) { if (a.spot && !['desk', 'teach', 'treat', 'research'].includes(a.goal)) releaseSpot(a); if (a.goal === 'food' && a.ref) a.ref.ate = true; if (a.goal === 'eat' && a.ref) a.ref.full = true; }
@@ -585,6 +597,7 @@ export function makeSim(S, hooks = {}) {
     const deco = items.filter((o) => o.deco).reduce((s, o) => s + (DECOR[o.deco].learn || 0) + (DECOR[o.deco].decor || 0) * 0.008, 0);
     m += Math.min(0.15, deco) + resVal('learn');
     if (roomsOf(w, 'library').length) m += 0.05;
+    if (roomsOf(w, 'art').length) m += 0.04;   // Bildsalen: kreativa elever
     const n = S.students.filter((s) => s.cls === r.id).length;
     m *= n <= 8 ? 1.06 : n <= 14 ? 1 : n <= 20 ? 0.93 : n <= 28 ? 0.86 : 0.8;   // stora klasser lär sig långsammare
     if (t.energy < 0.3) m *= 0.75;
@@ -650,7 +663,7 @@ export function makeSim(S, hooks = {}) {
       if (!a || a.path || !a.spot || a.spot.use !== 'research') continue;
       pts += dm * (0.55 + p.skill * 0.2) * (1 + fx(p, 'research')) * (p.energy < 0.3 ? 0.7 : 1);
     }
-    S.research.pts += pts * (sim.hooks.researchBoost?.() || 1);
+    S.research.pts += pts * (sim.hooks.researchBoost?.() || 1) * (roomsOf(w, 'observatory').length ? 1.25 : 1);
     const R = RESEARCH[S.research.cur];
     if (S.research.pts >= R.pts) {
       S.research.done.push(S.research.cur);
@@ -688,6 +701,7 @@ export function makeSim(S, hooks = {}) {
     for (const r of roomsOf(w, 'class')) if (S.staff.some((s) => s.room === r.id)) enroll(r);
     S.stats.studentsMax = Math.max(S.stats.studentsMax, S.students.length);
     sim.events?.dayStart();
+    spawnPets();
     sim.hooks.onDayStart?.();
     checkGoals();
   }
@@ -713,6 +727,7 @@ export function makeSim(S, hooks = {}) {
     S.rep = clamp(S.rep + (avgHappy - 55) / 60, 0, 100);
     const principal = S.staff.find((p) => p.role === 'principal');
     if (principal && roomsOf(w, 'principal').length) S.rep = clamp(S.rep + 0.08 * principal.skill, 0, 100);
+    if (roomsOf(w, 'observatory').length) S.rep = clamp(S.rep + 0.12, 0, 100);   // Observatoriet: skolan syns i tidningen
     const summary = { day: S.day, income, salaries, students: present, avgHappy };
     S.lastDay = summary;
     S.day++; S.termDay++;
@@ -731,8 +746,10 @@ export function makeSim(S, hooks = {}) {
     // skolgården: lekplatserna ger trivsel (mer per elev om de räcker åt fler)
     const fun = yards().reduce((s, o) => s + (YARD[o.yard]?.fun || 0) * YARD[o.yard].slots.length, 0);
     const yardScore = Math.min(10, (fun / Math.max(4, n)) * 6);
+    // Musiksalen och skoldjuren (Kunskapsön)
+    const extraHappy = (roomsOf(w, 'music').length ? 4 : 0) + Math.min(6, sim.petIds().length * 2);
     for (const st of S.students) {
-      let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 : 0) + resVal('happy') * 100 + yardScore;
+      let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 : 0) + resVal('happy') * 100 + yardScore + extraHappy;
       const t = S.staff.find((p) => p.room === st.cls);
       if (t) target += (fx(t, 'happy')) * 100;
       if (st.cond) target -= 12;
@@ -775,6 +792,7 @@ export function makeSim(S, hooks = {}) {
       case 'cured': return S.stats.cured;
       case 'students': return S.students.length;
       case 'research': return S.research.done.length;
+      case 'culture': return S.stats.culture || 0;
       default: return 0;
     }
   };
@@ -808,7 +826,41 @@ export function makeSim(S, hooks = {}) {
     if (per.kind === 'home') return;
     for (const p of S.staff) spawnStaff(p, false);
     for (const st of S.students) if (!st.absent) spawnStudent(st, false);
+    spawnPets();
   };
+  // ---------- skoldjuren (Kunskapsön, 1.4): finns i alla skolor när de är upplåsta ----------
+  sim.petIds = () => (hooks.pets?.() || []).filter((id) => PETS[id]);
+  function spawnPets() {
+    for (const id of sim.petIds()) {
+      if (sim.agents.has('d' + id)) continue;
+      const [x, y] = randomCorridor(w);
+      const a = mkAgent('d' + id, 'd', { pet: id, sprite: PETS[id].sprite, id: 9000 + id.length }, x, y);
+      a.speed = PETS[id].speed; a.think = rnd() * 4;
+    }
+  }
+  sim.spawnPets = spawnPets;
+  function decidePet(a, per) {
+    const outOk = per.kind === 'break' || per.kind === 'lunch' || per.kind === 'arrive';
+    if (outOk && rnd() < 0.45) { const t = yardTile(); if (t && goTo(a, t[0], t[1], 'pet')) return; }
+    const beds = allSpots('petbed').filter((q) => !q.taken);
+    if (beds.length && rnd() < 0.2 && goSpot(a, beds, 'pet')) return;
+    let t = null;
+    for (let k = 0; k < 6 && !t; k++) { const c = randomCorridor(w); if (Math.abs(c[0] - a.x) + Math.abs(c[1] - a.y) < 14) t = c; }
+    t ||= randomCorridor(w);
+    releaseSpot(a);
+    goTo(a, t[0], t[1], 'pet');
+  }
+  // eleverna i närheten klappar djuret: +trivsel och ett hjärta
+  function petted(a) {
+    let n = 0;
+    for (const b of sim.agents.values()) {
+      if (b.kind !== 's' || b.path || n >= 2) continue;
+      if (Math.abs(b.x - a.x) + Math.abs(b.y - a.y) > 2.5) continue;
+      b.ref.happy = clamp(b.ref.happy + 3, 0, 100); n++;
+      float(b.x, b.y - 1.2, '♥', '#f29bb5');
+    }
+    if (n) S.stats.petted = (S.stats.petted || 0) + n;
+  }
   sim.startDay = startDay;
   sim.dropLitter = dropLitter;
   sim.releaseSpot = releaseSpot;

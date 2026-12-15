@@ -5,7 +5,7 @@ const img = (src) => new Promise((res) => { const i = new Image(); i.onload = ()
 async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } }
 
 export async function loadAssets() {
-  const [ma, mb, mc] = await Promise.all([json('assets/manifest-a.json'), json('assets/manifest-b.json'), json('assets/manifest-c.json')]);
+  const [ma, mb, mc, md] = await Promise.all([json('assets/manifest-a.json'), json('assets/manifest-b.json'), json('assets/manifest-c.json'), json('assets/manifest-d.json')]);
   const jobs = [];
   const take = (group, key, v) => {
     const file = typeof v === 'string' ? v : v.file;
@@ -14,7 +14,7 @@ export async function loadAssets() {
     jobs.push(img('assets/' + file).then((i) => { A[group][key] = { ...meta, img: i }; }));
     if (frames) jobs.push(Promise.all(frames.map((f) => img('assets/' + f))).then((list) => { A[group][key + '#frames'] = list.filter(Boolean); }));
   };
-  for (const m of [ma, mb, mc]) {
+  for (const m of [ma, mb, mc, md]) {   // d: Kunskapsön (1.4)
     if (!m) continue;
     for (const g of ['floors', 'walls', 'objects', 'chars', 'icons', 'ui', 'emotes', 'yard', 'street']) for (const [k, v] of Object.entries(m[g] || {})) take(g, k, v);
   }
@@ -53,5 +53,5 @@ export function emoteImg(name, t = 0, fps = 6) {
 export const emoteFrames = (name) => A.emotes[name + '#frames'] || (A.emotes[name]?.img ? [A.emotes[name].img] : []);
 export const yardImg = (name) => A.yard[name]?.img || null;
 // figurernas cellhöjd: barnen 24, tonåringar 28, studenter och professorer 30
-export const cellH = (sprite) => (/^(uni|professor)_/.test(sprite || '') ? 30 : /^teen_/.test(sprite || '') ? 28 : 24);
+export const cellH = (sprite) => (/^(uni|professor)_/.test(sprite || '') ? 30 : /^teen_/.test(sprite || '') ? 28 : /^pet_/.test(sprite || '') ? 16 : 24);
 export const streetImg = (name) => A.street[name]?.img || null;   // gatan: bussen, cyklarna, hållplatsen (Fable)

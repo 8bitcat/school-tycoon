@@ -19,6 +19,10 @@ import { buildRoom, placeDecor } from './world.js';
 import { makeVanner } from './vanner.js';
 import { SERVER } from './notify.js';
 import { makeTavla } from './tavla.js';
+import { meta, saveMeta, petList, totals, checkPets, gcSync } from './meta.js';
+import { PETS, WORLDS } from './data.js';
+import { startEvent } from './handelse.js';
+import { gcLogin } from './gamecenter.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -66,7 +70,9 @@ const G = {
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
   lastLevel: () => prog.last,
   levelStars: (i) => prog.stars[LEVELS[i].id] || [false, false, false],
-  levelOpen: (i) => i === 0 || G.levelStars(i - 1).some(Boolean),
+  // Kunskapsön (världen 'on') öppnas också med köpet Kunskapsön
+  levelOpen: (i) => i === 0 || G.levelStars(i - 1).some(Boolean) || (LEVELS[i].world && WORLDS.find((x) => x.id === LEVELS[i].world)?.iap && owns(WORLDS.find((x) => x.id === LEVELS[i].world).iap)),
+  readSave: (i) => readJSON(saveKey(i), null),
   hasSave: (i) => !!localStorage.getItem(saveKey(i)),
   activeSave: () => G.sim?.S || (prog.last !== null ? readJSON(saveKey(prog.last), null) : null),
   persist() {
@@ -85,7 +91,7 @@ const G = {
     let s = fresh ? null : readJSON(saveKey(i), null);
     if (!s || s.v !== 1) { s = newSave(i); claimPendingCash(s); if (i === 0 && !prog.started) { prog.started = true; G.st8('spel_start'); } }
     if (s.min === undefined) s.min = 0;
-    G.sim = makeSim(s, { sound: play, researchBoost: () => (owns('research') ? 1.5 : 1) });
+    G.sim = makeSim(s, { sound: play, researchBoost: () => (owns('research') ? 1.5 : 1), pets: () => petList() });
     G.sim.T = t;
     G.sim.resume();
     G.sim.assignStaff();
@@ -110,6 +116,7 @@ const G = {
   happy(why) { if (G.sim) happyMoment(why, prog.days.length); },
   onStar(i) {
     G.st8(i === 0 ? 'forsta_vinst' : 'stjarna');
+    setTimeout(() => { G.metaCheck(); G.offerCheck(); }, 400);
     if (i === 0 && LEVELS[G.sim.S.level + 1]) play('fanfare');
     G.happy('stjarna');
   },
@@ -140,6 +147,29 @@ const G = {
   },
 };
 window.__st = { G, scene: null, prog };
+
+// ---------- Kunskapsön (1.4): samlingar, skoldjur, prestationer och Game Center efter varje skoldag ----------
+G.metaCheck = () => {
+  try {
+    if (G.sim) meta.cashMax = Math.max(meta.cashMax || 0, Math.floor(G.sim.S.cash));
+    const T = totals(G);
+    const nya = checkPets(G, T);
+    for (const id of nya) { G.toast(t('Nytt skoldjur: {0}!', t(PETS[id].name))); G.sim?.spawnPets(); G.st8('djur_' + id); }
+    saveMeta();
+    gcSync(T);
+    return T;
+  } catch (e) { console.warn('meta', e); return null; }
+};
+// Välkomstpaketet (G2): en gång, efter första stjärnan, från tredje sessionen, i 72 timmar
+G.offerOn = () => !!meta.offer && Date.now() - meta.offer < 72 * 3600e3 && !owns('valkommen');
+G.offerCheck = () => {
+  if (meta.offer || owns('valkommen') || owns('allt')) return;
+  const stars = LEVELS.reduce((n, L, i) => n + G.levelStars(i).filter(Boolean).length, 0);
+  if (stars < 1 || (meta.sessions || 0) < 3) return;
+  meta.offer = Date.now(); saveMeta();
+  G.st8('erbjudande_visat');
+  setTimeout(() => { if (!G.menus.open) G.menus.show('offer'); }, 1200);
+};
 
 // ---------- tävla med kompisar (1.3): vänkoder, vännernas skolor och topplistan (js/tavla.js, server/src/skolor.js) ----------
 // Den bästa terminen i någon av skolorna: snittbetyget (A = 20, B = 17,5, C = 15, D = 12,5, E = 10, F = 0) × 10.
@@ -279,6 +309,9 @@ window.addEventListener('pagehide', () => G.persist());
 // ---------- start ----------
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startNotify(G);
+meta.sessions = (meta.sessions || 0) + 1; saveMeta();
+startEvent();
+gcLogin().then(() => G.metaCheck()).catch(() => {});
 startShop(() => { G.persist(); });
 loadAssets().then(() => {
   G.goto('start');

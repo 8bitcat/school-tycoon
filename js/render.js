@@ -180,11 +180,12 @@ function drawAgent(ctx, a, sim, opt) {
   let x = Math.round((a.x + (a.ox || 0)) * T) + (a.shake || 0), y = gy + T - CH - Math.round(a.hop || 0);
   if (pose === 'sit' && !moving) y -= a.spot?.use === 'sitbench' && a.spot.face === 'up' ? 7 : 3;   // bänk bakifrån: huvudet över ryggstödet
   if (pose === 'sit' && !moving && a.spot?.use === 'student' && a.spot.rowX == null) y += CH - 24;   // längre elever sjunker ner i den lilla stolen (annars skymmer de bänken framför)
-  if (pose === 'lie' && !moving) y -= 6;
+  if (pose === 'lie' && !moving && a.kind !== 'd') y -= 6;
+  if (a.kind === 'd' && pose === 'sit' && !moving) y += 3;   // skoldjuren sitter på golvet
   // eleverna i bänkarna skriver: en liten nick då och då
   if (a.kind === 's' && a.goal === 'desk' && !moving && ((sim.t * 1.3 + p.id * 0.37) % 3) < 0.22) y += 1;
   // skugga
-  ctx.fillStyle = 'rgba(43,29,46,0.25)'; ctx.fillRect(Math.round((a.x + (a.ox || 0)) * T) + 4, gy + T - 3, 8, 2);
+  ctx.fillStyle = 'rgba(43,29,46,0.25)'; ctx.fillRect(Math.round((a.x + (a.ox || 0)) * T) + (a.kind === 'd' ? 5 : 4), gy + T - 3, a.kind === 'd' ? 6 : 8, 2);
   // på cykel: cykeln under och eleven en bit upp, i sidled (Fables sadel: höfterna 8 px över marken)
   const bi = a.bike && streetImg('bike_' + a.bike);
   if (bi) {
