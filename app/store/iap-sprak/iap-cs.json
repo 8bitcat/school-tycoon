@@ -1,0 +1,9 @@
+{
+ "allt": ["Všechno", "Startovací balíček, grant a top uchazeči"],
+ "starter": ["Startovací balíček", "5 000 kr a socha Zlaté jablko"],
+ "research": ["Výzkumný grant", "Laboratoř bádá o 50 % rychleji"],
+ "recruit": ["Top uchazeči", "Vždy uchazeč s 5 hvězdami"],
+ "kassa1": ["Malý školní fond", "5 000 kr pro tvou školu"],
+ "kassa2": ["Školní fond", "15 000 kr pro tvou školu"],
+ "kassa3": ["Dotace od města", "50 000 kr pro tvou školu"]
+}

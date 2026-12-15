@@ -1,0 +1,9 @@
+{
+ "allt": ["Allt", "Startpaket, forskningsbidrag, toppkandidater"],
+ "starter": ["Startpaketet", "5 000 kr och statyn Guldäpplet"],
+ "research": ["Forskningsbidraget", "Labbet forskar 50 % snabbare"],
+ "recruit": ["Toppkandidater", "Alltid en sökande med fem stjärnor"],
+ "kassa1": ["Liten skolkassa", "5 000 kr till skolan"],
+ "kassa2": ["Skolkassa", "15 000 kr till skolan"],
+ "kassa3": ["Kommunens bidrag", "50 000 kr till skolan"]
+}

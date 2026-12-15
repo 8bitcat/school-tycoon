@@ -33,13 +33,19 @@ Students catch funny made-up ailments: Sniffles, Scraped Knee, Sugar Crash, Pran
 GRADES A–F
 Students learn in every lesson. At the end of each term the report cards are handed out: A's bring a bonus from the town and boost your reputation, and a better reputation fills your classrooms.
 
-FIVE SCHOOLS, FIFTEEN STARS
-From a small village school to the finest academy in the land. Every school has three goals – one star unlocks the next school. The next step is always shown on a sticky note at the top of the screen.
+RECESS AND THE SCHOOLYARD
+Build hopscotch, swings, a sandbox, a basketball hoop and a football pitch. Students play, make friends, high-five – and sometimes a scuffle breaks out that a grown-up has to sort out. The school bus honks at the gate every morning.
+
+FROM PRIMARY SCHOOL TO UNIVERSITY
+Five schools: two primary schools, a middle school, a high school and a university with lecture halls and professors. Every school has three goals – one star unlocks the next. The next step is always shown on a yellow note at the top, and a guide shows you the first steps.
+
+COMPETE WITH FRIENDS
+Add friends with a friend code and see whose school has the best grades – among your friends and around the world.
 
 EVERY DAY
 Collect a daily reward, keep your streak going and get a reminder when the school bell rings (only if you want one).
 
-No account and no ads. Optional one-time purchases – everything can be reached without paying. English and Swedish.
+No account and no ads. Optional one-time purchases – everything can be reached without paying. Available in 15 languages.
 
 Made by 8bitcat.
 ```
@@ -66,11 +72,11 @@ https://8bitcat.github.io/school-tycoon/
 
 **Notes**
 ```
-1) No account or login. The app opens on the title screen. Tap PLAY to start the first school, Ekbacka Village School. SCHOOLS shows all five schools with their goals and stars. The round buttons under it open the daily reward (gift), the in-app purchases (bag), MORE GAMES (only lists our other apps and opens the App Store) and the settings (gear).
+1) No account or login. The app opens on the title screen. Tap PLAY to start the first school, Ekbacka Village School. A short first-time guide points at the real buttons (SKIP closes it; Settings > SHOW THE GUIDE reopens it). SCHOOLS shows all five schools with their goals and stars. The round buttons under it open the daily reward (gift), the in-app purchases (bag), MORE GAMES (only lists our other apps and opens the App Store) and the settings (gear).
 
-2) How to play (landscape): a yellow sticky note at the top left always shows the next step – tap it to jump there. BUILD (bottom bar) lists the rooms: tap one, drag the green box into place and drag its corner to resize, then tap BUILD. STAFF lists candidates for each job; tap HIRE. Students arrive in the morning, learn in their classroom and go home at 15:00; a school day lasts about 80 seconds (the fast-forward button at the top right speeds it up, the pause button pauses). When a student gets an ailment, a bubble appears over their head and they walk to the right room by themselves. RESEARCH (from the third school) picks what the lab works on. STUDENTS shows each class's grades and who needs help, GOALS shows the three stars of the current school. After 8 days the term ends and the report card screen shows the grades A–F. Tap a student, staff member or room to see details.
+2) How to play (landscape): a yellow sticky note at the top left always shows the next step – tap it to jump there. BUILD (bottom bar) lists the rooms: tap one, drag the green box into place and drag its corner to resize, then tap BUILD. STAFF lists candidates for each job; tap HIRE. Students arrive in the morning, learn in their classroom and go home at 15:00; a school day lasts about 80 seconds. When a student gets an ailment, a bubble appears over their head and they walk to the right room by themselves. RESEARCH (from the third school) picks what the lab works on. STUDENTS shows each class's grades and who needs help, GOALS shows the three stars of the current school. After 8 days the term ends and the report card screen shows the grades A–F. Tap a student, staff member or room to see details.
 
-3) Purpose and audience: a casual school management simulation for all ages (4+). The ailments are invented and harmless (sniffles, scraped knee, test jitters …) – no real medical conditions. No realistic violence (students can have a cartoon scuffle cloud at recess), no chat, no free text from other users, no gambling.
+3) Purpose and audience: a casual school management simulation for all ages (4+). The ailments are invented and harmless – no real medical conditions. No realistic violence (students can have a cartoon scuffle cloud at recess), no chat, no free text from other users, no gambling.
 
 4) In-app purchases (all non-consumable except the school funds): Everything (starter pack + research grant + top candidates), Starter pack (5,000 in-game kr and the Golden Apple statue), Research grant (+50 % research speed), Top candidates (a 5-star candidate is always among the applicants), and three consumable school funds with in-game money. Nothing is required to progress. Restore purchases is in the shop and in the settings.
 
@@ -78,7 +84,7 @@ https://8bitcat.github.io/school-tycoon/
 
 6) Data: we do not track. No ATT, IDFA or ad/analytics SDK. Anonymous usage statistics (a random install id not linked to the user, app version and a few game events) go to our own server stats.8bitcat.io; declared in App Privacy as Product Interaction and Device ID, used for Analytics, not linked, not used for tracking. Game updates (HTML/JS content only) are checked at https://8bitcat.github.io/school-tycoon/version.json. Apple's rating prompt (SKStoreReviewController) may appear after a good moment (a star or a term with A grades), at the earliest after 3 days of play, never from a button; the "Rate" button in the settings opens the App Store review page.
 
-7) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
+7) Regional differences: none. 15 languages, following the device language (Settings > Language). Not offered in China mainland.
 
 8) Third-party content: none. All art, characters, names and code are original (8bitcat).
 

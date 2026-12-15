@@ -10,6 +10,7 @@ const keys = new Set();
 for (const f of fs.readdirSync('js').filter((f) => f.endsWith('.js'))) {
   const s = fs.readFileSync('js/' + f, 'utf8');
   for (const m of s.matchAll(/\b(?:t|T)\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
+  if (f === 'guide.js') for (const m of s.matchAll(/\btxt: '((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));   // guidens steg
 }
 const add = (v) => { if (typeof v === 'string' && v) keys.add(v); };
 for (const tab of [D.ROOMS, D.DECOR, D.ROLES, D.CONDITIONS, D.RESEARCH, PRODUCTS]) for (const o of Object.values(tab)) { add(o.name); add(o.desc); add(o.plural); }

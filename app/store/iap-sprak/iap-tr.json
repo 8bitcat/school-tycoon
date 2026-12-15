@@ -1,0 +1,9 @@
+{
+ "allt": ["Hepsi", "Başlangıç Paketi, burs, en iyi adaylar"],
+ "starter": ["Başlangıç Paketi", "5.000 kr ve Altın Elma heykeli"],
+ "research": ["Araştırma Bursu", "Laboratuvar %50 daha hızlı araştırır"],
+ "recruit": ["En İyi Adaylar", "Hep 5 yıldızlı bir aday işe alınabilir"],
+ "kassa1": ["Küçük Okul Kasası", "Okulun için 5.000 kr"],
+ "kassa2": ["Okul Kasası", "Okulun için 15.000 kr"],
+ "kassa3": ["Belediye Bağışı", "Okulun için 50.000 kr"]
+}

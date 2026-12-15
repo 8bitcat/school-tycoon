@@ -835,4 +835,14 @@ export const EN = {
   "{0}: {1} av {2}": "{0}: {1} of {2}",
   "Öns rektor": "Island Principal",
   "Öppna Kunskapsöns två skolor direkt + 10 000 kr i skolkassan": "Open Knowledge Island's two schools right away + 10,000 kr for your school",
+  // guiden (1.4, js/guide.js)
+  'Välkommen, rektor! Skolan är tom. Bygg ett klassrum och anställ en lärare, så kommer eleverna.': 'Welcome, principal! The school is empty. Build a classroom and hire a teacher, and the students will come.',
+  'Tryck på Bygg.': 'Tap Build.',
+  'Tryck på Klassrum.': 'Tap Classroom.',
+  'Dra rutan dit du vill ha klassrummet och dra i hörnet för att göra det större. Tryck sedan på Bygg.': 'Drag the box to where you want the classroom, and drag its corner to make it bigger. Then tap Build.',
+  'Klassrummet behöver en lärare. Tryck på Personal.': 'The classroom needs a teacher. Tap Staff.',
+  'Tryck på Anställ. Fler stjärnor betyder en skickligare lärare.': 'Tap Hire. More stars means a more skilled teacher.',
+  'Den gula lappen visar alltid nästa steg. Tryck på den.': 'The yellow note always shows the next step. Tap it.',
+  'Bra jobbat! Eleverna kommer på morgonen. Guiden finns kvar i Inställningar.': 'Well done! The students arrive in the morning. You can find the guide again in Settings.',
+  'Hoppa över': 'Skip', 'Nästa': 'Next', 'Visa guiden': 'Show the guide', 'Guiden bjuder på {0} kr': 'The guide gives you {0} kr',
 };

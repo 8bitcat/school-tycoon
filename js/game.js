@@ -308,11 +308,12 @@ export function makeGame(G) {
       if (st.cursor) drawTileCursor(wctx, st.cursor.x, st.cursor.y, 1, st.cursor.ok, sim.t);
     });
     // HUD
-    layers.ui((c) => drawHud(c));
+    layers.ui((c) => { drawHud(c); G.guide?.draw(c, game, dt); });
   };
 
   function drawHud(c) {
     const W = ui.W, H = ui.H, L0 = ui.safeL + 3, R0 = W - ui.safeR - 3;
+    game.rects = {};   // var guidens knappar ligger i den här bildrutan (js/guide.js)
     // ---- översta raden ----
     chip(c, L0, 3, 'coin', fmt(S.cash) + ' kr', S.cash < 0 ? C.red : C.ink);
     chip(c, L0 + 78, 3, 'star', t('Rykte') + ' ' + Math.floor(S.rep));
@@ -333,7 +334,8 @@ export function makeGame(G) {
       const nw = Math.min(170, tw(ns.txt) + 14);
       notePanel(c, L0, 24, nw, 16);
       text(c, fit(ns.txt, nw - 10), L0 + 6, 30, { color: C.ink });
-      ui.hit(L0, 24, nw, 16, ns.go);
+      ui.hit(L0, 24, nw, 16, () => { game.noteTapped = true; ns.go(); });
+      game.rects.note = [L0, 24, nw, 16];
       // stjärnorna i den här skolan
       stars(c, L0 + nw + 4, 24, S.stars.filter(Boolean).length, 3, 12);
       ui.hit(L0 + nw + 4, 24, 40, 14, () => openPanel('goals'));
@@ -358,6 +360,7 @@ export function makeGame(G) {
         const active = st.panel === id;
         const dot = id === 'research' ? needsResearchDot() : id === 'staff' ? needsStaffDot() : id === 'goals' ? (prestAttHamta(st.T) > 0 || SET_ORDER.some((k) => setComplete(k) && !meta.sets[k])) : false;
         button(c, x, y, bw, bh, '', () => (st.panel === id ? closePanel() : openPanel(id, id === 'staff' ? firstRole() : null)), { color: active ? 'green' : 'yellow' });
+        game.rects['bar:' + id] = [x, y, bw, bh];
         // blyertspennan: suddet till vänster (~6 px) och spetsen till höger (~6 px) – ikon och text på en rad mellan dem
         const inner = bw - 14, lw = tw(label), showL = 18 + lw <= inner;
         const cx0 = x + 7 + ((inner - (showL ? 18 + lw : 16)) >> 1), pr = isDown(x, y, bw, bh) ? 1 : 0;
@@ -419,6 +422,7 @@ export function makeGame(G) {
     { const hs = g.yard ? t('Dra lekplatsen dit du vill ha den.') : t('Dra rummet. Dra i hörnet för storlek. Vrid flyttar dörren.'), hw = tw(hs) + 10; c.fillStyle = '#2b1d2ecc'; c.fillRect((W - hw) >> 1, 45, hw, 11); text(c, hs, W >> 1, 48, { align: 'center', color: C.white }); }
     const bx0 = g.yard ? (W >> 1) - 92 : (W >> 1) - 138;
     button(c, bx0, y, 88, 22, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost });
+    game.rects.buildok = [bx0, y, 88, 22];
     if (!g.yard) button(c, bx0 + 92, y, 88, 22, t('Vrid'), turnGhost, { color: 'blue', sound: false });
     button(c, bx0 + (g.yard ? 96 : 184), y, 88, 22, t('Avbryt'), () => { st.mode = null; st.ghost = null; }, { color: 'red', icon: 'close' });
   }
@@ -618,7 +622,7 @@ export function makeGame(G) {
         if (allowed) {
           text(c, exists ? t('Finns redan') : t('från {0} kr', fmt(minCost)), x + 21, y + 16, { color: exists ? C.grey : (S.cash >= minCost ? C.green : C.red) });
           para(c, t(def.desc), x + 3, y + 25, cw - 6, { color: C.ink2, lh: 6 });
-          if (!exists) ui.hit(x, y, cw, ch, () => startBuild(type));
+          if (!exists) { ui.hit(x, y, cw, ch, () => startBuild(type)); game.rects['build:' + type] = [x, y, cw, ch]; }
         } else {
           if (!def.isNew) icon(c, 'lock', x + cw - 18, y + 3);
           text(c, def.isNew ? t('Kunskapsön') : t('Senare skola'), x + 21, y + 16, { color: C.grey });
@@ -682,6 +686,7 @@ export function makeGame(G) {
           if (res === 'cash') { play('fel'); toast(t('Inte tillräckligt med pengar')); }
           else if (res === 'ok') { toast(t('{0} är anställd!', p.name.split(' ')[0])); G.persist(); }
         }, { color: 'green', disabled: blocked || S.cash < cost, sub: blocked ? null : fmt(cost) + ' kr', big: false, sound: false });
+        if (!game.rects['hire:' + role]) game.rects['hire:' + role] = [r.x + r.w - 70, y + 2, 68, 18];
       } else {
         const rm = w.rooms.get(p.room);
         text(c, rm ? t(ROOMS[rm.type].name) : (R.room ? t('Saknar rum!') : ''), r.x + r.w - 116, y + 3, { color: rm || !R.room ? C.ink2 : C.red });

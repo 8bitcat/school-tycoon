@@ -1,0 +1,9 @@
+{
+ "allt": ["Kaikki", "Aloituspaketti, apuraha, huippuhakijat"],
+ "starter": ["Aloituspaketti", "5 000 kr ja Kultaomena-patsas"],
+ "research": ["Tutkimusapuraha", "Laboratorio tutkii 50 % nopeammin"],
+ "recruit": ["Huippuhakijat", "Aina viiden tähden hakija"],
+ "kassa1": ["Pieni koulukassa", "5 000 kr koulullesi"],
+ "kassa2": ["Koulukassa", "15 000 kr koulullesi"],
+ "kassa3": ["Kunnan avustus", "50 000 kr koulullesi"]
+}

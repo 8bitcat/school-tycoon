@@ -1,0 +1,9 @@
+{
+ "allt": ["Alles", "Starterpaket, Forschungsgeld, Top-Bewerber"],
+ "starter": ["Starterpaket", "5.000 kr und die Statue Goldapfel"],
+ "research": ["Forschungsgeld", "Das Labor forscht 50 % schneller"],
+ "recruit": ["Top-Bewerber", "Immer ein 5-Sterne-Bewerber dabei"],
+ "kassa1": ["Kleine Schulkasse", "5.000 kr für deine Schule"],
+ "kassa2": ["Schulkasse", "15.000 kr für deine Schule"],
+ "kassa3": ["Stadtzuschuss", "50.000 kr für deine Schule"]
+}
