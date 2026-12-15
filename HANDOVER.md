@@ -17,6 +17,19 @@
   `MORE` är bara reserven utan nät och innehåller nu bara spel.
 - Appen har ingen CSP, så det fanns inget att lägga till där.
 
+## Test av produktsidan och framhävda köp (bonus 13, senare samma dag)
+- **Testet** «Skärmbilder: kompisar och universitet» (ASC-id 7c2e6829) har två varianter mot dagens sida och 66 % av trafiken:
+  A «Kompisar och skolgård», B «Universitet». Språk: en-US och sv. Bilderna ligger i `app/store/ppo/` och görs med
+  `node tools/ppo-bilder.mjs`.
+- **Ligger hos Apple:** testet är inskickat i ett eget inskick (5f785b37, WAITING_FOR_REVIEW). Apple startar det INTE själv.
+  När det är godkänt: `node app/tools/asc-ppo.mjs starta`. Läget: `node app/tools/asc-ppo.mjs lage`.
+- **När 1.1 släpps (väntas 17–18 dec) avslutar Apple testet.** Starta då ett nytt test med samma varianter
+  (byt namn på TEST i asc-ppo.mjs, kör `skapa` och `starta`). Låt det gå minst 14 dagar och gör sedan vinnaren till standard.
+- **Framhävda köp:** Allt och Startpaketet är påslagna i den ordningen, med bilderna i `app/store/kop/`. De granskas
+  med 1.1.
+- **Fälla:** en ny variant får Apples kopia av dagens bilder, med samma filnamn och antal. `skapa` jämför därför md5.
+- **429:** API-nyckeln delas av många sessioner. Verktyget väntar upp till ~10 minuter.
+
 ## Prov
 - `node tools/dela-prov.mjs`: 11 av 11 gick igenom. Skärmbilder: `shots/dela-flerspel*.png`.
 - `node tools/prov.mjs`: inga konsolfel.
