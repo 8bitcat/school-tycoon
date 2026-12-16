@@ -1,3 +1,22 @@
+# Överlämning – School Tycoon (2026-12-16 kväll, Carls ljudval «Skicka till fixning» 11:03)
+
+## Läget
+- **Miljöljud i stället för musiken är förberett men avstängt** (f4f9480 på main, inte släppt). Carl har inte godkänt
+  någon av skolslingorna än, så `GODKANDA` i `js/sound.js` är tom, musiken dag/meny spelar som förut och inga slingor
+  ligger i `audio/`. Inget nytt att höra, därför ingen självuppdatering (1.5.1 är fortfarande live).
+- Scener: lektion → `lektion`, lunch → `rast`, raster/morgon/hemgång → `gard`, startskärmen växlar gård ↔ lektion.
+  Lågstadiet har egna slingor; högstadium, gymnasium och universitet får `skola-rast-hogstadiet-1/2` på rast och gård.
+- **När Carl trycker OK på en slinga** (D:\GamesProjects\miljoljud\inspelat): kopiera den till `audio/miljo/`, lägg
+  namnet i `GODKANDA`, kör `node tools/miljo-prov.mjs`, `node tools/prov.mjs --snabb` och släpp med
+  `node tools/slapp.mjs <x.y.z> "Nya ljud"`. Knappen «Miljöljud» i Inställningar dyker upp av sig själv.
+- Nivån: gain 0,1 (uppmätt med `python tools/miljo-mix.py <slinga.m4a> 0.1`), se BESLUT.md.
+- dev/expansion-1-1 har inte ändringen; ta med main i nästa bygge av 1.1.
+
+## Prov
+- `node tools/miljo-prov.mjs`: MILJÖLJUD GODKÄNT (utan godkända: musik som förut, inget hämtas; med alla godkända i
+  provet: rätt slinga per scen och stadium, ingen musik samtidigt, status 0, av-knappen).
+- `prov.mjs --snabb` inga konsolfel · `ljud-status0-prov.mjs` 20/20 · `guide-prov.mjs` GODKÄND · `i18n-sprak.mjs` GODKÄNDA.
+
 # Överlämning – School Tycoon (2026-12-16, tornet, SUPERPRIO 1 «ljudet på iPhone»)
 
 ## Läget
