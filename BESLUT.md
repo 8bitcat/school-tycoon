@@ -56,3 +56,4 @@
 - 2026-12-15 Push «En ny värld är öppen!» (E6): servern skickar den en gång till koder som varit tysta i minst 3 dagar, kl 17–19 lokal tid, i 14 dagar från NY_VARLD i wrangler.toml. NY_VARLD sätts när ön släpps som OTA.
 - 2026-12-15 Delningsrutan @capacitor/share är med i 1.1-skalet, så att flerspel8.dela visar iOS egen ruta i stället för urklipp.
 - 2026-12-15 Versionsnummer: a8:s språk är OTA 1.4.0, ön är OTA 1.5.0 och appen heter 1.1 i App Store (eget inskick, eftersom 09:s produktsidetest 5f785b37 har ett eget).
+- 2026-12-16 Ljudet på iPhone (SUPERPRIO 1): ljudhämtningen godtar status 0 från Capacitors filserver, en tom fil ger reservtonen och grafikens json godtar också status 0. Släppt som självuppdatering 1.5.1 «Ljudet spelas nu på iPhone» (når både 1.0 och 1.1 utan nytt bygge). Prov: tools/ljud-status0-prov.mjs (20/20 ljud med status 0, 0/20 utan rättningen).

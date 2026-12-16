@@ -1,3 +1,19 @@
+# Överlämning – School Tycoon (2026-12-16, tornet, SUPERPRIO 1 «ljudet på iPhone»)
+
+## Läget
+- **Självuppdatering 1.5.1 «Ljudet spelas nu på iPhone» är live** (tagg v1.5.1, commit 83389c0). Pages visar 1.5.1, och
+  sha256 för `app-paket/schooltycoon-1.5.1.zip` på Pages stämmer med version.json (831dc59c…).
+- Felet: Capacitors filserver svarar ljudfiler med status 0, och `js/sound.js` kastade bort dem (tyst spel på iPhone).
+  Rättat i 960722a (godtar status 0) och 06a2de1 (tom fil = reservton, grafikens json i `js/assets.js` godtar status 0).
+- **App Store 1.1 bygge 3 (0d) har rättningen 3bbf74b inbyggd** men inte 06a2de1. Båda 1.0 och 1.1 får 1.5.1 via
+  självuppdateringen vid nästa start, så inget nytt bygge behövs. Nästa bygge från dev/expansion-1-1 bör ta med 06a2de1.
+- Kvar: lyssna på telefonen (musik + effekter) efter två starter av appen.
+
+## Prov
+- `node tools/ljud-status0-prov.mjs`: fetch svarar status 0 för audio/ och assets/. 20 av 20 ljud laddas och grafiken
+  kommer fram. Utan rättningen laddas 0 av 20.
+- `node tools/prov.mjs --snabb`: inga konsolfel. `node tools/guide-prov.mjs`: GUIDEN GODKÄND.
+
 # Överlämning – School Tycoon (2026-12-15, session school-tycoon-a8, uppdrag «15 språk och guiden»)
 
 ## Läget
