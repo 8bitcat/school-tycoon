@@ -69,8 +69,10 @@ export function unlockAudio() {
       master = ac.createGain(); master.gain.value = muted ? 0 : MASTER; master.connect(ac.destination);
       sfxBus = ac.createGain(); sfxBus.gain.value = 0.36; sfxBus.connect(master);   // som förut (0,32) med volymtabellen
       musicBus = ac.createGain(); musicBus.gain.value = musicOff ? 0 : 1; musicBus.connect(master);
+      miljoBus = ac.createGain(); miljoBus.gain.value = miljoOff ? 0 : 1; miljoBus.connect(master);
       preload();
       if (want) { const w = want; want = null; curName = null; music(w); }
+      if (mScen) miljoSpela(mScen);
     }
     if (ac.state === 'suspended' && !document.hidden) ac.resume();
   } catch { /* inget ljud */ }
@@ -218,10 +220,80 @@ export function music(name) {
   });
 }
 
+// ---------- miljöljud ----------
+// Carl 16 dec: musiken (dag, meny) ska bytas mot miljöljud, en slinga för lektionen, en för rasten och en för skolgården,
+// och startskärmen ska växla mellan skolgården och lektionen. Slingorna är riktiga fältinspelningar (CC0, freesound) ur
+// D:\GamesProjects\miljoljud\inspelat, inte AI. Högstadiets rastslingor (skola-rast-hogstadiet) bara för de äldre skolorna.
+// REGEL (Carl 16 dec): BARA slingor Carl har tryckt OK på får stå i GODKANDA och kopieras till audio/miljo/. Har en scen
+// ingen godkänd slinga spelas musiken som förut.
+const MILJO = {
+  'lag:lektion': ['skola-lektion-1', 'skola-lektion-2'],
+  'lag:rast': ['skola-rast-1', 'skola-rast-2'],           // matsal, korridor, hall
+  'lag:gard': ['skolgard-1', 'skolgard-2'],
+  'aldre:lektion': ['skola-lektion-2'],                    // viskningar, papper, pennor: passar alla åldrar
+  'aldre:rast': ['skola-rast-hogstadiet-1', 'skola-rast-hogstadiet-2'],
+  'aldre:gard': ['skola-rast-hogstadiet-1', 'skola-rast-hogstadiet-2'],
+  meny: ['skolgard-1', 'skola-lektion-1', 'skolgard-2', 'skola-lektion-2'],   // växlar gården ↔ lektionen
+};
+const GODKANDA = new Set([]);   // (inga än – se BESLUT.md 2026-12-16)
+// Nivån (tools/miljo-mix.py, 16 dec): slingorna är −23 LUFS, effekterna går genom sfxBus 0,36. Gain 0,1 ger slingan
+// ≈ −44 LUFS och effekttopparna (50 ms) 10–14 dB över den. Gain 0,3 hade lagt slingan över klicken.
+const MILJO_GAIN = 0.1, MILJO_FADE = 2, MENY_BYT = 75;   // startskärmen byter slinga var 75:e sekund
+const MILJO_KEY = 'schooltycoon.miljo';
+let miljoOff = false, miljoBus = null, mCur = null, mScen = null, mTok = 0, mTimer = null;
+try { miljoOff = localStorage.getItem(MILJO_KEY) === 'av'; } catch { /* ingen lagring */ }
+const miljoFiler = (scen) => (MILJO[scen] || []).filter((f) => GODKANDA.has(f));
+export const harMiljo = () => GODKANDA.size > 0;
+export const isMiljoOff = () => miljoOff;
+export function setMiljoOff(m) {
+  miljoOff = !!m;
+  try { localStorage.setItem(MILJO_KEY, miljoOff ? 'av' : 'pa'); } catch { /* ingen lagring */ }
+  if (miljoBus) miljoBus.gain.setTargetAtTime(miljoOff ? 0 : 1, ac.currentTime, 0.1);
+}
+function miljoStopp() {
+  clearTimeout(mTimer); mTimer = null; ++mTok;
+  if (!mCur || !ac) { mCur = null; return; }
+  const o = mCur, t = ac.currentTime; mCur = null;
+  o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + MILJO_FADE);
+  try { o.src.stop(t + MILJO_FADE + 0.05); } catch { /* ok */ }
+  o.src.onended = () => { o.src.buffer = null; };   // bara slingan som spelas ligger avkodad (3–4 min stereo är stort)
+}
+function miljoSpela(scen) {
+  const filer = miljoFiler(scen); if (!filer.length) return;
+  const f = filer.length > 1 && mCur ? filer.filter((x) => x !== mCur.f)[Math.floor(Math.random() * (filer.length - 1))] : filer[Math.floor(Math.random() * filer.length)];
+  const my = ++mTok;
+  // laddas utan att sparas i buf, så att den gamla slingan kan släppas
+  fetch(url(`audio/miljo/${f}.m4a`)).then((r) => { if (!r.ok && r.status !== 0) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((ab) => { if (!ab || !ab.byteLength) throw new Error('tom'); return decode(ab); })
+    .then((b) => {
+      if (my !== mTok || mScen !== scen) return;
+      if (mCur) miljoStopp(); mTok = my;
+      const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime;
+      src.buffer = b; src.loop = true;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(MILJO_GAIN, t0 + MILJO_FADE);
+      src.connect(g); g.connect(miljoBus); src.start(t0, Math.random() * b.duration * 0.8);   // slumpad start: låter inte likadant varje gång
+      mCur = { src, g, f };
+      if (scen === 'meny' && filer.length > 1) mTimer = setTimeout(() => { if (mScen === 'meny') miljoSpela('meny'); }, MENY_BYT * 1000);
+    }).catch(() => { if (my === mTok && mScen === scen) { mScen = null; music(scen === 'meny' ? 'meny' : 'dag'); } });   // går inte: musiken som förut
+}
+// miljo('lag:lektion'), miljo('aldre:rast'), miljo('meny') … – byter musiken mot slingan om scenen har en godkänd,
+// annars spelas musiken som förut (reserv = 'meny' eller 'dag')
+export function miljo(scen) {
+  const reserv = scen === 'meny' ? 'meny' : 'dag';
+  if (!miljoFiler(scen).length) { if (mScen) { mScen = null; miljoStopp(); } music(reserv); return; }
+  if (scen === mScen) return;
+  mScen = scen;
+  music(null);
+  if (!ac) return;           // startas av unlockAudio
+  if (mCur && miljoFiler(scen).includes(mCur.f) && scen !== 'meny') { clearTimeout(mTimer); mTimer = null; return; }   // samma slinga passar: låt den gå
+  miljoSpela(scen);
+}
+
 // för testerna: vilka filer som laddats och vilka som inte gick
 window.__ctSound = {
   status: () => ({
     ctx: !!ac, muted, musicOff, music: curName, master: master ? master.gain.value : 0,
+    miljo: mScen, miljoFil: mCur?.f || null, miljoOff, godkanda: [...GODKANDA],
     loaded: Object.keys(buf).filter((k) => buf[k]), failed: Object.keys(buf).filter((k) => !buf[k]),
     loops: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.lv || 0])),
     loopSynth: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.synth])),

@@ -5,7 +5,7 @@ import { T, canPlaceRoom, buildRoom, demolishRoom, placeDecor, roomAt, inMap, id
 import { drawWorld, drawGhost, drawTileCursor } from './render.js';
 import { ui, text, tw, para, wrap, fit, button, iconButton, paperPanel, chalkPanel, notePanel, bar, stars, icon, fmt, C, nine, box, isDown } from './ui.js';
 import { t } from './i18n.js';
-import { play, music } from './sound.js';
+import { play, miljo } from './sound.js';
 import { owns } from './kop.js';
 import { objImg, charImg, emoteImg, yardImg, iconImg } from './assets.js';
 import { SETS, SET_ORDER, PETS, PET_ORDER, PET_HOW, WORLDS } from './data.js';
@@ -23,7 +23,16 @@ export function makeGame(G) {
   // lugnt läge: ingen betygsskärm, stjärna eller byggläge öppet (då får skolans notisfråga visas)
   G.gameCalm = () => !st.report && !st.star && !st.mode;
   const game = { cam, st, sim };
-  music('dag');
+  // miljöljudet följer dagen: lektion, rast (matsal/korridor) eller skolgården; utan godkänd slinga spelas musiken 'dag'
+  const grupp = (L.stage || 'lag') === 'lag' ? 'lag' : 'aldre';
+  function miljoScen() {
+    if (S.phase === 'night') return st.miljo || `${grupp}:gard`;
+    const k = periodAt(S.min).kind;
+    if (k === 'lesson') return `${grupp}:lektion`;
+    if (k === 'lunch') return `${grupp}:rast`;   // lunchen: matsalen och korridoren
+    return `${grupp}:gard`;   // rasterna, morgonen och hemgången: skolgården, bussen och cyklarna
+  }
+  st.miljo = miljoScen(); miljo(st.miljo);
 
   // ---------- kameran ----------
   function view() { return { w: ui.W / cam.z, h: ui.H / cam.z }; }
@@ -295,6 +304,7 @@ export function makeGame(G) {
   // ---------- ritning ----------
   game.draw = (ctx, dt, layers) => {
     sim.update(dt);
+    const scen = miljoScen(); if (scen !== st.miljo) { st.miljo = scen; miljo(scen); }
     if (st.toast) { st.toast.life -= dt; if (st.toast.life <= 0) st.toast = null; }
     for (const m of st.ticker) m.life -= dt;
     st.ticker = st.ticker.filter((m) => m.life > 0);

@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Geheugenbriefjes",
     "Morgon": "Ochtend",
     "Musik": "Muziek",
+    "Miljöljud": "Sfeergeluid",
     "Mysig belysning.": "Gezellig licht.",
     "Mål": "Doelen",
     "Mår inte bra – läraren undersöker": "Voelt zich niet lekker – de leraar kijkt",

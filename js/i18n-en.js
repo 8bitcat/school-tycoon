@@ -190,6 +190,7 @@ export const EN = {
   'Minneslappar': 'Memory Notes',
   'Morgon': 'Morning',
   'Musik': 'Music',
+  'Miljöljud': 'Ambience',
   'Mysig belysning.': 'Cosy lighting.',
   'Mål': 'Goals',
   'Mår inte bra – läraren undersöker': "Doesn't feel well – the teacher is looking",

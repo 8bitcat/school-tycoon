@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Muistilaput",
     "Morgon": "Aamu",
     "Musik": "Musiikki",
+    "Miljöljud": "Taustaäänet",
     "Mysig belysning.": "Kodikas valaistus.",
     "Mål": "Tavoitteet",
     "Mår inte bra – läraren undersöker": "Voi huonosti – opettaja tutkii",

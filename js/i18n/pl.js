@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Karteczki Pamięci",
     "Morgon": "Rano",
     "Musik": "Muzyka",
+    "Miljöljud": "Dźwięki tła",
     "Mysig belysning.": "Przytulne światło.",
     "Mål": "Cele",
     "Mår inte bra – läraren undersöker": "Źle się czuje – nauczyciel patrzy",

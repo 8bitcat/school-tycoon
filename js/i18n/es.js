@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Notas de Memoria",
     "Morgon": "Mañana",
     "Musik": "Música",
+    "Miljöljud": "Ambiente",
     "Mysig belysning.": "Luz acogedora.",
     "Mål": "Metas",
     "Mår inte bra – läraren undersöker": "No se encuentra bien – el profe lo está mirando",

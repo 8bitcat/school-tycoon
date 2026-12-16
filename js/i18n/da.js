@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Huskesedler",
     "Morgon": "Morgen",
     "Musik": "Musik",
+    "Miljöljud": "Baggrundslyd",
     "Mysig belysning.": "Hyggelig belysning.",
     "Mål": "Mål",
     "Mår inte bra – läraren undersöker": "Har det skidt – læreren kigger",

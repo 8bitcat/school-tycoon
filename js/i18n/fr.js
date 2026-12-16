@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Pense-bêtes",
     "Morgon": "Matin",
     "Musik": "Musique",
+    "Miljöljud": "Ambiance",
     "Mysig belysning.": "Lumière douce.",
     "Mål": "Défis",
     "Mår inte bra – läraren undersöker": "Ne va pas bien – l'enseignant observe",

@@ -2,7 +2,7 @@
 // «Fler spel från 8bitcat», skolans egen notisfråga och belöningsrutan. Allt i skolmaterialets formspråk.
 import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box, bar } from './ui.js';
 import { t, LANG, LANGS, setLang, langName } from './i18n.js';
-import { play, music, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
+import { play, miljo, isMuted, setMuted, isMusicOff, setMusicOff, harMiljo, isMiljoOff, setMiljoOff } from './sound.js';
 import { LEVELS, GOAL_TEXT, WORLDS } from './data.js';
 import { meta, isNew, seen } from './meta.js';
 import { EVENT, GAVOR, eventActive, eventDay, eventDaysLeft, giftOpen, takeGift, mission, takeMission, MISSION_KR } from './handelse.js';
@@ -101,10 +101,11 @@ export function makeMenus(G) {
     b(t('Till start'), 'arrow_up', () => { M.hide(); G.goto('start'); }, 'blue');
   }
   function drawSettings(c) {
-    const r = panel(240, 218, t('Inställningar'));
+    const r = panel(240, 218 + (harMiljo() ? 22 : 0), t('Inställningar'));
     let y = r.y + 2;
     const row = (label, on, f) => { text(c, label, r.x, y + 6, { big: true }); button(c, r.x + r.w - 64, y, 64, 18, on ? t('På') : t('Av'), f, { color: on ? 'green' : 'red', big: false }); y += 22; };
     row(t('Musik'), !isMusicOff(), () => setMusicOff(!isMusicOff()));
+    if (harMiljo()) row(t('Miljöljud'), !isMiljoOff(), () => setMiljoOff(!isMiljoOff()));   // bara när en slinga är godkänd
     row(t('Ljud'), !isMuted(), () => setMuted(!isMuted()));
     row(t('Påminnelser'), notisOn(), () => setNotis(!notisOn()));
     text(c, t('Språk'), r.x, y + 6, { big: true });
@@ -284,7 +285,7 @@ export function makeMenus(G) {
 // ---------- startskärmen ----------
 export function makeStart(G) {
   const sc = { demo: G.makeDemo() };
-  music('meny');
+  miljo('meny');
   sc.draw = (c, dt, layers) => {
     const W = ui.W, H = ui.H;
     if (sc.demo) {
@@ -327,7 +328,7 @@ export function makeStart(G) {
 // ---------- skolkartan (progressionen) ----------
 export function makeMap(G) {
   const sc = { world: LEVELS[G.lastLevel() ?? 0]?.world || 'stad' };
-  music('meny');
+  miljo('meny');
   sc.draw = (c, dt, layers) => {
     layers.ui((c2) => {
       const W = ui.W, H = ui.H;

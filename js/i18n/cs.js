@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Paměťové lístky",
     "Morgon": "Ráno",
     "Musik": "Hudba",
+    "Miljöljud": "Zvuky prostředí",
     "Mysig belysning.": "Útulné světlo.",
     "Mål": "Cíle",
     "Mår inte bra – läraren undersöker": "Necítí se dobře – učitel to zkoumá",

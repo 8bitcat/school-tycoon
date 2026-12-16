@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Hafıza Notları",
     "Morgon": "Sabah",
     "Musik": "Müzik",
+    "Miljöljud": "Ortam sesi",
     "Mysig belysning.": "Sıcacık ışık.",
     "Mål": "Hedef",
     "Mår inte bra – läraren undersöker": "İyi değil – öğretmen bakıyor",

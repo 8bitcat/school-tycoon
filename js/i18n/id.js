@@ -191,6 +191,7 @@ export default {
     "Minneslappar": "Kertas Pengingat",
     "Morgon": "Pagi",
     "Musik": "Musik",
+    "Miljöljud": "Suara latar",
     "Mysig belysning.": "Lampu yang nyaman.",
     "Mål": "Target",
     "Mår inte bra – läraren undersöker": "Kurang sehat – guru sedang memeriksa",
