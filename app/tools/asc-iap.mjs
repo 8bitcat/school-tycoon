@@ -69,6 +69,9 @@ const PRODUKTER = [
   // apprapporten 17 dec (p8): Lyxpaketet, inredning och uniformer som inte går att köpa för spelpengar
   { sku: PFX + 'lyx', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
     'en-US': ['Deluxe Pack', 'Marble fountain, rainbow benches, uniforms'], sv: ['Lyxpaketet', 'Marmorfontän, regnbågsbänkar, uniformer'] } },
+  // apprapporten 17 dec (s9): Idrottsön, samma pris som Kunskapsön
+  { sku: PFX + 'idrottson', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
+    'en-US': ['Sports Island', 'Both island schools now + 10,000 kr'], sv: ['Idrottsön', 'Öns två skolor direkt + 10 000 kr'] } },
 ];
 // 1.4: de 13 andra språken ur app/store/iap-sprak/iap-<id>.json ({ "<sku utan prefix>": [namn, text] })
 const IAP_LOCALE = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };

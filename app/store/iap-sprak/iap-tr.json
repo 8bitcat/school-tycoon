@@ -1,14 +1,15 @@
 {
- "allt": ["Hepsi", "Başlangıç Paketi, burs, en iyi adaylar"],
- "starter": ["Başlangıç Paketi", "5.000 kr ve Altın Elma heykeli"],
- "research": ["Araştırma Bursu", "Laboratuvar %50 daha hızlı araştırır"],
- "recruit": ["En İyi Adaylar", "Hep 5 yıldızlı bir aday işe alınabilir"],
- "kassa1": ["Küçük Okul Kasası", "Okulun için 5.000 kr"],
- "kassa2": ["Okul Kasası", "Okulun için 15.000 kr"],
- "kassa3": ["Belediye Bağışı", "Okulun için 50.000 kr"],
- "kunskapson": ["Bilgi Adası", "İki ada okulu hemen + 10.000 kr"],
- "djurpaket": ["Okul Hayvanı Paketi", "Kedi, tavşan, köpek ve kaplumbağa hemen"],
- "valkommen": ["Hoş Geldin Paketi", "8.000 kr ve Kedi Kırıntı"],
- "kassa4": ["Devlet Bütçesi", "Okulun için 200.000 kr"],
- "lyx": ["Lüks Paket","Mermer çeşme, gökkuşağı banklar, üniformalar"]
+ "allt": ["Hepsi","Başlangıç Paketi, burs, en iyi adaylar"],
+ "starter": ["Başlangıç Paketi","5.000 kr ve Altın Elma heykeli"],
+ "research": ["Araştırma Bursu","Laboratuvar %50 daha hızlı araştırır"],
+ "recruit": ["En İyi Adaylar","Hep 5 yıldızlı bir aday işe alınabilir"],
+ "kassa1": ["Küçük Okul Kasası","Okulun için 5.000 kr"],
+ "kassa2": ["Okul Kasası","Okulun için 15.000 kr"],
+ "kassa3": ["Belediye Bağışı","Okulun için 50.000 kr"],
+ "kunskapson": ["Bilgi Adası","İki ada okulu hemen + 10.000 kr"],
+ "djurpaket": ["Okul Hayvanı Paketi","Kedi, tavşan, köpek ve kaplumbağa hemen"],
+ "valkommen": ["Hoş Geldin Paketi","8.000 kr ve Kedi Kırıntı"],
+ "kassa4": ["Devlet Bütçesi","Okulun için 200.000 kr"],
+ "lyx": ["Lüks Paket","Mermer çeşme, gökkuşağı banklar, üniformalar"],
+ "idrottson": ["Spor Adası","Adanın iki okulu hemen + 10.000 kr"]
 }

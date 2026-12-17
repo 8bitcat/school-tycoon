@@ -1,14 +1,15 @@
 {
- "allt": ["Kaikki", "Aloituspaketti, apuraha, huippuhakijat"],
- "starter": ["Aloituspaketti", "5 000 kr ja Kultaomena-patsas"],
- "research": ["Tutkimusapuraha", "Laboratorio tutkii 50 % nopeammin"],
- "recruit": ["Huippuhakijat", "Aina viiden tähden hakija"],
- "kassa1": ["Pieni koulukassa", "5 000 kr koulullesi"],
- "kassa2": ["Koulukassa", "15 000 kr koulullesi"],
- "kassa3": ["Kunnan avustus", "50 000 kr koulullesi"],
- "kunskapson": ["Tietosaari", "Saaren kaksi koulua heti + 10 000 kr"],
- "djurpaket": ["Koulueläinpaketti", "Kissa, kani, koira ja kilpikonna heti"],
- "valkommen": ["Tervetulopaketti", "8 000 kr ja Muru-kissa"],
- "kassa4": ["Valtion budjetti", "200 000 kr koulullesi"],
- "lyx": ["Luksuspaketti","Suihkulähde, sateenkaaripenkit, univormut"]
+ "allt": ["Kaikki","Aloituspaketti, apuraha, huippuhakijat"],
+ "starter": ["Aloituspaketti","5 000 kr ja Kultaomena-patsas"],
+ "research": ["Tutkimusapuraha","Laboratorio tutkii 50 % nopeammin"],
+ "recruit": ["Huippuhakijat","Aina viiden tähden hakija"],
+ "kassa1": ["Pieni koulukassa","5 000 kr koulullesi"],
+ "kassa2": ["Koulukassa","15 000 kr koulullesi"],
+ "kassa3": ["Kunnan avustus","50 000 kr koulullesi"],
+ "kunskapson": ["Tietosaari","Saaren kaksi koulua heti + 10 000 kr"],
+ "djurpaket": ["Koulueläinpaketti","Kissa, kani, koira ja kilpikonna heti"],
+ "valkommen": ["Tervetulopaketti","8 000 kr ja Muru-kissa"],
+ "kassa4": ["Valtion budjetti","200 000 kr koulullesi"],
+ "lyx": ["Luksuspaketti","Suihkulähde, sateenkaaripenkit, univormut"],
+ "idrottson": ["Urheilusaari","Saaren kaksi koulua heti + 10 000 kr"]
 }

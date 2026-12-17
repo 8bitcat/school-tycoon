@@ -1,14 +1,15 @@
 {
- "allt": ["Wszystko", "Pakiet Startowy, grant, najlepsi kandydaci"],
- "starter": ["Pakiet Startowy", "5 000 kr i posąg Złotego Jabłka"],
- "research": ["Grant Badawczy", "Laboratorium bada o 50 % szybciej"],
- "recruit": ["Najlepsi Kandydaci", "Zawsze kandydat z 5 gwiazdkami"],
- "kassa1": ["Mały Fundusz Szkolny", "5 000 kr dla twojej szkoły"],
- "kassa2": ["Fundusz Szkolny", "15 000 kr dla twojej szkoły"],
- "kassa3": ["Dotacja Miasta", "50 000 kr dla twojej szkoły"],
- "kunskapson": ["Wyspa Wiedzy", "Obie szkoły wyspy od razu + 10 000 kr"],
- "djurpaket": ["Pakiet Zwierzaków", "Kot, królik, pies i żółw od razu"],
- "valkommen": ["Pakiet Powitalny", "8 000 kr i kot Okruszek"],
- "kassa4": ["Budżet Państwa", "200 000 kr dla twojej szkoły"],
- "lyx": ["Pakiet luksusowy","Fontanna, tęczowe ławki, mundurki"]
+ "allt": ["Wszystko","Pakiet Startowy, grant, najlepsi kandydaci"],
+ "starter": ["Pakiet Startowy","5 000 kr i posąg Złotego Jabłka"],
+ "research": ["Grant Badawczy","Laboratorium bada o 50 % szybciej"],
+ "recruit": ["Najlepsi Kandydaci","Zawsze kandydat z 5 gwiazdkami"],
+ "kassa1": ["Mały Fundusz Szkolny","5 000 kr dla twojej szkoły"],
+ "kassa2": ["Fundusz Szkolny","15 000 kr dla twojej szkoły"],
+ "kassa3": ["Dotacja Miasta","50 000 kr dla twojej szkoły"],
+ "kunskapson": ["Wyspa Wiedzy","Obie szkoły wyspy od razu + 10 000 kr"],
+ "djurpaket": ["Pakiet Zwierzaków","Kot, królik, pies i żółw od razu"],
+ "valkommen": ["Pakiet Powitalny","8 000 kr i kot Okruszek"],
+ "kassa4": ["Budżet Państwa","200 000 kr dla twojej szkoły"],
+ "lyx": ["Pakiet luksusowy","Fontanna, tęczowe ławki, mundurki"],
+ "idrottson": ["Wyspa Sportu","Obie szkoły na wyspie od razu + 10 000 kr"]
 }

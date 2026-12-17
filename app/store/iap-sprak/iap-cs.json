@@ -1,14 +1,15 @@
 {
- "allt": ["Všechno", "Startovací balíček, grant a top uchazeči"],
- "starter": ["Startovací balíček", "5 000 kr a socha Zlaté jablko"],
- "research": ["Výzkumný grant", "Laboratoř bádá o 50 % rychleji"],
- "recruit": ["Top uchazeči", "Vždy uchazeč s 5 hvězdami"],
- "kassa1": ["Malý školní fond", "5 000 kr pro tvou školu"],
- "kassa2": ["Školní fond", "15 000 kr pro tvou školu"],
- "kassa3": ["Dotace od města", "50 000 kr pro tvou školu"],
- "kunskapson": ["Ostrov vědění", "Obě školy ostrova hned + 10 000 kr"],
- "djurpaket": ["Balíček mazlíčků", "Kočka, králík, pes a želva hned"],
- "valkommen": ["Uvítací balíček", "8 000 kr a kočka Drobek"],
- "kassa4": ["Státní rozpočet", "200 000 kr pro tvou školu"],
- "lyx": ["Luxusní balíček","Fontána, duhové lavičky, uniformy"]
+ "allt": ["Všechno","Startovací balíček, grant a top uchazeči"],
+ "starter": ["Startovací balíček","5 000 kr a socha Zlaté jablko"],
+ "research": ["Výzkumný grant","Laboratoř bádá o 50 % rychleji"],
+ "recruit": ["Top uchazeči","Vždy uchazeč s 5 hvězdami"],
+ "kassa1": ["Malý školní fond","5 000 kr pro tvou školu"],
+ "kassa2": ["Školní fond","15 000 kr pro tvou školu"],
+ "kassa3": ["Dotace od města","50 000 kr pro tvou školu"],
+ "kunskapson": ["Ostrov vědění","Obě školy ostrova hned + 10 000 kr"],
+ "djurpaket": ["Balíček mazlíčků","Kočka, králík, pes a želva hned"],
+ "valkommen": ["Uvítací balíček","8 000 kr a kočka Drobek"],
+ "kassa4": ["Státní rozpočet","200 000 kr pro tvou školu"],
+ "lyx": ["Luxusní balíček","Fontána, duhové lavičky, uniformy"],
+ "idrottson": ["Sportovní ostrov","Obě ostrovní školy hned + 10 000 kr"]
 }

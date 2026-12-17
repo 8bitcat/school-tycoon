@@ -1,14 +1,15 @@
 {
- "allt": ["Tout", "Pack de départ, recherche, meilleurs profs"],
- "starter": ["Pack de départ", "5 000 kr et la statue Pomme d'or"],
- "research": ["Bourse de recherche", "Le labo cherche 50 % plus vite"],
- "recruit": ["Meilleurs candidats", "Toujours un candidat 5 étoiles"],
- "kassa1": ["Petite caisse", "5 000 kr pour ton école"],
- "kassa2": ["Caisse de l'école", "15 000 kr pour ton école"],
- "kassa3": ["Don de la mairie", "50 000 kr pour ton école"],
- "kunskapson": ["Île du Savoir", "Les 2 écoles de l'île + 10 000 kr"],
- "djurpaket": ["Pack animaux", "Chat, lapin, chien et tortue tout de suite"],
- "valkommen": ["Pack de bienvenue", "8 000 kr et le chat Miette"],
- "kassa4": ["Budget de l'État", "200 000 kr pour ton école"],
- "lyx": ["Pack luxe","Fontaine, bancs arc-en-ciel, uniformes"]
+ "allt": ["Tout","Pack de départ, recherche, meilleurs profs"],
+ "starter": ["Pack de départ","5 000 kr et la statue Pomme d'or"],
+ "research": ["Bourse de recherche","Le labo cherche 50 % plus vite"],
+ "recruit": ["Meilleurs candidats","Toujours un candidat 5 étoiles"],
+ "kassa1": ["Petite caisse","5 000 kr pour ton école"],
+ "kassa2": ["Caisse de l'école","15 000 kr pour ton école"],
+ "kassa3": ["Don de la mairie","50 000 kr pour ton école"],
+ "kunskapson": ["Île du Savoir","Les 2 écoles de l'île + 10 000 kr"],
+ "djurpaket": ["Pack animaux","Chat, lapin, chien et tortue tout de suite"],
+ "valkommen": ["Pack de bienvenue","8 000 kr et le chat Miette"],
+ "kassa4": ["Budget de l'État","200 000 kr pour ton école"],
+ "lyx": ["Pack luxe","Fontaine, bancs arc-en-ciel, uniformes"],
+ "idrottson": ["Île du Sport","Les deux écoles de l'île + 10 000 kr"]
 }
