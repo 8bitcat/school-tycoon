@@ -368,7 +368,7 @@ export function makeGame(G) {
         c.fillStyle = C.ink; c.fillRect(L0 - 1, wy, ww + 2, 18); c.fillStyle = d === 1 ? '#ffb3a8' : '#f9c8dc'; c.fillRect(L0, wy + 1, ww, 16);
         icon(c, 'heart', L0 + 1, wy + 1);
         text(c, fit(s, ww - 20), L0 + 17, wy + 7, { color: C.ink });
-        ui.hit(L0 - 1, wy - 1, ww + 2, 22, () => openPanel(S.wish.go));
+        ui.hit(L0 - 1, wy - 1, ww + 2, 22, () => openPanel(S.wish.go, S.wish.kind === 'yard' ? 'yard' : null));
       }
     }
     // ---- knapparna längst ner: 26 px höga (≈ 44 pt), ovanför hemlinjen ----
@@ -608,7 +608,7 @@ export function makeGame(G) {
   function drawPanel(c) {
     const W = ui.W, H = ui.H;
     // mellan HUD:ens övre rad (med text under ikonerna) och knappraden längst ner
-    const pw = Math.min(W - ui.safeL - ui.safeR - 12, 320), py = HUD_TOP + 1, ph = Math.min(H - 60, barY() - 1 - py);
+    const pw = Math.min(W - ui.safeL - ui.safeR - 12, 320), py = HUD_TOP + 5, ph = Math.min(H - 60, barY() - 1 - py);
     const px = ((W - pw) >> 1);
     const titles = { build: t('Bygg'), decor: t('Inred'), staff: t('Personal'), research: t('Forskning'), students: t('Elever och betyg'), goals: L.name ? t(L.name) : t('Mål') };
     const inner = paperPanel(c, px, py, pw, ph, titles[st.panel], closePanel);
@@ -625,27 +625,51 @@ export function makeGame(G) {
   // «Nytt»-märket (E6): en liten röd lapp med NY
   function nyBadge(c, x, y) { const s0 = t('NY'), bw = tw(s0) + 5; c.fillStyle = C.ink; c.fillRect(x - 1, y - 1, bw + 2, 9); c.fillStyle = C.red; c.fillRect(x, y, bw, 7); text(c, s0, x + 3, y + 1, { color: '#fff' }); }
   game.nyBadge = nyBadge;
-  function panelBuild(c, r) {
-    const all = ROOM_ORDER;
-    const cols = r.w >= 260 ? 3 : 2, cw = Math.floor((r.w - (cols - 1) * 4) / cols), ch = 40;
-    const rows = Math.ceil(all.length / cols), yrows = Math.ceil(YARD_ORDER.length / cols);
-    list(c, 'build', r, ch + 4, rows + 1 + yrows, (row, y) => {
-      if (row === rows) { text(c, t('Skolgården – lek på rasterna'), r.x, y + 26, { big: true, color: C.ink2 }); return; }
-      if (row > rows) {
+  // Bygg (apprapporten 17 dec, u3): flikarna Rum och Skolgården, två kolumner med plats för namnen, en kort rad text
+  // per rum och vilken skola ett låst rum öppnas i
+  const ROOM_KORT = { class: 'En klass med sin lärare', nurse: 'Botar sjuka elever', toilet: 'Måste finnas. Ger trivsel', staff: 'Personalen vilar här', principal: 'Busfrön och klotter, +rykte', counsel: 'Hjälper ledsna elever', psych: 'Lugnar provnerver', lab: 'Forskar fram nytt', cafe: 'Lunch: mätta elever lär mer', library: 'Hela skolan lär snabbare', music: 'Gladare elever på rasten', art: 'Kreativa elever lär snabbare', observatory: 'Labbet forskar snabbare' };
+  const YARD_KORT = { hopscotch: 'Hoppa på rutorna', jumprope: 'Hoppa så länge du orkar', king: 'Bollspel med fyra rutor', sandbox: 'Slott och tunnlar', basket: 'Skjut och swish!', swings: 'Alla vill gunga', climber: 'Klättra och åk ner', football: 'Fotboll på rasten' };
+  const openSchool = (type) => { const i = LEVELS.findIndex((lv) => lv.rooms.includes(type)); return i < 0 ? null : i + 1; };
+  function panelTabs(c, r, tabs, cur, onTab) {
+    const tabW = Math.floor((r.w + 8) / tabs.length) - 2, th = 20;
+    tabs.forEach(([id, label, ic, dot], i) => {
+      const x = r.x - 4 + i * (tabW + 2), on = id === cur;
+      nine(c, on ? 'tab_on' : 'tab', x, r.y, tabW, th, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, on ? C.gold : C.paper2, C.ink));
+      const lw = tw(label, true), w0 = (ic ? 18 : 0) + lw, x0 = x + ((tabW - w0) >> 1);
+      if (ic) icon(c, ic, x0, r.y + 2);
+      text(c, fit(label, tabW - 22, true), x0 + (ic ? 18 : 0), r.y + 7, { big: true, color: C.ink });
+      if (dot) { c.fillStyle = C.ink; c.fillRect(x + tabW - 7, r.y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + tabW - 6, r.y, 5, 5); }
+      ui.hit(x, r.y, tabW, th + 2, () => onTab(id));
+      game.rects['tab:' + id] = [x, r.y, tabW, th];
+    });
+    return { x: r.x, y: r.y + 24, w: r.w, h: r.h - 24 };
+  }
+  function panelBuild(c, r0) {
+    const yard = st.tab === 'yard';
+    const r = panelTabs(c, r0, [['rooms', t('Rum'), 'hammer'], ['yard', t('Skolgården'), 'smile']], yard ? 'yard' : 'rooms', (id) => { st.tab = id; ui.resetScroll('build'); });
+    const cols = 2, cw = Math.floor((r.w - (cols - 1) * 4) / cols), ch = 36;
+    if (yard) {
+      text(c, t('Skolgården – lek på rasterna'), r.x, r.y, { color: C.ink2 });
+      const rr = { x: r.x, y: r.y + 9, w: r.w, h: r.h - 9 };
+      list(c, 'build', rr, ch + 4, Math.ceil(YARD_ORDER.length / cols), (row, y) => {
         for (let k = 0; k < cols; k++) {
-          const i = (row - rows - 1) * cols + k; if (i >= YARD_ORDER.length) break;
+          const i = row * cols + k; if (i >= YARD_ORDER.length) break;
           const key = YARD_ORDER[i], d = YARD[key], x = r.x + k * (cw + 4);
           nine(c, 'panel_note', x, y, cw, ch, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, '#d8f0c0', '#3e8f4a'));
           const im = d.sprite ? yardImg(d.sprite) : null;
           if (im) { const sc = 16 / Math.max(im.width, im.height); c.drawImage(im, x + 3, y + 3 + (16 - im.height * sc) / 2, Math.round(im.width * sc), Math.round(im.height * sc)); }
           else { const e = emoteImg(d.icon); if (e) c.drawImage(e, x + 11 - (e.width >> 1), y + 11 - (e.height >> 1)); }
-          text(c, fit(t(d.name), cw - 24), x + 21, y + 5, { big: true });
-          text(c, t('{0} kr', fmt(d.price)), x + 21, y + 16, { color: S.cash >= d.price ? C.green : C.red });
-          para(c, t(d.desc), x + 3, y + 25, cw - 6, { color: C.ink2, lh: 6 });
+          text(c, fit(t(d.name), cw - 24, true), x + 21, y + 5, { big: true });
+          text(c, t('{0} kr', fmt(d.price)), x + 21, y + 15, { color: S.cash >= d.price ? C.green : C.red });
+          text(c, fit(t(YARD_KORT[key] || d.desc), cw - 8), x + 4, y + 26, { color: C.ink2 });
           ui.hit(x, y, cw, ch, () => startYard(key));
+          game.rects['yard:' + key] = [x, y, cw, ch];
         }
-        return;
-      }
+      });
+      return;
+    }
+    const all = ROOM_ORDER;
+    list(c, 'build', r, ch + 4, Math.ceil(all.length / cols), (row, y) => {
       for (let k = 0; k < cols; k++) {
         const i = row * cols + k; if (i >= all.length) break;
         const type = all[i], def = ROOMS[type], x = r.x + k * (cw + 4);
@@ -653,16 +677,18 @@ export function makeGame(G) {
         const exists = def.unique && [...w.rooms.values()].some((q) => q.type === type);
         nine(c, 'panel_note', x, y, cw, ch, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, allowed ? C.note : C.paper2, '#b8774f'));
         icon(c, def.icon, x + 3, y + 3);
-        text(c, fit(t(def.name), cw - 24), x + 21, y + 5, { big: true, color: allowed ? C.ink : C.grey });
+        text(c, fit(t(def.name), cw - 24 - (allowed ? 0 : 16), true), x + 21, y + 5, { big: true, color: allowed ? C.ink : C.grey });
         if (def.isNew && isNew('rum_' + type)) { nyBadge(c, x + cw - 18, y + 2); if (allowed) seenLater('rum_' + type); }
         const minCost = def.base + def.min[0] * def.min[1] * ECON.tilePrice;
         if (allowed) {
-          text(c, exists ? t('Finns redan') : t('från {0} kr', fmt(minCost)), x + 21, y + 16, { color: exists ? C.grey : (S.cash >= minCost ? C.green : C.red) });
-          para(c, t(def.desc), x + 3, y + 25, cw - 6, { color: C.ink2, lh: 6 });
+          text(c, exists ? t('Finns redan') : t('från {0} kr', fmt(minCost)), x + 21, y + 15, { color: exists ? C.grey : (S.cash >= minCost ? C.green : C.red) });
+          text(c, fit(t(ROOM_KORT[type] || def.desc), cw - 8), x + 4, y + 26, { color: C.ink2 });
           if (!exists) { ui.hit(x, y, cw, ch, () => startBuild(type)); game.rects['build:' + type] = [x, y, cw, ch]; }
         } else {
           if (!def.isNew) icon(c, 'lock', x + cw - 18, y + 3);
-          text(c, def.isNew ? t('Kunskapsön') : t('Senare skola'), x + 21, y + 16, { color: C.grey });
+          const n = openSchool(type);
+          text(c, def.isNew ? t('Kunskapsön') : n ? t('Öppnas i skola {0}', n) : t('Senare skola'), x + 21, y + 15, { color: C.ink2 });
+          text(c, fit(t(ROOM_KORT[type] || def.desc), cw - 8), x + 4, y + 26, { color: C.grey });
         }
       }
     });
