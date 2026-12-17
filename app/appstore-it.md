@@ -55,7 +55,7 @@ Creato da 8bitcat.
 
 **Keywords**
 ```
-scuola,insegnante,alunni,classe,gestionale,simulatore,costruire,pixel,retro,voti,preside,pagella
+insegnante,professore,alunni,studenti,classe,aula,gestionale,simulatore,retro,voti,preside,pagella
 ```
 
 **What's New**

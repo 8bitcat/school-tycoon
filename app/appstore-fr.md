@@ -55,7 +55,7 @@ Créé par 8bitcat.
 
 **Keywords**
 ```
-école,prof,élèves,classe,gestion,simulation,construction,pixel,rétro,notes,collège,lycée,campus
+prof,professeur,élèves,classe,gestion,simulation,construction,pixel,rétro,notes,collège,lycée
 ```
 
 **What's New**

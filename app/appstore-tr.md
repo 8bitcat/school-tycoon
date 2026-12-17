@@ -55,7 +55,7 @@ Hesap yok, reklam yok. İsteğe bağlı tek seferlik satın almalar – her şey
 
 **Keywords**
 ```
-okul,öğretmen,öğrenci,sınıf,yönetim,simülasyon,inşa,piksel,retro,karne,not,kampüs,müdür,oyun
+öğretmen,öğrenci,sınıf,yönetim,simülasyon,inşa,retro,karne,not,kampüs,müdür,oyun,lise,ders
 ```
 
 **What's New**

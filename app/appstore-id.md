@@ -55,7 +55,7 @@ Dibuat oleh 8bitcat.
 
 **Keywords**
 ```
-sekolah,guru,murid,kelas,simulasi,simulator,manajemen,bangun,pixel,retro,nilai,kampus,game,mengelola
+guru,murid,siswa,kelas,simulasi,simulator,manajemen,pixel,retro,kampus,game,mengelola,rapor,kepala
 ```
 
 **What's New**

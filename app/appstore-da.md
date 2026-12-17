@@ -55,7 +55,7 @@ Lavet af 8bitcat.
 
 **Keywords**
 ```
-skole,lærer,elever,klasse,karakterer,simulator,byg,bygge,pixel,retro,spil,manager,campus,ledelse
+skole,lærer,elever,klasse,karakterer,simulator,bygge,pixel,retro,spil,manager,campus,ledelse,rektor
 ```
 
 **What's New**

@@ -55,7 +55,7 @@ Von 8bitcat.
 
 **Keywords**
 ```
-schule,lehrer,schüler,klassenzimmer,simulation,aufbauspiel,wirtschaftsspiel,pixel,retro,noten
+lehrer,schüler,klassenzimmer,klasse,simulation,aufbauspiel,wirtschaftsspiel,retro,noten,direktor
 ```
 
 **What's New**

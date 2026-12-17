@@ -55,7 +55,7 @@ Tekijä: 8bitcat.
 
 **Keywords**
 ```
-koulu,opettaja,oppilaat,luokka,simulaattori,rakennuspeli,pikseli,retro,arvosanat,johtaminen,kampus
+opettaja,oppilaat,luokka,simulaattori,rakennuspeli,pikseli,retro,arvosanat,johtaminen,kampus,rehtori
 ```
 
 **What's New**

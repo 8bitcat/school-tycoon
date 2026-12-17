@@ -55,7 +55,7 @@ Made by 8bitcat.
 
 **Keywords**
 ```
-school,teacher,students,classroom,management,simulator,builder,pixel,retro,grades,campus,tycoon
+teacher,student,classroom,class,management,simulator,campus,grades,principal,college,kids,retro
 ```
 
 **What's New**

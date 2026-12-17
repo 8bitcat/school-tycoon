@@ -55,7 +55,7 @@ Laget av 8bitcat.
 
 **Keywords**
 ```
-skole,skolespill,lærer,elever,klasserom,simulator,bygge,piksel,retro,karakterer,tycoon,rektor,barn
+skolespill,lærer,elever,klasserom,klasse,simulator,bygge,piksel,retro,karakterer,rektor,barn,ledelse
 ```
 
 **What's New**

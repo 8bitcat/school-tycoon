@@ -55,7 +55,7 @@ Feito pela 8bitcat.
 
 **Keywords**
 ```
-escola,professor,aluno,sala de aula,simulador,gerenciar,construir,pixel,retro,notas,colégio,jogo
+professor,aluno,sala de aula,classe,simulador,gerenciar,construir,pixel,retro,colégio,diretor
 ```
 
 **What's New**

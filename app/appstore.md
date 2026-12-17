@@ -55,7 +55,7 @@ Gjort av 8bitcat.
 
 **Keywords**
 ```
-skola,lärare,elever,klassrum,betyg,rektor,simulator,bygga,pixel,retro,tycoon,management,spel
+lärare,elever,klassrum,klass,rektor,simulator,pixel,retro,management,spel,gymnasium,campus,barn
 ```
 
 **What's New**
