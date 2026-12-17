@@ -1,6 +1,6 @@
 {
-  "version": "1.6.0",
-  "title": "Större knappar, tydligare lapp och Bygg med flikar",
-  "zip": "app-paket/schooltycoon-1.6.0.zip",
-  "sha256": "a18c789d71ec9a57368849ccf0d92486a734eac88937632c86293572ba1d9e5f"
+  "version": "1.6.1",
+  "title": "Julavslutning på skolan",
+  "zip": "app-paket/schooltycoon-1.6.1.zip",
+  "sha256": "b6101c9782d2323dda51a9e8aba69cac101149c8bcd430c93600bb3634f5e12a"
 }
