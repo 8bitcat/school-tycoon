@@ -290,6 +290,14 @@ export function makeMenus(G) {
 export function makeStart(G) {
   const sc = { demo: G.makeDemo() };
   miljo('meny');
+  // dagens belöning öppnas av sig själv första gången varje dag (apprapporten 17 dec, m18) – inte innan man har en skola
+  try {
+    const idag = new Date().toDateString();
+    if (giftReady() && G.lastLevel() !== null && localStorage.getItem('schooltycoon.gavaAuto') !== idag) {
+      localStorage.setItem('schooltycoon.gavaAuto', idag);
+      setTimeout(() => { if (!G.menus.open && G.scene === sc) G.menus.show('gift'); }, 900);
+    }
+  } catch { /* privat läge */ }
   sc.draw = (c, dt, layers) => {
     const W = ui.W, H = ui.H;
     if (sc.demo) {
