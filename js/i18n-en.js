@@ -877,4 +877,10 @@ export const EN = {
   "Alla vill gunga": "Everyone wants to swing",
   "Klättra och åk ner": "Climb up, slide down",
   "Fotboll på rasten": "Football at break",
+  "Sökande": "Applicants",
+  "Sköterska": "Nurse",
+  "Psykolog": "Psychol.",
+  "Vaktm.": "Janitor",
+  "{0} {1} saknar {2} – anställ nedan": "{0} {1} has no {2} – hire below",
+  "{0} rum saknar {1} – anställ nedan": "{0} rooms have no {1} – hire below",
 };

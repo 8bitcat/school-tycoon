@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Tout le monde veut se balancer",
     "Klättra och åk ner": "Grimpe et glisse",
     "Fotboll på rasten": "Foot à la récré",
+    "Sökande": "Candidats",
+    "Sköterska": "Infirm.",
+    "Psykolog": "Psycho.",
+    "Vaktm.": "Concierge",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1} : pas de {2} – recrute ci-dessous",
+    "{0} rum saknar {1} – anställ nedan": "{0} salles sans {1} – recrute ci-dessous",
   },
 };

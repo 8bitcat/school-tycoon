@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Iedereen wil schommelen",
     "Klättra och åk ner": "Klimmen en glijden",
     "Fotboll på rasten": "Voetbal in de pauze",
+    "Sökande": "Sollicitanten",
+    "Sköterska": "Verpleging",
+    "Psykolog": "Psycholoog",
+    "Vaktm.": "Conciërge",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1}: geen {2} – neem hieronder aan",
+    "{0} rum saknar {1} – anställ nedan": "{0} lokalen zonder {1} – neem hieronder aan",
   },
 };

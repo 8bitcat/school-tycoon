@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Alle wollen schaukeln",
     "Klättra och åk ner": "Klettern und rutschen",
     "Fotboll på rasten": "Fußball in der Pause",
+    "Sökande": "Bewerber",
+    "Sköterska": "Pflege",
+    "Psykolog": "Psychol.",
+    "Vaktm.": "Hausmeister",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1}: {2} fehlt – unten einstellen",
+    "{0} rum saknar {1} – anställ nedan": "{0} Räume: {1} fehlt – unten einstellen",
   },
 };

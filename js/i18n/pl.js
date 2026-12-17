@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Każdy chce się huśtać",
     "Klättra och åk ner": "Wspinaj się i zjeżdżaj",
     "Fotboll på rasten": "Piłka na przerwie",
+    "Sökande": "Kandydaci",
+    "Sköterska": "Pielęgn.",
+    "Psykolog": "Psycholog",
+    "Vaktm.": "Woźny",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1}: brak – {2}, zatrudnij niżej",
+    "{0} rum saknar {1} – anställ nedan": "{0} sale bez: {1} – zatrudnij niżej",
   },
 };

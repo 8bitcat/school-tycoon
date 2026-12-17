@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Všichni se chtějí houpat",
     "Klättra och åk ner": "Vylez a sjeď",
     "Fotboll på rasten": "Fotbal o přestávce",
+    "Sökande": "Uchazeči",
+    "Sköterska": "Sestra",
+    "Psykolog": "Psycholog",
+    "Vaktm.": "Školník",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1}: chybí {2} – najmi níže",
+    "{0} rum saknar {1} – anställ nedan": "{0} místnosti bez: {1} – najmi níže",
   },
 };

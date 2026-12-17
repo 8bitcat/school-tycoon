@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Herkes sallanmak ister",
     "Klättra och åk ner": "Tırman ve kay",
     "Fotboll på rasten": "Teneffüste futbol",
+    "Sökande": "Adaylar",
+    "Sköterska": "Hemşire",
+    "Psykolog": "Psikolog",
+    "Vaktm.": "Hademe",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1}: {2} yok – aşağıdan işe al",
+    "{0} rum saknar {1} – anställ nedan": "{0} odada {1} yok – aşağıdan işe al",
   },
 };

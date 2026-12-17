@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Tutti vogliono dondolare",
     "Klättra och åk ner": "Arrampica e scivola",
     "Fotboll på rasten": "Calcio in ricreazione",
+    "Sökande": "Candidati",
+    "Sköterska": "Infermiera",
+    "Psykolog": "Psicol.",
+    "Vaktm.": "Bidello",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1}: manca {2} – assumi sotto",
+    "{0} rum saknar {1} – anställ nedan": "{0} stanze senza {1} – assumi sotto",
   },
 };

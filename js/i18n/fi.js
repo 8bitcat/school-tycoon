@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Kaikki haluavat keinua",
     "Klättra och åk ner": "Kiipeä ja liu'u alas",
     "Fotboll på rasten": "Jalkapalloa välitunnilla",
+    "Sökande": "Hakijat",
+    "Sköterska": "Hoitaja",
+    "Psykolog": "Psykol.",
+    "Vaktm.": "Talonmies",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1}: ei {2} – palkkaa alta",
+    "{0} rum saknar {1} – anställ nedan": "{0} huonetta ilman: {1} – palkkaa alta",
   },
 };

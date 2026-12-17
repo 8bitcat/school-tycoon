@@ -713,28 +713,48 @@ export function makeGame(G) {
   const seenQ = new Set();
   function seenLater(k) { seenQ.add(k); }
   game.flushSeen = () => { for (const k of seenQ) seen(k); seenQ.clear(); };
+  // Personal (apprapporten 17 dec, u4): flikar med ikon och namn (vaktmästaren har en kvast), sökande med Anställ först,
+  // och en röd rad om vilket rum som saknar personal
+  const ROLE_KORT = { teacher: 'Lärare', nurse: 'Sköterska', principal: 'Rektor', counselor: 'Kurator', psychologist: 'Psykolog', researcher: 'Forskare', janitor: 'Vaktm.' };
+  function broom(c, x, y) {   // kvasten, 16×16 som ikonerna
+    c.fillStyle = '#2a1c1e'; for (let i = 0; i < 9; i++) c.fillRect(x + 12 - i, y + 1 + i, 3, 2);
+    c.fillStyle = '#b8774f'; for (let i = 0; i < 9; i++) c.fillRect(x + 13 - i, y + 1 + i, 1, 1);
+    c.fillStyle = '#2a1c1e'; c.fillRect(x + 1, y + 9, 7, 6);
+    c.fillStyle = '#ffd95c'; c.fillRect(x + 2, y + 10, 5, 4); c.fillStyle = '#e0a63a'; c.fillRect(x + 2, y + 13, 5, 1); c.fillRect(x + 4, y + 10, 1, 4);
+  }
+  function lacking(role) {   // rum av rollens typ utan personal: [{ n, type }]
+    const R = ROLES[role]; if (!R.room) return [];
+    const rs = [...w.rooms.values()].filter((q) => q.type === R.room);
+    return rs.map((q, i) => ({ n: i + 1, q })).filter(({ q }) => !S.staff.some((p) => p.room === q.id && p.role === role));
+  }
+  game.lacking = lacking;
   function panelStaff(c, r) {
     const roles = L.roles;
     const role = st.tab && roles.includes(st.tab) ? st.tab : roles[0];
-    // flikar
-    const tabW = Math.floor((r.w + 8) / roles.length) - 2;
+    // flikar: ikon och namn, 26 höga
+    const tabW = Math.floor((r.w + 8) / roles.length) - 2, th = 26;
     roles.forEach((ro, i) => {
       const x = r.x - 4 + i * (tabW + 2), on = ro === role;
-      nine(c, on ? 'tab_on' : 'tab', x, r.y, tabW, 16, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, on ? C.gold : C.paper2, C.ink));
-      icon(c, ROLE_ICON[ro] === 'trash' ? 'gear' : ROLE_ICON[ro], x + ((tabW - 16) >> 1), r.y);
-      ui.hit(x, r.y, tabW, 16, () => { st.tab = ro; ui.resetScroll('staff'); });
+      nine(c, on ? 'tab_on' : 'tab', x, r.y, tabW, th, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, on ? C.gold : C.paper2, C.ink));
+      if (ro === 'janitor') broom(c, x + ((tabW - 16) >> 1), r.y + 1); else icon(c, ROLE_ICON[ro], x + ((tabW - 16) >> 1), r.y + 1);
+      text(c, fit(t(ROLE_KORT[ro] || ROLES[ro].name), tabW - 2), x + (tabW >> 1), r.y + 18, { align: 'center', color: C.ink });
+      if (lacking(ro).length) { c.fillStyle = C.ink; c.fillRect(x + tabW - 7, r.y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + tabW - 6, r.y, 5, 5); }
+      ui.hit(x, r.y, tabW, th, () => { st.tab = ro; ui.resetScroll('staff'); });
+      game.rects['stafftab:' + ro] = [x, r.y, tabW, th];
     });
     const R = ROLES[role];
-    text(c, t(R.plural), r.x, r.y + 20, { big: true });
-    text(c, fit(t(R.desc), r.w - tw(t(R.plural), true) - 6), r.x + tw(t(R.plural), true) + 6, r.y + 22, { color: C.ink2 });
+    const lk = lacking(role), ly = r.y + th + 4;
+    text(c, t(R.plural), r.x, ly, { big: true });
+    if (lk.length) text(c, fit(lk.length === 1 ? t('{0} {1} saknar {2} – anställ nedan', t(ROOMS[R.room].name), lk[0].n, t(R.name)) : t('{0} rum saknar {1} – anställ nedan', lk.length, t(R.name)), r.w - tw(t(R.plural), true) - 6), r.x + tw(t(R.plural), true) + 6, ly + 2, { color: C.red });
+    else text(c, fit(t(R.desc), r.w - tw(t(R.plural), true) - 6), r.x + tw(t(R.plural), true) + 6, ly + 2, { color: C.ink2 });
     const mine = S.staff.filter((p) => p.role === role);
     const cands = sim.candidates(role);
     if (G.recruitBoost() && !cands.some((q) => q.skill === 5)) { cands[cands.length - 1].skill = 5; cands[cands.length - 1].salary = ROLES[role].salary + ROLES[role].per * 4; }
-    const rows = [...cands.map((q) => ({ cand: q })), ...(mine.length ? [{ head: t('Anställda ({0})', mine.length) }] : []), ...mine.map((p) => ({ staff: p }))];
-    const lr = { x: r.x, y: r.y + 30, w: r.w, h: r.h - 30 };
+    const rows = [...(cands.length ? [{ head: t('Sökande') }] : []), ...cands.map((q) => ({ cand: q })), ...(mine.length ? [{ head: t('Anställda ({0})', mine.length) }] : []), ...mine.map((p) => ({ staff: p }))];
+    const lr = { x: r.x, y: ly + 11, w: r.w, h: r.h - (ly + 11 - r.y) };
     list(c, 'staff', lr, 24, rows.length, (i, y) => {
       const row = rows[i];
-      if (row.head) { text(c, row.head, r.x, y + 12, { big: true, color: C.ink2 }); return; }
+      if (row.head) { text(c, row.head, r.x, y + 10, { big: true, color: C.ink2 }); return; }
       const p = row.cand || row.staff, tr = TRAITS.find((q) => q.id === p.trait);
       const im = charImg(p.sprite);
       if (im) c.drawImage(im, 0, 0, 16, 24, r.x, y - 1, 16, 24);
@@ -744,12 +764,12 @@ export function makeGame(G) {
       if (row.cand) {
         const cost = sim.hireCost(p);
         const blocked = R.unique && S.staff.some((q) => q.role === role);
-        button(c, r.x + r.w - 70, y + 2, 68, 18, blocked ? t('Har redan') : t('Anställ'), () => {
+        button(c, r.x + r.w - 70, y + 1, 68, 22, blocked ? t('Har redan') : t('Anställ'), () => {
           const res = sim.hire(p);
           if (res === 'cash') { play('fel'); toast(t('Inte tillräckligt med pengar')); }
           else if (res === 'ok') { toast(t('{0} är anställd!', p.name.split(' ')[0])); G.persist(); }
         }, { color: 'green', disabled: blocked || S.cash < cost, sub: blocked ? null : fmt(cost) + ' kr', big: false, sound: false });
-        if (!game.rects['hire:' + role]) game.rects['hire:' + role] = [r.x + r.w - 70, y + 2, 68, 18];
+        if (!game.rects['hire:' + role]) game.rects['hire:' + role] = [r.x + r.w - 70, y + 1, 68, 22];
       } else {
         const rm = w.rooms.get(p.room);
         text(c, rm ? t(ROOMS[rm.type].name) : (R.room ? t('Saknar rum!') : ''), r.x + r.w - 116, y + 3, { color: rm || !R.room ? C.ink2 : C.red });
@@ -784,7 +804,7 @@ export function makeGame(G) {
     if (!classes.length) rows.push({ txt: t('Inga klassrum ännu. Bygg ett och anställ en lärare!') });
     list(c, 'students', r, 26, rows.length, (i, y) => {
       const row = rows[i];
-      if (row.head) { text(c, row.head, r.x, y + 12, { big: true, color: C.ink2 }); return; }
+      if (row.head) { text(c, row.head, r.x, y + 10, { big: true, color: C.ink2 }); return; }
       if (row.txt) { para(c, row.txt, r.x, y + 6, r.w); return; }
       if (row.cls) {
         const rm = row.cls, list0 = S.students.filter((s) => s.cls === rm.id), tch = S.staff.find((p) => p.room === rm.id);

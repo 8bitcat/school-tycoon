@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Alle vil gynge",
     "Klättra och åk ner": "Klatre og rutsje ned",
     "Fotboll på rasten": "Fodbold i frikvarteret",
+    "Sökande": "Ansøgere",
+    "Sköterska": "Syge-pl.",
+    "Psykolog": "Psykolog",
+    "Vaktm.": "Pedel",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1} mangler {2} – ansæt nedenfor",
+    "{0} rum saknar {1} – anställ nedan": "{0} rum mangler {1} – ansæt nedenfor",
   },
 };

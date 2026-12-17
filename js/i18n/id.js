@@ -910,5 +910,11 @@ export default {
     "Alla vill gunga": "Semua ingin berayun",
     "Klättra och åk ner": "Panjat dan meluncur",
     "Fotboll på rasten": "Sepak bola saat istirahat",
+    "Sökande": "Pelamar",
+    "Sköterska": "Perawat",
+    "Psykolog": "Psikolog",
+    "Vaktm.": "Penjaga",
+    "{0} {1} saknar {2} – anställ nedan": "{0} {1} belum ada {2} – rekrut di bawah",
+    "{0} rum saknar {1} – anställ nedan": "{0} ruang belum ada {1} – rekrut di bawah",
   },
 };
