@@ -180,9 +180,10 @@ function drawAgent(ctx, a, sim, opt) {
     if (ph < 5.5) { face = 'up'; row = 3; col = Math.floor(sim.t * 3) % 4; }
   }
   const gy = Math.round((a.y + (a.oy || 0)) * T);
+  const ko = a.kind === 's' && a.task?.state === 'queue' && !a.path ? (Math.floor(sim.t * 1.5 + (p.id || 0)) % 2) : 0;   // trampar på stället i kön
   // cellens höjd: barnen 24, tonåringar 28, studenter och professorer 30 (Fables ark, 3 eller 4 rader)
   const CH = cellH(sprite);
-  let x = Math.round((a.x + (a.ox || 0)) * T) + (a.shake || 0), y = gy + T - CH - Math.round(a.hop || 0);
+  let x = Math.round((a.x + (a.ox || 0)) * T) + (a.shake || 0) + ko, y = gy + T - CH - Math.round(a.hop || 0);
   if (pose === 'sit' && !moving) y -= a.spot?.use === 'sitbench' && a.spot.face === 'up' ? 7 : 3;   // bänk bakifrån: huvudet över ryggstödet
   if (pose === 'sit' && !moving && a.spot?.use === 'student' && a.spot.rowX == null) y += CH - 24;   // längre elever sjunker ner i den lilla stolen (annars skymmer de bänken framför)
   if (pose === 'lie' && !moving && a.kind !== 'd') y -= 6;
@@ -217,6 +218,24 @@ function drawAgent(ctx, a, sim, opt) {
   if (a.spot?.rowX != null && pose === 'sit' && !moving && !a.path) {
     const bk = objImg('lecture_row_back', 0);
     if (bk) ctx.drawImage(bk, (a.spot.x - a.spot.rowX) * 16, 0, 16, bk.height, a.spot.x * T, (a.spot.y + 1) * T - bk.height, 16, bk.height);
+  }
+  // kön och behandlingen hos skolsköterskan m.fl. (apprapporten 17 dec, a25)
+  if (a.kind === 's' && a.task) {
+    if (a.task.state === 'queue') {   // en liten klocka: eleven väntar på sin tur
+      const cx = x + 13, cy = y + (CH - 24) + 2;
+      ctx.fillStyle = C.ink; ctx.fillRect(cx - 1, cy - 1, 7, 7); ctx.fillStyle = '#fff8ec'; ctx.fillRect(cx, cy, 5, 5);
+      ctx.fillStyle = C.ink; ctx.fillRect(cx + 2, cy + 1, 1, 2); const ph = Math.floor(sim.t * 2) % 4; ctx.fillRect(cx + 2 + [0, 1, 0, -1][ph], cy + 2 + [-1, 0, 1, 0][ph], 1, 1);
+    } else if (a.task.state === 'treat' && a.task.total) {   // behandlingsmätare
+      const k = Math.max(0, Math.min(1, 1 - a.task.left / a.task.total)), bx = x + 1, by = y + (CH - 24) - 4;
+      ctx.fillStyle = C.ink; ctx.fillRect(bx - 1, by - 1, 16, 4); ctx.fillStyle = '#e6e0d4'; ctx.fillRect(bx, by, 14, 2); ctx.fillStyle = '#6cc05a'; ctx.fillRect(bx, by, Math.round(14 * k), 2);
+    }
+  }
+  if (a.moln > 0) {   // misslyckad behandling: ett litet regnmoln
+    a.moln -= 1 / 60;
+    const mx = x + 3, my = y + (CH - 24) - 8;
+    ctx.fillStyle = C.ink; ctx.fillRect(mx, my + 1, 11, 4); ctx.fillRect(mx + 2, my, 7, 6);
+    ctx.fillStyle = '#948c80'; ctx.fillRect(mx + 1, my + 2, 9, 2); ctx.fillRect(mx + 3, my + 1, 5, 4);
+    ctx.fillStyle = '#5fa8e0'; const d = Math.floor(sim.t * 8) % 3; ctx.fillRect(mx + 3, my + 7 + d, 1, 2); ctx.fillRect(mx + 7, my + 8 + ((d + 1) % 3), 1, 2);
   }
   if (opt.selAgent === a.id) {
     ctx.fillStyle = C.gold; ctx.fillRect(x + 6, y - 5, 4, 1); ctx.fillRect(x + 7, y - 4, 2, 2);

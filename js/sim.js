@@ -480,7 +480,7 @@ export function makeSim(S, hooks = {}) {
     if (a.goal === 'play' || a.goal === 'out' || a.goal === 'duty') { const per = periodAt(S.min); a.wait = Math.max(3, per.to - S.min - (a.kind === 's' ? backIn(a, a.ref) : 10)); if (a.goal === 'out') a.wait = Math.min(a.wait, 6 + rnd() * 8); }
     a.run = false;
     sim.life?.arrive(a);
-    if (a.goal === 'patient' && a.task) { a.task.state = 'treat'; a.task.left = CONDITIONS[a.ref.cond.id].time; }
+    if (a.goal === 'patient' && a.task) { a.task.state = 'treat'; a.task.left = a.task.total = CONDITIONS[a.ref.cond.id].time; }
   }
   function dropLitter(x, y) {
     x = Math.round(x); y = Math.round(y);
@@ -592,6 +592,7 @@ export function makeSim(S, hooks = {}) {
       if (S.stats.cured === 1) st8('forsta_bot');
     } else {
       float(a.x, a.y - 1.2, '?', '#d9493d');
+      a.moln = 2.2;   // ett litet regnmoln över eleven (apprapporten 17 dec, a25)
       say(sim.T('Behandlingen av {0} misslyckades – försöker igen.', st.name), 'bad', [a.x, a.y]);
     }
     a.task = null; releaseSpot(a); a.goal = null; a.think = 0;

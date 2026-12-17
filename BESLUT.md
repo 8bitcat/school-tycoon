@@ -88,3 +88,4 @@
 - 2026-12-17 Del 22/46 Hållplatsen (a22): hållplatsen flyttad tre rutor åt höger (ex+7), så att bussen står bredvid övergångsstället i stället för på det. Kameran får scrolla så långt att skolans översta rad syns under HUD:en och lappen, och nedtill så att trottoaren och bussen syns ovanför knappraden och hemlinjen.
 - 2026-12-17 Del 23/46 Rutor som växer in (a23): alla rutor (Bygg, Personal m.fl., menyerna, händelsekorten, betygsrapporten, stjärnkortet, frågerutan) växer in på 0,15 s från 82 % med en liten studs (popIn i ui.js).
 - 2026-12-17 Del 24/46 Snackautomaten (a24): «+10 kr» står i stor guldtext ovanför automaten, och köp som kommer medan summan syns slås ihop («+20 kr», «+30 kr») i stället för många små texter.
+- 2026-12-17 Del 25/46 Kön hos skolsköterskan (a25): eleverna i kön trampar på stället och har en liten klocka, behandlingen visar en mätare, och en misslyckad behandling ger ett litet regnmoln.
