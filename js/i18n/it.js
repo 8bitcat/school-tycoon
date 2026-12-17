@@ -945,5 +945,7 @@ export default {
     "Elevbänkar": "Banchi",
     "Önskan: {0}": "Desiderio: {0}",
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "I voti salgono con bravi insegnanti, studenti felici e sani, librerie, mappamondi e la ricerca del laboratorio.",
+    "Till {0}": "Verso {0}",
+    "Stanna kvar": "Resta qui",
   },
 };

@@ -945,5 +945,7 @@ export default {
     "Elevbänkar": "Meja murid",
     "Önskan: {0}": "Keinginan: {0}",
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Nilai naik berkat guru hebat, murid senang dan sehat, rak buku, globe, dan riset lab.",
+    "Till {0}": "Ke {0}",
+    "Stanna kvar": "Tetap di sini",
   },
 };

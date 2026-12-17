@@ -912,4 +912,6 @@ export const EN = {
   "Elevbänkar": "Desks",
   "Önskan: {0}": "Wish: {0}",
   "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Grades go up with skilled teachers, happy and healthy students, bookshelves and globes, and lab research.",
+  "Till {0}": "To {0}",
+  "Stanna kvar": "Stay here",
 };

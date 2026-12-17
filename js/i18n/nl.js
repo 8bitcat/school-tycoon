@@ -945,5 +945,7 @@ export default {
     "Elevbänkar": "Tafels",
     "Önskan: {0}": "Wens: {0}",
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Cijfers stijgen door goede leraren, blije en gezonde leerlingen, boekenkasten, globes en onderzoek in het lab.",
+    "Till {0}": "Naar {0}",
+    "Stanna kvar": "Blijven",
   },
 };

@@ -945,5 +945,7 @@ export default {
     "Elevbänkar": "Pulpetit",
     "Önskan: {0}": "Toive: {0}",
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Arvosanat nousevat taitavien opettajien, iloisten ja terveiden oppilaiden, kirjahyllyjen, karttapallojen ja labran tutkimuksen ansiosta.",
+    "Till {0}": "{0}",
+    "Stanna kvar": "Jää tänne",
   },
 };

@@ -945,5 +945,7 @@ export default {
     "Elevbänkar": "Pulter",
     "Önskan: {0}": "Ønske: {0}",
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Karakterene øker med dyktige lærere, glade og friske elever, bokhyller og glober, og forskning i laben.",
+    "Till {0}": "Til {0}",
+    "Stanna kvar": "Bli her",
   },
 };

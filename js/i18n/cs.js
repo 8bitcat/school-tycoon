@@ -945,5 +945,7 @@ export default {
     "Elevbänkar": "Lavice",
     "Önskan: {0}": "Přání: {0}",
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Známky zvednou dobří učitelé, veselí a zdraví žáci, knihovny, glóby a výzkum v laboratoři.",
+    "Till {0}": "Do: {0}",
+    "Stanna kvar": "Zůstat",
   },
 };

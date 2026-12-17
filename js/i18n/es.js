@@ -945,5 +945,7 @@ export default {
     "Elevbänkar": "Pupitres",
     "Önskan: {0}": "Deseo: {0}",
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Las notas suben con buenos profes, alumnos felices y sanos, estanterías, globos terráqueos y la investigación del laboratorio.",
+    "Till {0}": "A {0}",
+    "Stanna kvar": "Quedarme",
   },
 };

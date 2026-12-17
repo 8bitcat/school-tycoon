@@ -80,3 +80,4 @@
 - 2026-12-17 Del 14/46 Önskan (m14): den rosa lappen är kort, «Önskan: Hopprep · 2 dagar», med en ikon för vad som önskas (lek, rum, klassrum, bänkar, inredning). Trycket öppnar rätt ruta (lekar på fliken Skolgården) och visar hela önskan med belöningen.
 - 2026-12-17 Del 15/46 Händelsekorten (m15): ett kort varannan dag (dag 3, 5, 7 …) i stället för nästan varje dag, och samma kort kommer inte två gånger under samma termin (listan nollas vid ny termin). Julkorten går före.
 - 2026-12-17 Del 16/46 Prognosen (m16): under «Betygsprognos när terminen slutar» står en gul rad med pil: «Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.»
+- 2026-12-17 Del 17/46 Stjärnkortet (m17): när nästa skola låses upp har kortet två knappar, «Stanna kvar» och «▶ Till Strandvik» (kort skolnamn), annars «Härligt!». Knapparna är 24 höga.

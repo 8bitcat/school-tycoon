@@ -1058,7 +1058,7 @@ export function makeGame(G) {
     s.life += 1 / 60;
     ui.block(0, 0, W, H, () => { st.star = null; });
     c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
-    const pw = 220, ph = 96, px = (W - pw) >> 1, py = (H - ph) >> 1;
+    const pw = 230, ph = 102, px = (W - pw) >> 1, py = (H - ph) >> 1;
     chalkPanel(c, px, py, pw, ph);
     text(c, t('Ny stjärna!'), W >> 1, py + 10, { big: true, align: 'center', color: C.gold });
     stars(c, (W >> 1) - 25, py + 24, S.stars.filter(Boolean).length, 3, 16);
@@ -1067,7 +1067,11 @@ export function makeGame(G) {
     if (next && S.stars.filter(Boolean).length === 1) text(c, t('{0} är upplåst!', t(next.name)), W >> 1, py + 58, { align: 'center', color: C.chalk });
     // konfetti
     for (let i = 0; i < 30; i++) { const a = i * 2.4 + s.life * 2, rr = 20 + (s.life * 60 + i * 7) % 80; c.fillStyle = ['#ffd95c', '#d9493d', '#5fa8e0', '#6cc05a', '#f29bb5'][i % 5]; c.fillRect(Math.round((W >> 1) + Math.cos(a) * rr * 1.6), Math.round(py + 40 + Math.sin(a) * rr * 0.7 + s.life * 10), 2, 2); }
-    button(c, (W >> 1) - 40, py + ph - 26, 80, 20, t('Härligt!'), () => { st.star = null; }, { color: 'green' });
+    // apprapporten 17 dec (m17): nästa skola är upplåst – en knapp dit direkt
+    if (next && G.levelOpen?.(S.level + 1)) {
+      button(c, (W >> 1) - 108, py + ph - 30, 100, 24, t('Stanna kvar'), () => { st.star = null; }, { color: 'yellow' });
+      button(c, (W >> 1) - 4, py + ph - 30, 112, 24, t('Till {0}', ({ ekbacka: 'Ekbacka', strandvik: 'Strandvik', norrberg: 'Norrberg', stadspark: 'Stadsparken', kronhojden: 'Kronhöjden', fargklick: 'Färgklick', polstjarnan: 'Polstjärnan' })[next.id] || t(next.name)), () => { st.star = null; G.persist(); G.playLevel(S.level + 1); }, { color: 'green', icon: 'play' });
+    } else button(c, (W >> 1) - 50, py + ph - 30, 100, 24, t('Härligt!'), () => { st.star = null; }, { color: 'green' });
   }
 
   return game;
