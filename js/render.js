@@ -121,7 +121,7 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
     const bx = Math.round((a.x + (a.ox || 0)) * T), by = Math.round((a.y + (a.oy || 0)) * T - (a.hop || 0)) - 22;
     bubble(ctx, bx, by, st.cond.diag ? CONDITIONS[st.cond.id].icon : null, t);
   }
-  sim.life?.bubbles(ctx);
+  sim.life?.bubbles(ctx, { x0: cam.x, y0: cam.y + (opt.hudTop || 0) / (cam.z || 1), x1: cam.x + view.w, y1: cam.y + view.h - (opt.hudBottom || 0) / (cam.z || 1) });
   if (opt.showGrades) {
     for (const a of sim.agents.values()) {
       if (a.kind !== 's') continue;

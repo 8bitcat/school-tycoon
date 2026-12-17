@@ -330,7 +330,7 @@ export function makeGame(G) {
     // värld
     layers.world(cam, (wctx) => {
       const selAgent = st.sel?.kind === 'agent' ? st.sel.id : null, selObj = st.sel?.kind === 'obj' ? st.sel.id : null;
-      drawWorld(wctx, sim, cam, view(), { selAgent, selObj, showGrades: st.panel === 'students' });
+      drawWorld(wctx, sim, cam, view(), { selAgent, selObj, showGrades: st.panel === 'students', hudTop: HUD_TOP + 28, hudBottom: ui.H - barY() + 2 });
       if (st.sel?.kind === 'room') { const r = w.rooms.get(st.sel.id); if (r) { wctx.strokeStyle = C.gold; wctx.lineWidth = 1; wctx.strokeRect(r.x * T + 0.5, r.y * T + 0.5, r.w * T - 1, r.h * T - 1); } }
       if (st.mode === 'build' && st.ghost) drawGhost(wctx, st.ghost, st.ghost.chk.ok, sim.t);
       if (st.cursor) drawTileCursor(wctx, st.cursor.x, st.cursor.y, 1, st.cursor.ok, sim.t);

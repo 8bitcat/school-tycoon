@@ -823,7 +823,11 @@ export function makeLife(sim) {
     }
   }
   // pratbubblor och ikoner över huvudena (sist, ovanpå allt)
-  function bubbles(ctx) {
+  // pratbubblorna krockar inte (apprapporten 17 dec, a20): de hålls inom skärmen och under HUD:en (vy i världspixlar),
+  // en bubbla som skulle täcka en annan flyttas upp, och högst tre bubblor ritas nära varandra
+  let vy = null, rects = [];
+  function bubbles(ctx, view = null) {
+    vy = view; rects = [];
     for (const a of sim.agents.values()) {
       if (a.hide || (!a.bub && !a.ico)) continue;
       const [hx, hy0] = head(a);
@@ -847,7 +851,20 @@ export function makeLife(sim) {
 
   // ---------- ritfunktioner ----------
   function textBubble(ctx, s, cx, tipY, gold, lifeK) {
-    const wd = tw(s) + 6, h = 9, x = cx - (wd >> 1), y = tipY - h - 2 + (lifeK > 0.9 ? 1 : 0);
+    const wd = tw(s) + 6, h = 9;
+    let x = cx - (wd >> 1), y = tipY - h - 2 + (lifeK > 0.9 ? 1 : 0);
+    if (vy) {
+      if (cx < vy.x0 || cx > vy.x1 || tipY < vy.y0 - 30 || tipY > vy.y1 + 20) return;   // figuren syns inte
+      x = Math.max(vy.x0 + 1, Math.min(vy.x1 - wd - 1, x));
+      if (y < vy.y0) y = vy.y0;
+    }
+    const near = rects.filter((r) => Math.abs(r[0] + r[2] / 2 - cx) < 48 && Math.abs(r[1] - y) < 30).length;
+    if (near >= 3) return;
+    for (let k = 0; k < 3 && rects.some((r) => x < r[0] + r[2] + 1 && x + wd + 1 > r[0] && y < r[1] + r[3] + 1 && y + h + 1 > r[1]); k++) y -= h + 2;
+    if (vy && y < vy.y0) return;
+    if (rects.some((r) => x < r[0] + r[2] && x + wd > r[0] && y < r[1] + r[3] && y + h > r[1])) return;
+    rects.push([x, y, wd, h]);
+    cx = Math.max(x + 2, Math.min(x + wd - 3, cx));
     ctx.fillStyle = C.ink; ctx.fillRect(x + 1, y, wd - 2, h); ctx.fillRect(x, y + 1, wd, h - 2);
     ctx.fillStyle = gold ? '#ffe680' : '#ffffff'; ctx.fillRect(x + 1, y + 1, wd - 2, h - 2);
     ctx.fillStyle = C.ink; ctx.fillRect(cx - 1, y + h, 3, 1); ctx.fillRect(cx, y + h + 1, 1, 1);
