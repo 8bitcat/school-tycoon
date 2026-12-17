@@ -137,7 +137,8 @@ export function makeGame(G) {
     const o = placeYard(w, g.yard, g.x, g.y);
     if (!o) { play('fel'); return; }
     S.cash -= g.chk.cost;
-    sim.float(g.x + g.w / 2 - 0.5, g.y, '-' + fmt(g.chk.cost), '#d9493d');
+    sim.float(g.x + g.w / 2 - 0.5, g.y, '-' + fmt(g.chk.cost), '#d9493d', true);
+    (sim.bygg ||= []).push({ x: g.x, y: g.y, w: g.w, h: g.h, t0: performance.now(), ute: true });
     play('build');
     try { window.stats8?.h('gard_' + g.yard); } catch { /* ingen statistik */ }
     meta.yards = (meta.yards || 0) + 1; saveMeta();
@@ -153,7 +154,8 @@ export function makeGame(G) {
     const r = buildRoom(w, g.type, g.x, g.y, g.w, g.h, g.side);
     if (!r) { play('fel'); return; }
     S.cash -= g.chk.cost;
-    sim.float(g.x + g.w / 2 - 0.5, g.y + 1, '-' + fmt(g.chk.cost), '#d9493d');
+    sim.float(g.x + g.w / 2 - 0.5, g.y + 1, '-' + fmt(g.chk.cost), '#d9493d', true);
+    (sim.bygg ||= []).push({ x: g.x, y: g.y, w: g.w, h: g.h, t0: performance.now() });   // byggställning och damm i 1 s (apprapporten a8)
     play('build');
     try { window.stats8?.h('rum_' + g.type); } catch { /* ingen statistik */ }
     sim.afterBuild();
@@ -161,7 +163,7 @@ export function makeGame(G) {
     st.mode = null; st.ghost = null;
     // naturligt nästa steg: personal till rummet
     const role = ROOMS[r.type].staff;
-    if (role && !S.staff.some((p) => p.room === r.id)) setTimeout(() => { if (!st.panel) openPanel('staff', role); }, 350);
+    if (role && !S.staff.some((p) => p.room === r.id)) setTimeout(() => { if (!st.panel && !st.mode) openPanel('staff', role); }, 1200);   // efter byggställningen
   }
 
   // vrid rummet i byggläget: dörren till nästa vägg medsols som går

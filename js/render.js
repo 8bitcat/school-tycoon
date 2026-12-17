@@ -111,6 +111,7 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
     else if (it.a) drawAgent(ctx, it.a, sim, opt);
     else it.f(ctx);
   }
+  if (sim.bygg?.length) ritaBygge(ctx, sim);
   sim.street?.top(ctx);
   sim.life?.top(ctx);
   // 5. bubblor ovanpå allt
@@ -140,6 +141,38 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   if (S.phase === 'night') dark = 0.55 - Math.abs(sim.night - 0.7) / 0.7 * 0.55 + 0.25;
   else if (S.min > DAY_END) dark = Math.min(0.35, (S.min - DAY_END) / 50 * 0.35);
   if (dark > 0) { ctx.fillStyle = `rgba(20,16,40,${dark.toFixed(3)})`; ctx.fillRect(cam.x, cam.y, view.w + T, view.h + T); }
+}
+
+// rummet byggs fram (apprapporten 17 dec, a8): en presenning dras ner nerifrån och upp bakom en byggställning, med dammoln i 1 s
+function ritaBygge(ctx, sim) {
+  const nu = performance.now();
+  sim.bygg = sim.bygg.filter((b) => nu - b.t0 < 1100);
+  for (const b of sim.bygg) {
+    const k = Math.min(1, (nu - b.t0) / 1000), X = b.x * T, Y = b.y * T, W = b.w * T, H = b.h * T;
+    const kvar = Math.round(H * (1 - k));   // presenningen krymper uppåt: rummet syns nerifrån
+    if (kvar > 0) {
+      ctx.fillStyle = '#c9a777'; ctx.fillRect(X, Y, W, kvar);
+      ctx.fillStyle = '#b38c5c'; for (let yy = Y + 3; yy < Y + kvar; yy += 6) ctx.fillRect(X, yy, W, 1);
+      ctx.fillStyle = '#8a6440'; ctx.fillRect(X, Y + kvar - 1, W, 1);
+    }
+    if (k < 0.95) {   // byggställningen: stolpar, plankor och kryss
+      ctx.fillStyle = '#5b4a43';
+      for (let xx = X; xx <= X + W; xx += 2 * T) ctx.fillRect(Math.min(xx, X + W - 2), Y - 4, 2, H + 4);
+      for (let yy = Y + 4; yy < Y + H; yy += 2 * T) { ctx.fillStyle = '#5b4a43'; ctx.fillRect(X, yy, W, 2); ctx.fillStyle = '#e0b86a'; ctx.fillRect(X, yy, W, 1); }
+      ctx.fillStyle = '#7a6658';
+      for (let xx = X; xx + 2 * T <= X + W; xx += 2 * T) for (let i = 0; i < 2 * T; i += 2) ctx.fillRect(xx + i, Y + 4 + Math.round(i * (H - 8) / (2 * T)), 2, 2);
+    }
+    // dammoln längs kanten där presenningen slutar och vid golvet
+    const r0 = 3 + Math.round(k * 7), ly = Y + Math.max(kvar, 0), steg = Math.max(8, Math.round(W / 6));
+    ctx.fillStyle = k < 0.7 ? '#efe4d0' : '#e2d6c0';
+    for (let xx = X + 2, i = 0; xx < X + W; xx += steg, i++) {
+      const dy = ((i * 7) % 5) - 2, r = r0 - (i % 2) * 2;
+      if (r <= 0) continue;
+      ctx.fillRect(xx - r, ly + dy - Math.round(r / 2), r * 2, r);
+      ctx.fillRect(xx - Math.round(r / 2), ly + dy - r, r, r * 2);
+      ctx.fillRect(xx - r, Y + H + dy - Math.round(r / 2) - 2, r * 2, r);
+    }
+  }
 }
 
 function drawObj(ctx, o, t, opt) {

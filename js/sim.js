@@ -41,7 +41,7 @@ export function makeSim(S, hooks = {}) {
   const tsp = ROLES.teacher.sprites;
   for (const p of S.staff) if (p.role === 'teacher' && !tsp.includes(p.sprite)) p.sprite = tsp[p.id % tsp.length];
   if (S.cands?.teacher?.some((c) => !tsp.includes(c.sprite))) delete S.cands.teacher;
-  const float = (x, y, text, color) => sim.floats.push({ x, y, text, color, life: 1.6 });
+  const float = (x, y, text, color, big = false) => sim.floats.push({ x, y, text, color, life: big ? 2 : 1.6, big });
   // snackautomaten (apprapporten 17 dec, a24): ett tydligt «+10 kr» ovanför automaten, och flera köp i rad slås ihop till en summa
   function vendFloat(vo, a) {
     const inc = ECON.vendingIncome, f = vo?.flt;
