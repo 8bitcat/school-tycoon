@@ -304,6 +304,12 @@ export function makeGame(G) {
     G.persist();
     G.metaCheck?.(); G.offerCheck?.(); st.T = null;
   };
+  // första morgonbussen med elever (apprapporten 17 dec, m10): kameran åker till hållplatsen och lappen säger «Bussen är här!»
+  sim.hooks.onBus = (fas, x, y) => {
+    if (S.busVisad === 2) return;
+    if (fas === 'in' && !S.busVisad) { S.busVisad = 1; if (!st.panel && !st.mode) { st.sel = null; centerOn(x, y + 1); } }
+    else if (fas === 'stop' && S.busVisad === 1) { S.busVisad = 2; toast(t('Bussen är här!'), 2.4); }
+  };
   sim.hooks.onStar = (i) => { st.star = { i, life: 0 }; play('star'); G.onStar(i); G.persist(); };
 
   // ---------- ritning ----------

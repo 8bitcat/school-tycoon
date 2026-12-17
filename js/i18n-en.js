@@ -903,4 +903,5 @@ export const EN = {
   "-400 kr · +2 rykte · personalen piggnar till": "-400 kr · +2 rep · staff perk up",
   "Bara en julsång": "Just a carol",
   "God jul och gott nytt år!": "Merry Christmas and a happy New Year!",
+  "Bussen är här!": "The bus is here!",
 };

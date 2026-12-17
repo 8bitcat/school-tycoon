@@ -936,5 +936,6 @@ export default {
     "-400 kr · +2 rykte · personalen piggnar till": "-400 kr · +2 ry · personalet får ny energi",
     "Bara en julsång": "Bare en julesang",
     "God jul och gott nytt år!": "Glædelig jul og godt nytår!",
+    "Bussen är här!": "Bussen er her!",
   },
 };

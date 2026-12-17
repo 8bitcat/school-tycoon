@@ -936,5 +936,6 @@ export default {
     "-400 kr · +2 rykte · personalen piggnar till": "-400 kr · +2 fama · personale in forma",
     "Bara en julsång": "Solo un canto di Natale",
     "God jul och gott nytt år!": "Buon Natale e felice anno nuovo!",
+    "Bussen är här!": "È arrivato lo scuolabus!",
   },
 };

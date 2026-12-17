@@ -936,5 +936,6 @@ export default {
     "-400 kr · +2 rykte · personalen piggnar till": "-400 kr · +2 ün · personel canlanır",
     "Bara en julsång": "Sadece bir şarkı",
     "God jul och gott nytt år!": "Mutlu Noeller ve mutlu yıllar!",
+    "Bussen är här!": "Otobüs geldi!",
   },
 };

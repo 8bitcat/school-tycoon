@@ -936,5 +936,6 @@ export default {
     "-400 kr · +2 rykte · personalen piggnar till": "-400 kr · +2 reputatie · personeel fris",
     "Bara en julsång": "Alleen een kerstlied",
     "God jul och gott nytt år!": "Vrolijk kerstfeest en gelukkig nieuwjaar!",
+    "Bussen är här!": "De bus is er!",
   },
 };

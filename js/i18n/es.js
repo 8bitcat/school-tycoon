@@ -936,5 +936,6 @@ export default {
     "-400 kr · +2 rykte · personalen piggnar till": "-400 kr · +2 fama · personal con energía",
     "Bara en julsång": "Solo un villancico",
     "God jul och gott nytt år!": "¡Feliz Navidad y próspero Año Nuevo!",
+    "Bussen är här!": "¡Llegó el autobús!",
   },
 };

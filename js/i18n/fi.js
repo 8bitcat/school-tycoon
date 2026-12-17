@@ -936,5 +936,6 @@ export default {
     "-400 kr · +2 rykte · personalen piggnar till": "-400 kr · +2 maine · henkilökunta virkistyy",
     "Bara en julsång": "Vain joululaulu",
     "God jul och gott nytt år!": "Hyvää joulua ja onnellista uutta vuotta!",
+    "Bussen är här!": "Bussi on täällä!",
   },
 };

@@ -936,5 +936,6 @@ export default {
     "-400 kr · +2 rykte · personalen piggnar till": "-400 kr · +2 reputasi · staf segar",
     "Bara en julsång": "Hanya lagu Natal",
     "God jul och gott nytt år!": "Selamat Natal dan Tahun Baru!",
+    "Bussen är här!": "Busnya datang!",
   },
 };

@@ -42,6 +42,7 @@ export function makeStreet(sim) {
     if (trip === 'am') {
       B.load = S.students.filter((st) => !st.absent && ride(st) === 'bus' && !sim.agents.has('s' + st.id));
       if (!B.load.length) { B.phase = 'gone'; B.done.am = S.day; }
+      else sim.hooks.onBus?.('in', stopX, Y);   // första bussen visas för spelaren (js/game.js)
     }
   }
   // en elev kliver av bussen
@@ -75,7 +76,7 @@ export function makeStreet(sim) {
       const d = stopPx - B.x;
       B.x += Math.min(d, Math.max(6, Math.min(70, d * 0.9)) * dm);   // bromsar in mot hållplatsen (px per spelminut)
       if (!B.honked && d < 60) { B.honked = true; sim.sfx?.('honk'); }
-      if (d < 0.5) { B.x = stopPx; B.phase = 'stop'; B.next = 0.6; B.wait = 0; }
+      if (d < 0.5) { B.x = stopPx; B.phase = 'stop'; B.next = 0.6; B.wait = 0; if (B.trip === 'am') sim.hooks.onBus?.('stop', stopX, Y); }
       return;
     }
     if (B.phase === 'stop') {
