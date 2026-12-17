@@ -380,8 +380,8 @@ export function makeMap(G) {
       // Kunskapsön låst: hur man öppnar den
       if (world.iap && !G.levelOpen(idxs[0])) {
         const ix = r.x + idxs.length * (cw + 4);
-        para(c2, t('Kunskapsön öppnas med en stjärna i Kronhöjdens universitet – eller direkt med köpet Kunskapsön.'), ix, r.y + 8, r.x + r.w - ix, { big: true, color: C.ink2 });
-        button(c2, ix, r.y + 56, Math.min(150, r.x + r.w - ix), 22, t('Kunskapsön'), () => G.openShop(world.iap, 'varld'), { color: 'blue', icon: 'island' });
+        para(c2, t(world.las), ix, r.y + 8, r.x + r.w - ix, { big: true, color: C.ink2 });
+        button(c2, ix, r.y + 56, Math.min(150, r.x + r.w - ix), 22, t(world.name), () => G.openShop(world.iap, 'varld'), { color: 'blue', icon: world.icon });
       }
       idxs.forEach((i, col) => {
         const L = LEVELS[i];

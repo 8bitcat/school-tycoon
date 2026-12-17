@@ -339,6 +339,10 @@ function spotsFor(w, o) {
     case 'telescope': case 'orrery': front(o.room && w.rooms.get(o.room)?.type === 'observatory' ? 'stargaze' : 'admire'); break;
     case 'space_console': add(o.x, o.y + 1, 'stand', 'up', 'stargaze'); add(o.x + 1, o.y + 1, 'stand', 'up', 'stargaze'); break;
     case 'pet_bed': add(o.x, o.y, 'lie', 'down', 'petbed'); break;
+    case 'basket_hoop': case 'ball_cart': front(o.room && w.rooms.get(o.room)?.type === 'gymhall' ? 'sport' : 'admire'); break;
+    case 'gym_mat': if (o.room && w.rooms.get(o.room)?.type === 'gymhall') { add(o.x, o.y, 'sit', 'down', 'sport'); add(o.x + 1, o.y, 'sit', 'down', 'sport'); } break;
+    case 'gym_bench': add(o.x, o.y, 'sit', 'down', 'sitbench'); add(o.x + 1, o.y, 'sit', 'down', 'sitbench'); break;
+    case 'pool': for (let i = 0; i < o.fw; i++) add(o.x + i, o.y + o.fh, 'stand', 'up', 'swim'); break;
     case 'aquarium': add(o.x, o.y + 1, 'stand', 'up', 'admire'); add(o.x + 1, o.y + 1, 'stand', 'up', 'admire'); break;
     case 'sculpture': case 'astronaut_statue': case 'rocket_model': case 'golden_note': case 'golden_brush': case 'golden_rocket': case 'golden_paw': if (o.deco) front('admire'); break;
     default: break;
@@ -482,6 +486,24 @@ function furnish(w, r) {
       wallPut('star_map', x0 + 2, 2) || wallPut('star_map', x0 + 1, 2);
       break;
     }
+    // Idrottsön (s9): gympasalen och simhallen
+    case 'gymhall': {
+      put('basket_hoop', x0, y0) || fill('basket_hoop', corners, 1, 1, 1);
+      if (r.w >= 6) put('basket_hoop', x1, y0);
+      put('ball_cart', x0 + 2, y0) || put('ball_cart', x1 - 2, y0);
+      const mats = []; for (let y = y0 + 2; y <= y1; y += 2) for (let x = x0 + 1; x < x1; x += 3) mats.push([x, y]);
+      fill('gym_mat', mats, 2, 1, Math.max(1, Math.floor(r.w * r.h / 14)));
+      put('gym_bench', x1 - 2, y1, 2, 1) || put('gym_bench', x0, y1, 2, 1);
+      wallPut('wall_bars', cx) || wallPut('wall_bars', cx + 1); wallPut('wall_bars', cx - 2);
+      break;
+    }
+    case 'pool': {
+      put('pool', cx - 1, y0, 4, 2) || put('pool', x0 + 1, y0, 4, 2) || put('pool', x0, y0, 4, 2);
+      put('lifeguard_chair', x1, y0) || put('lifeguard_chair', x0, y0);
+      put('swim_ring', x0, y1) || put('swim_ring', x1, y1);
+      windows();
+      break;
+    }
     case 'library': {
       const shelves = []; for (let x = x0; x <= x1; x++) if ((x - x0) % 3 !== 2) shelves.push([x, y0]);
       fill('bookshelf_tall', shelves, 1, 1, Math.max(2, r.w - 2));
@@ -510,6 +532,7 @@ function outdoorDecor(w, level) {
     if (y >= w.by + w.bh + 3 && x >= w.bx - 3 && x < w.bx + w.bw + 2) continue;   // skolgården hålls fri
     const k = rnd();
     const isl = w.ground === 'sand';   // Kunskapsön: palmer, stenar och snäckrabatter
+    if (level.world === 'idrott' && k > 0.9) { add('football_goal', x, y, 2, 1); continue; }
     if (k < 0.35) add(isl ? 'palm' : 'tree', x, y, 2, 2); else if (k < 0.7) add(isl ? 'rock' : 'bush', x, y, 1, 1); else add(isl ? 'shell_bed' : 'flowerbed', x, y, 1, 1);
   }
 }

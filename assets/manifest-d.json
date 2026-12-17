@@ -9,12 +9,18 @@
   "starfloor_b": "floors/starfloor_b.png",
   "sand_a": "floors/sand_a.png",
   "sand_b": "floors/sand_b.png",
-  "sand_c": "floors/sand_c.png"
+  "sand_c": "floors/sand_c.png",
+  "gymfloor_a": "floors/gymfloor_a.png",
+  "gymfloor_b": "floors/gymfloor_b.png",
+  "pooltile_a": "floors/pooltile_a.png",
+  "pooltile_b": "floors/pooltile_b.png"
  },
  "walls": {
   "wall_music": "walls/wall_music.png",
   "wall_art": "walls/wall_art.png",
-  "wall_observatory": "walls/wall_observatory.png"
+  "wall_observatory": "walls/wall_observatory.png",
+  "wall_gym": "walls/wall_gym.png",
+  "wall_pool": "walls/wall_pool.png"
  },
  "objects": {
   "piano": {
@@ -227,6 +233,74 @@
    "h": 32,
    "fw": 2,
    "fh": 2
+  },
+  "basket_hoop": {
+   "file": "objects/basket_hoop.png",
+   "w": 16,
+   "h": 32,
+   "fw": 1,
+   "fh": 1
+  },
+  "gym_mat": {
+   "file": "objects/gym_mat.png",
+   "w": 32,
+   "h": 16,
+   "fw": 2,
+   "fh": 1
+  },
+  "gym_bench": {
+   "file": "objects/gym_bench.png",
+   "w": 32,
+   "h": 16,
+   "fw": 2,
+   "fh": 1
+  },
+  "ball_cart": {
+   "file": "objects/ball_cart.png",
+   "w": 16,
+   "h": 20,
+   "fw": 1,
+   "fh": 1
+  },
+  "wall_bars": {
+   "file": "objects/wall_bars.png",
+   "w": 16,
+   "h": 16,
+   "fw": 1,
+   "fh": 0,
+   "wall": true
+  },
+  "pool": {
+   "file": "objects/pool.png",
+   "w": 64,
+   "h": 32,
+   "fw": 4,
+   "fh": 2,
+   "frames": [
+    "objects/pool.png",
+    "objects/pool_2.png"
+   ]
+  },
+  "lifeguard_chair": {
+   "file": "objects/lifeguard_chair.png",
+   "w": 16,
+   "h": 30,
+   "fw": 1,
+   "fh": 1
+  },
+  "football_goal": {
+   "file": "objects/football_goal.png",
+   "w": 32,
+   "h": 24,
+   "fw": 2,
+   "fh": 1
+  },
+  "swim_ring": {
+   "file": "objects/swim_ring.png",
+   "w": 16,
+   "h": 12,
+   "fw": 1,
+   "fh": 1
   }
  },
  "chars": {
@@ -246,7 +320,14 @@
   "medal": "icons/medal.png",
   "album": "icons/album.png",
   "island": "icons/island.png",
-  "rocket": "icons/rocket.png"
+  "rocket": "icons/rocket.png",
+  "c_sprain": "icons/c_sprain.png",
+  "c_cramp": "icons/c_cramp.png",
+  "c_chlorine": "icons/c_chlorine.png",
+  "c_nerves": "icons/c_nerves.png",
+  "room_gym": "icons/room_gym.png",
+  "room_pool": "icons/room_pool.png",
+  "ball": "icons/ball.png"
  },
  "event": [
   "event/kort.png",

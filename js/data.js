@@ -46,10 +46,13 @@ export const ROOMS = {
   music: { name: 'Musiksalen', icon: 'room_music', floor: 'parquet', wall: 'wall_music', min: [4, 4], max: [9, 7], base: 2400, staff: null, color: '#8d5ba8', isNew: true, desc: 'Eleverna spelar och sjunger på rasterna: gladare elever i hela skolan.' },
   art: { name: 'Bildsalen', icon: 'room_art', floor: 'paint', wall: 'wall_art', min: [4, 4], max: [9, 7], base: 2200, staff: null, color: '#f2b33d', isNew: true, desc: 'Eleverna målar och drejar på rasterna. Kreativa elever lär sig snabbare.' },
   observatory: { name: 'Observatoriet', icon: 'room_observatory', floor: 'starfloor', wall: 'wall_observatory', min: [4, 4], max: [8, 7], base: 3200, staff: null, color: '#2c4a8a', isNew: true, desc: 'Teleskop och planeter: labbet forskar snabbare och ryktet växer.' },
+  // Idrottsön (apprapporten 17 dec, s9)
+  gymhall: { name: 'Gympasalen', icon: 'room_gym', floor: 'gymfloor', wall: 'wall_gym', min: [5, 4], max: [11, 8], base: 2600, staff: null, color: '#d9a066', isNew: true, desc: 'Basket och gympa på rasterna: gladare elever som orkar mer.' },
+  pool: { name: 'Simhallen', icon: 'room_pool', floor: 'pooltile', wall: 'wall_pool', min: [6, 5], max: [11, 8], base: 3400, staff: null, color: '#5fa8e0', isNew: true, desc: 'Eleverna simmar på rasterna: gladare elever och färre krämpor.' },
 };
-export const ROOM_ORDER = ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art', 'observatory'];
+export const ROOM_ORDER = ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art', 'observatory', 'gymhall', 'pool'];
 // rasternas besöksrum: hur mycket ett besök ger (trivsel) och vilket slags platser (spots) rummet har
-export const VISIT = { music: { use: 'jam', happy: 4, wait: 14 }, art: { use: 'paint', happy: 3, wait: 16 }, observatory: { use: 'stargaze', happy: 3, wait: 12 } };
+export const VISIT = { music: { use: 'jam', happy: 4, wait: 14 }, art: { use: 'paint', happy: 3, wait: 16 }, observatory: { use: 'stargaze', happy: 3, wait: 12 }, gymhall: { use: 'sport', happy: 4, wait: 14 }, pool: { use: 'swim', happy: 5, wait: 16 } };
 
 // ---------- inredning (Inred-menyn): ställs i korridoren eller i ett rum ----------
 // decor: trivsel/lärande runt saken. wall: hängs på en väggrad. room: får bara stå i den rumstypen.
@@ -90,6 +93,7 @@ export const DECOR = {
   orrery: { name: 'Planetmodell', obj: 'orrery', price: 480, decor: 2, learn: 0.02, set: 'rymd', desc: 'Planeterna snurrar runt solen. Rymdsamlingen.' },
   rocket_model: { name: 'Raketmodell', obj: 'rocket_model', price: 520, decor: 2, set: 'rymd', desc: '3 … 2 … 1 … Rymdsamlingen.' },
   astronaut_statue: { name: 'Astronautstaty', obj: 'astronaut_statue', price: 700, decor: 3, rep: 1, set: 'rymd', desc: 'Ett litet steg för en elev. Rymdsamlingen.' },
+  swim_ring: { name: 'Livboj', obj: 'swim_ring', price: 240, decor: 2, desc: 'Röd och vit, för säkerhets skull.' },
   aquarium: { name: 'Akvarium', obj: 'aquarium', price: 800, decor: 4, w: 2, desc: 'Fiskarna lugnar hela korridoren.' },
   pet_bed: { name: 'Djurbädd', obj: 'pet_bed', price: 90, decor: 1, desc: 'Skoldjuren sover gärna här.' },
   golden_note: { name: 'Guldnoten', obj: 'golden_note', price: 0, decor: 6, rep: 2, reward: 'musik', desc: 'Belöning för Musiksamlingen: +trivsel och +rykte.' },
@@ -99,7 +103,7 @@ export const DECOR = {
 };
 export const DECOR_ORDER = ['desk', 'plant', 'bench', 'trash_bin', 'water_fountain', 'vending', 'locker_red', 'locker_blue', 'locker_green', 'bookshelf_tall', 'globe', 'floor_lamp', 'beanbag', 'trophy_case', 'noticeboard', 'clock', 'painting_calm', 'diploma', 'aquarium', 'pet_bed',
   'jukebox', 'guitar_stand', 'music_stand', 'drum_kit', 'easel', 'pottery_wheel', 'sculpture', 'painting_sun', 'telescope', 'orrery', 'rocket_model', 'astronaut_statue',
-  'lyx_fontan', 'lyx_bank', 'golden_apple', 'golden_note', 'golden_brush', 'golden_rocket', 'golden_paw'];
+  'swim_ring', 'lyx_fontan', 'lyx_bank', 'golden_apple', 'golden_note', 'golden_brush', 'golden_rocket', 'golden_paw'];
 
 // ---------- samlingar (1.4): placera alla saker i en samling (i vilken skola som helst) → belöning ----------
 // djur-samlingen är skoldjuren (js/samlingar.js). kr och rep ges en gång; statyn blir gratis i Inred i alla skolor.
@@ -229,6 +233,10 @@ export const CONDITIONS = {
   stagefright: { name: 'Scenskräck', icon: 'c_stagefright', role: 'counselor', pen: 0.5, time: 35, lvl: 6, desc: 'Blir knäsvag så fort någon säger «redovisning».' },
   inky: { name: 'Bläckfingrar', icon: 'c_inky', role: 'nurse', pen: 0.3, time: 20, lvl: 6, desc: 'Har målat sig blå upp till armbågarna.' },
   spacey: { name: 'Rymdsnurr', icon: 'c_spacey', role: 'psychologist', research: 'cure_spacey', pen: 0.6, time: 40, lvl: 7, desc: 'Har tittat för länge i teleskopet och snurrar.' },
+  sprain: { name: 'Stukad fot', icon: 'c_sprain', role: 'nurse', pen: 0.4, time: 25, lvl: 8, desc: 'Landade snett efter ett hopp i basketen.' },
+  cramp: { name: 'Kramp', icon: 'c_cramp', role: 'nurse', pen: 0.3, time: 20, lvl: 8, desc: 'Sprang tio varv utan att stretcha.' },
+  chlorine: { name: 'Klorögon', icon: 'c_chlorine', role: 'nurse', pen: 0.3, time: 20, lvl: 9, desc: 'Simmade hela förmiddagen utan simglasögon.' },
+  nerves: { name: 'Tävlingsnerver', icon: 'c_nerves', role: 'psychologist', research: 'cure_nerves', pen: 0.6, time: 40, lvl: 9, desc: 'Kan inte sova inför idrottsdagen.' },
 };
 export const ROLE_ROOM = { nurse: 'nurse', principal: 'principal', counselor: 'counsel', psychologist: 'psych', teacher: 'class', researcher: 'lab' };
 
@@ -250,6 +258,8 @@ export const RESEARCH = {
   prevent2: { name: 'Vilostunder', kind: 'prevent', val: 0.2, pts: 2600, lvl: 6, desc: '20 % färre krämpor.' },
   cure_spacey: { name: 'Snurrstopparen', kind: 'cure', cond: 'spacey', pts: 1500, lvl: 7, desc: 'Bot mot Rymdsnurr (skolpsykologen).' },
   learn4: { name: 'Stjärnkikarlektioner', kind: 'learn', val: 0.1, pts: 3600, lvl: 7, desc: '+10 % lärande i alla klassrum.' },
+  happy3: { name: 'Träningsprogram', kind: 'happy', val: 0.05, pts: 2800, lvl: 8, desc: '+trivsel för alla elever.' },
+  cure_nerves: { name: 'Lugna andetag', kind: 'cure', cond: 'nerves', pts: 1800, lvl: 9, desc: 'Bot mot Tävlingsnerver (skolpsykologen).' },
 };
 export const RESEARCH_ORDER = ['cure_screen', 'cure_forget', 'cure1', 'learn1', 'happy1', 'cure_yawn', 'cure_giggle', 'cure_late', 'prevent1', 'learn2', 'learn3', 'happy2', 'cure_spacey', 'prevent2', 'learn4'];
 
@@ -294,7 +304,7 @@ export const LEVELS = [
   {
     id: 'kronhojden', name: 'Kronhöjdens universitet', stage: 'uni', cash: 30000, size: [38, 22], out: 5, rep: 40,
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
-    conds: Object.keys(CONDITIONS),
+    conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 7),
     intro: 'Universitetet! Bygg föreläsningssalar och anställ professorer. Allt ska vara A!',
     goals: [{ t: 'aTerm', n: 30 }, { t: 'rep', n: 90 }, { t: 'research', n: 8 }],
   },
@@ -309,15 +319,31 @@ export const LEVELS = [
   {
     id: 'polstjarnan', world: 'on', name: 'Rymdakademin Polstjärnan', stage: 'uni', cash: 36000, size: [40, 24], out: 5, rep: 40, ground: 'sand',
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art', 'observatory'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
-    conds: Object.keys(CONDITIONS),
+    conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 7),
     intro: 'Rymdakademin på öns topp. Bygg Observatoriet, forska fram Snurrstopparen och ge studenterna toppbetyg!',
     goals: [{ t: 'aTerm', n: 36 }, { t: 'research', n: 10 }, { t: 'students', n: 100 }],
+  },
+  // ---------- Idrottsön (apprapporten 17 dec, s9): gympasal, simhall, nya krämpor och en idrottsdag varje termin ----------
+  {
+    id: 'startskottet', world: 'idrott', name: 'Idrottsgymnasiet Startskottet', stage: 'gym', cash: 32000, size: [38, 22], out: 5, rep: 35,
+    rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'gymhall', 'pool'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
+    conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 8),
+    intro: 'Välkommen till Idrottsön! Eleverna vill röra på sig. Bygg Gympasalen och Simhallen – idrottsdagen kommer varje termin.',
+    goals: [{ t: 'aTerm', n: 26 }, { t: 'sport', n: 400 }, { t: 'rep', n: 88 }],
+  },
+  {
+    id: 'olympia', world: 'idrott', name: 'Olympiaakademin', stage: 'uni', cash: 40000, size: [42, 24], out: 5, rep: 40,
+    rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'gymhall', 'pool'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
+    conds: Object.keys(CONDITIONS),
+    intro: 'Olympiaakademin tränar framtidens mästare. Forska fram Lugna andetag och vinn guld på idrottsdagarna!',
+    goals: [{ t: 'aTerm', n: 40 }, { t: 'idrottsdag', n: 4 }, { t: 'students', n: 110 }],
   },
 ];
 // världarna på skolkartan. Kunskapsön öppnas med en stjärna i Kronhöjden eller köpet Kunskapsön.
 export const WORLDS = [
   { id: 'stad', name: 'Skolstaden', icon: 'trophy', levels: [0, 1, 2, 3, 4] },
-  { id: 'on', name: 'Kunskapsön', icon: 'island', levels: [5, 6], iap: 'kunskapson', isNew: true },
+  { id: 'on', name: 'Kunskapsön', icon: 'island', levels: [5, 6], iap: 'kunskapson', las: 'Kunskapsön öppnas med en stjärna i Kronhöjdens universitet – eller direkt med köpet Kunskapsön.' },
+  { id: 'idrott', name: 'Idrottsön', icon: 'ball', levels: [7, 8], iap: 'idrottson', isNew: true, las: 'Idrottsön öppnas med en stjärna i Rymdakademin Polstjärnan – eller direkt med köpet Idrottsön.' },
 ];
 export const GOAL_TEXT = {
   aTerm: '{0} A på en termin',
@@ -327,4 +353,6 @@ export const GOAL_TEXT = {
   students: '{0} elever i skolan',
   research: 'Forska fram {0} saker',
   culture: '{0} besök i Musik- och Bildsalen',
+  sport: '{0} träningspass i Gympasalen och Simhallen',
+  idrottsdag: '{0} idrottsdagar med medaljer',
 };

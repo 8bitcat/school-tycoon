@@ -194,8 +194,120 @@ I['rocket'] = [
     "................",
 ]
 
+# ---------------------------------------------------------------- Idrottson (s9)
+I['c_sprain'] = [           # Stukad fot: fot med vitt bandage
+    "............",
+    "....ss......",
+    "....ss......",
+    "....ww......",
+    "....wW......",
+    "....wwW.....",
+    "....wWww....",
+    "...!wwwwss!.",
+    "....sssssss.",
+    "....SSSSSSS.",
+    "............",
+    "............",
+]
+I['c_cramp'] = [            # Kramp: ben med blixt
+    "............",
+    "...ss...y...",
+    "...ss..yy...",
+    "...sS.yyy...",
+    "...sS..yy...",
+    "...ss..y....",
+    "...sS.......",
+    "..!ss!......",
+    "...sS.......",
+    "...ssss.....",
+    "...SSSS.....",
+    "............",
+]
+I['c_chlorine'] = [         # Klorogon: rodogd med simglasogon i pannan
+    "............",
+    "..bbbbbbbb..",
+    "..bcbBBcbB..",
+    "..ssssssss..",
+    "..srrssrrs..",
+    "..srossros..",
+    "..ssssssss..",
+    "..sssoosss..",
+    "...ssssss...",
+    "....SSSS....",
+    "............",
+    "............",
+]
+I['c_nerves'] = [           # Tavlingsnerver: nummerlapp och svettdroppe
+    "............",
+    "...ssssss.c.",
+    "..sossoss.c.",
+    "..ssssssss..",
+    "..sssoosss..",
+    "...ssssss...",
+    "..wwwwwwww..",
+    "..wwrrwrrw..",
+    "..wwrwwwrw..",
+    "..wwrrwrrw..",
+    "..WWWWWWWW..",
+    "............",
+]
+I['room_gym'] = [           # gympasalen: basketboll
+    "................",
+    "................",
+    ".....nnnnnn.....",
+    "....nnynnnnn....",
+    "...nyyHnnnnnn...",
+    "...nnnHnnnnnn...",
+    "..HHHHHHHHHHHH..",
+    "..nnnnnHnnnnnn..",
+    "..nnnnnHnnnnnn..",
+    "..nnnnnHnnnnnn..",
+    "...nnnnHnnnnn...",
+    "...nnnnHnnnnn...",
+    "....nnnHnnnn....",
+    ".....nnnnnn.....",
+    "................",
+    "................",
+]
+I['room_pool'] = [          # simhallen: stege och vagor
+    "................",
+    "...g....g.......",
+    "...gggggg.......",
+    "...g....g.......",
+    "...gggggg.......",
+    "...g....g.......",
+    "...gggggg.......",
+    "...g....g.......",
+    "..cc..cc..cc..c.",
+    ".cbbccbbccbbccb.",
+    ".bbbbbbbbbbbbbb.",
+    ".bBBbbBBbbBBbbB.",
+    ".BBBBBBBBBBBBBB.",
+    "................",
+    "................",
+    "................",
+]
+I['ball'] = [               # Idrottson pa kartan: fotboll
+    "................",
+    ".....wwwwww.....",
+    "....wwwooww.....",
+    "...wwwooooww....",
+    "..wwwwooowwww...",
+    "..wowwwwwwwow...",
+    "..oowwwwwwwoo...",
+    "..oowwwwwwwoo...",
+    "..wowwoowwwow...",
+    "..wwwooooowww...",
+    "...wwwooowww....",
+    "....wwwwwww.....",
+    ".....gggggg.....",
+    "................",
+    "................",
+    "................",
+]
+
 ORDER = ['c_stagefright', 'c_spacey', 'c_inky', 'room_music', 'room_art', 'room_observatory', 'paw', 'medal',
-         'album', 'island', 'rocket']
+         'album', 'island', 'rocket', 'c_sprain', 'c_cramp', 'c_chlorine', 'c_nerves', 'room_gym', 'room_pool', 'ball']
 PAWKEY = dict(KEY, a=T2, A=T3, f=T1)
 
 

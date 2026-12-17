@@ -23,7 +23,7 @@ export function makeGame(G) {
   const cam = { x: 0, y: 0, z: 1 };
   const st = { panel: null, tab: null, mode: null, ghost: null, decor: null, cursor: null, sel: null, toast: null, report: null, star: null, ticker: [] };
   // lugnt läge: ingen betygsskärm, stjärna eller byggläge öppet (då får skolans notisfråga visas)
-  G.gameCalm = () => !st.report && !st.star && !st.mode;
+  G.gameCalm = () => !st.report && !st.star && !st.mode && !st.idrott;
   const game = { cam, st, sim };
   // miljöljudet följer dagen: lektion, rast (matsal/korridor) eller skolgården; utan godkänd slinga spelas musiken 'dag'
   const grupp = (L.stage || 'lag') === 'lag' ? 'lag' : 'aldre';
@@ -318,6 +318,7 @@ export function makeGame(G) {
     play('coin');
     if (report && !S.fritt && report.alumner?.length) { report.nyaAlum = nyaAlumner(report.alumner, S.level); S.rep = Math.min(100, S.rep + report.nyaAlum.length); if (report.nyaAlum.length) G.st8('alumn_' + alumniAntal()); }
     if (report) { st.report = report; st.panel = null; st.mode = null; if (report.elever?.length) { report.cer = true; play('fanfare'); } else play('report'); if (!meta.forstaBetyg) { meta.forstaBetyg = Date.now(); saveMeta(); } if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
+    if (sum.idrott) { st.idrott = sum.idrott; if (!report) { st.panel = null; st.mode = null; } play('fanfare'); }   // idrottsdagens prispall (s9)
     G.dayDone?.({ profit: sum.income - sum.salaries });
     G.persist();
     G.metaCheck?.(); G.offerCheck?.(); st.T = null;
@@ -332,7 +333,7 @@ export function makeGame(G) {
 
   // ---------- ritning ----------
   game.draw = (ctx, dt, layers) => {
-    sim.update(st.report || st.star || st.borta ? 0 : dt);   // tiden står still medan betygen och stjärnan visas (apprapporten 17 dec, a19)
+    sim.update(st.report || st.star || st.borta || st.idrott ? 0 : dt);   // tiden står still medan betygen och stjärnan visas (apprapporten 17 dec, a19)
     const scen = miljoScen(); if (scen !== st.miljo) { st.miljo = scen; miljo(scen); }
     if (!S.rastSedd && S.phase === 'day') { const k = periodAt(S.min).kind; if (k === 'break' && S.students.length) st.iRast = true; else if (st.iRast) S.rastSedd = true; }
     if (st.toast) { st.toast.life -= dt; if (st.toast.life <= 0) st.toast = null; }
@@ -461,12 +462,13 @@ export function makeGame(G) {
       lines.forEach((l, i) => text(c, l, W >> 1, ty + 6 + i * 10, { big: true, align: 'center', color: C.chalk }));
       if (kn) { button(c, (W >> 1) - 55, ty + th - 28, 110, 24, kn.label, kn.fn, { color: 'yellow', icon: 'coin', big: true }); game.rects.kassaKnapp = [(W >> 1) - 55, ty + th - 28, 110, 24]; }
     }
-    const modal = st.report || st.star || st.borta || sim.events?.card || null;
+    const modal = st.report || st.star || st.borta || st.idrott || sim.events?.card || null;
     if (modal) { modal.popT ||= performance.now(); }
     const pm = modal ? popIn(c, modal.popT) : false;
     if (st.report) drawReport(c);
     else if (st.star) drawStar(c);
     else if (st.borta) drawBorta(c);
+    else if (st.idrott) drawIdrott(c);
     else if (sim.events?.card) drawCard(c);
     if (pm) c.restore();
     if (st.confirm) { st.confirm.popT ||= performance.now(); const pc = popIn(c, st.confirm.popT); drawConfirm(c); if (pc) c.restore(); }
@@ -776,7 +778,7 @@ export function makeGame(G) {
   game.nyBadge = nyBadge;
   // Bygg (apprapporten 17 dec, u3): flikarna Rum och Skolgården, två kolumner med plats för namnen, en kort rad text
   // per rum och vilken skola ett låst rum öppnas i
-  const ROOM_KORT = { class: 'En klass med sin lärare', nurse: 'Botar sjuka elever', toilet: 'Måste finnas. Ger trivsel', staff: 'Personalen vilar här', principal: 'Busfrön och klotter, +rykte', counsel: 'Hjälper ledsna elever', psych: 'Lugnar provnerver', lab: 'Forskar fram nytt', cafe: 'Lunch: mätta elever lär mer', library: 'Hela skolan lär snabbare', music: 'Gladare elever på rasten', art: 'Kreativa elever lär snabbare', observatory: 'Labbet forskar snabbare' };
+  const ROOM_KORT = { class: 'En klass med sin lärare', nurse: 'Botar sjuka elever', toilet: 'Måste finnas. Ger trivsel', staff: 'Personalen vilar här', principal: 'Busfrön och klotter, +rykte', counsel: 'Hjälper ledsna elever', psych: 'Lugnar provnerver', lab: 'Forskar fram nytt', cafe: 'Lunch: mätta elever lär mer', library: 'Hela skolan lär snabbare', music: 'Gladare elever på rasten', art: 'Kreativa elever lär snabbare', observatory: 'Labbet forskar snabbare', gymhall: 'Gladare elever, basket på rasten', pool: 'Simma på rasten, färre krämpor' };
   const YARD_KORT = { hopscotch: 'Hoppa på rutorna', jumprope: 'Hoppa så länge du orkar', king: 'Bollspel med fyra rutor', sandbox: 'Slott och tunnlar', basket: 'Skjut och swish!', swings: 'Alla vill gunga', climber: 'Klättra och åk ner', football: 'Fotboll på rasten' };
   const openSchool = (type) => { const i = LEVELS.findIndex((lv) => lv.rooms.includes(type)); return i < 0 ? null : i + 1; };
   function panelTabs(c, r, tabs, cur, onTab) {
@@ -1297,6 +1299,33 @@ export function makeGame(G) {
     text(c, '+' + fmt(b.kr) + ' kr', (W >> 1) + 6, py + 29, { big: true, align: 'center', color: C.gold });
     text(c, t('Skolan har tjänat pengar i {0} h', b.h), W >> 1, py + 46, { align: 'center', color: C.chalk });
     button(c, (W >> 1) - 50, py + ph - 30, 100, 24, t('Hämta'), () => { S.cash += b.kr; st.borta = null; play('coin'); G.persist(); try { window.stats8?.h('borta_hamtad'); } catch { /* ingen statistik */ } }, { color: 'green', icon: 'coin' });
+  }
+  // idrottsdagens prispall (s9): guld, silver och brons, belöningen om skolan har gympasal eller simhall
+  function drawIdrott(c) {
+    const d = st.idrott, W = ui.W, H = ui.H, now = performance.now() / 1000;
+    d.t0 ||= now; const el = now - d.t0;
+    ui.block();
+    c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
+    const pw = 240, ph = 150, px = (W - pw) >> 1, py = (H - ph) >> 1;
+    chalkPanel(c, px, py, pw, ph);
+    text(c, t('Idrottsdag!'), W >> 1, py + 9, { big: true, align: 'center', color: C.gold });
+    const cx = W >> 1, base = py + 92, kol = ['#ffd95c', '#e6e0d4', '#d9a066'], hojd = [22, 14, 8], dx = [0, -34, 34];
+    d.pall.forEach((p, i) => {
+      if (el < 0.4 + (2 - i) * 0.5) return;
+      const x = cx + dx[i] - 15, top = base - hojd[i];
+      c.fillStyle = '#2a1c1e'; c.fillRect(x - 1, top - 1, 32, hojd[i] + 2);
+      c.fillStyle = '#fff8ec'; c.fillRect(x, top, 30, hojd[i]);
+      text(c, String(i + 1), x + 15, top + 3, { big: true, align: 'center', color: C.ink });
+      const im = elevBild(p.sprite), CH = cellH(p.sprite);
+      if (im) c.drawImage(im, 0, 0, 16, CH, x + 7, top - CH, 16, CH);
+      const my = top - CH + (CH - 24) + 14;   // medaljen på bröstet
+      c.fillStyle = '#d9493d'; c.fillRect(x + 14, my - 3, 2, 3); c.fillStyle = '#2a1c1e'; c.fillRect(x + 12, my, 6, 6); c.fillStyle = kol[i]; c.fillRect(x + 13, my + 1, 4, 4);
+      text(c, fit(p.name, 60), x + 15, base + 4, { align: 'center', color: C.chalk });
+    });
+    const rad = d.har ? t('Medaljer till eleverna, +{0} kr och +{1} rykte', fmt(d.kr), d.rep) : t('Bygg Gympasalen eller Simhallen så ger idrottsdagen pengar och rykte!');
+    para(c, rad, px + 10, py + ph - 44, pw - 20, { color: d.har ? C.gold : C.chalk, lh: 7 });
+    if (el > 1.6) button(c, (W >> 1) - 50, py + ph - 26, 100, 22, t('Toppen!'), () => { st.idrott = null; play('coin'); G.persist(); }, { color: 'green', icon: 'medal' });
+    game.rects.idrottKnapp = [(W >> 1) - 50, py + ph - 26, 100, 22];
   }
   function drawStar(c) {
     const s = st.star, W = ui.W, H = ui.H;

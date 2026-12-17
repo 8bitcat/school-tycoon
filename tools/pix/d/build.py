@@ -58,7 +58,8 @@ def save_prev(im, name):
 # ---------------------------------------------------------------- forhandsbilder
 def preview_floors(man):
     groups = [('parquet', ['parquet_a', 'parquet_b']), ('paint', ['paint_a', 'paint_b']),
-              ('starfloor', ['starfloor_a', 'starfloor_b']), ('sand', ['sand_a', 'sand_b', 'sand_c'])]
+              ('starfloor', ['starfloor_a', 'starfloor_b']), ('sand', ['sand_a', 'sand_b', 'sand_c']),
+              ('gymfloor', ['gymfloor_a', 'gymfloor_b']), ('pooltile', ['pooltile_a', 'pooltile_b'])]
     cells = []
     for g, names in groups:
         for n in names:
@@ -86,13 +87,17 @@ ROOMS = [
     ('Observatoriet', 'wall_observatory', ['starfloor_a', 'starfloor_b'],
      [('star_map', 4, 'w'), ('telescope', 1, 0), ('space_console', 2, 0), ('orrery', 5, 1), ('rocket_model', 6, 0),
       ('astronaut_statue', 7, 0), ('aquarium', 8, 1), ('golden_rocket', 0, 1), ('golden_paw', 0, 2)]),
+    ('Gympasalen', 'wall_gym', ['gymfloor_a', 'gymfloor_b'],
+     [('wall_bars', 4, 'w'), ('basket_hoop', 0, 0), ('basket_hoop', 9, 0), ('gym_mat', 2, 1), ('gym_bench', 5, 2), ('ball_cart', 7, 0), ('gym_mat', 6, 0)]),
+    ('Simhallen', 'wall_pool', ['pooltile_a', 'pooltile_b'],
+     [('pool', 2, 1), ('lifeguard_chair', 7, 0), ('swim_ring', 8, 2), ('swim_ring', 0, 2)]),
 ]
 
 
 def preview_rooms(man):
     """Tre rum med vagg, golv och foremal + on med sand, palm, sten och snackrabatt + djuren."""
     W, RH = 10 * 16, 16 + 3 * 16 + 6
-    sheet = flat(DARK, W + 8, (RH + 4) * 4 + 4)
+    sheet = flat(DARK, W + 8, (RH + 4) * (len(ROOMS) + 1) + 4)
     labels = []
     for r, (title, wall, fl, items) in enumerate(ROOMS):
         y0 = 4 + r * (RH + 4)
@@ -108,7 +113,7 @@ def preview_rooms(man):
         sheet.alpha_composite(room, (4, y0))
         labels.append((6, y0 + 16 * 4 + 1, title + '  (' + wall + ', ' + fl[0][:-2] + ')'))
     # on
-    y0 = 4 + 3 * (RH + 4)
+    y0 = 4 + len(ROOMS) * (RH + 4)
     isl = tiled([man['floors'][f] for f in ('sand_a', 'sand_b', 'sand_a', 'sand_c', 'sand_b')], W, 16 * 4)
     for name, tx, ty in (('palm', 0, 2), ('rock', 3, 1), ('shell_bed', 4, 2), ('palm', 6, 3), ('rock', 8, 3), ('shell_bed', 9, 1)):
         im = load(man['objects'][name]['file'])
@@ -129,7 +134,7 @@ def preview_walls(man):
     names = list(man.keys())
     W = 8 * 16
     sheet = flat(DARK, (W + 6) * len(names) + 2, 16 + 32 + 12)
-    fl = {'wall_music': 'parquet_a', 'wall_art': 'paint_a', 'wall_observatory': 'starfloor_a'}
+    fl = {'wall_music': 'parquet_a', 'wall_art': 'paint_a', 'wall_observatory': 'starfloor_a', 'wall_gym': 'gymfloor_a', 'wall_pool': 'pooltile_a'}
     for i, n in enumerate(names):
         im = tiled(['floors/%s.png' % fl[n]], W, 48)
         for k in range(8):

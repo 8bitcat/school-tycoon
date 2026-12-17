@@ -366,9 +366,11 @@ export function makeSim(S, hooks = {}) {
   function goVisit(a) {
     const opts = Object.entries(VISIT).map(([type, v]) => ({ v, sp: spotsIn(roomsOf(w, type), v.use).filter((q) => !q.taken) })).filter((o) => o.sp.length);
     if (!opts.length) return false;
-    const o = pick(opts);
+    const sp = S.idrDag === S.term && S.termDay === IDROTTSDAG ? opts.filter((o) => o.v.use === 'sport' || o.v.use === 'swim') : [];   // idrottsdagen
+    const o = pick(sp.length ? sp : opts);
     return goSpot(a, o.sp, o.v.use);
   }
+  const IDROTTSDAG = 5;   // termindagen för Idrottsöns idrottsdag (s9)
   const VISIT_USE = Object.fromEntries(Object.values(VISIT).map((v) => [v.use, v]));
   function firstInQueue(a, r) {
     const q = [...sim.agents.values()].filter((b) => b.task && b.task.room === r.id && b.task.state === 'queue').sort((p, q2) => (p.ref.cond?.since || 0) - (q2.ref.cond?.since || 0) || p.ref.id - q2.ref.id);
@@ -474,7 +476,7 @@ export function makeSim(S, hooks = {}) {
     if (a.goal === 'eat') { a.wait = 25; }
     if (a.goal === 'read') { a.wait = 20; }
     if (a.goal === 'bench') { a.wait = 15; }
-    if (VISIT_USE[a.goal]) { const v = VISIT_USE[a.goal]; a.wait = v.wait; if (a.ref.happy != null) a.ref.happy = clamp(a.ref.happy + v.happy, 0, 100); if (a.goal !== 'stargaze') S.stats.culture = (S.stats.culture || 0) + 1; else S.stats.stars = (S.stats.stars || 0) + 1; }
+    if (VISIT_USE[a.goal]) { const v = VISIT_USE[a.goal]; a.wait = v.wait; if (a.ref.happy != null) a.ref.happy = clamp(a.ref.happy + v.happy, 0, 100); if (a.goal === 'sport' || a.goal === 'swim') S.stats.sport = (S.stats.sport || 0) + 1; else if (a.goal !== 'stargaze') S.stats.culture = (S.stats.culture || 0) + 1; else S.stats.stars = (S.stats.stars || 0) + 1; }
     if (a.kind === 'd') { a.wait = 5 + rnd() * 14; if (!a.spot) a.pose = rnd() < 0.6 ? 'sit' : 'stand'; petted(a); }
     if (a.goal === 'wander' || a.goal === 'queue') { a.wait = 4 + rnd() * 10; }
     if (a.goal === 'play' || a.goal === 'out' || a.goal === 'duty') { const per = periodAt(S.min); a.wait = Math.max(3, per.to - S.min - (a.kind === 's' ? backIn(a, a.ref) : 10)); if (a.goal === 'out') a.wait = Math.min(a.wait, 6 + rnd() * 8); }
@@ -720,9 +722,11 @@ export function makeSim(S, hooks = {}) {
         }
         continue;
       }
-      const p = 0.045 * (1.35 - st.happy / 100) * (1 - prev) * (1 + Math.min(0.5, litterN / n));
+      const p = 0.045 * (1.35 - st.happy / 100) * (1 - prev) * (1 + Math.min(0.5, litterN / n)) * (roomsOf(w, 'pool').length ? 0.85 : 1);   // simhallen: färre krämpor
       if (rnd() < p) giveCondition(st);
     }
+    // idrottsdag på Idrottsön (s9): en dag varje termin, medaljerna delas ut på kvällen
+    if (L.world === 'idrott' && S.termDay === IDROTTSDAG && S.idrDag !== S.term) { S.idrDag = S.term; say(sim.T('Idrottsdag! Eleverna tävlar i Gympasalen och Simhallen på rasterna. Medaljerna delas ut i kväll.'), 'good'); st8('idrottsdag_start'); }
     // utflykt i dag: klassen åker iväg (borta hela dagen, tillbaka i morgon)
     for (const u of S.utfl || []) if (u.day === S.day && !u.klar) {
       const kl = S.students.filter((q) => q.cls === u.room);
@@ -768,7 +772,16 @@ export function makeSim(S, hooks = {}) {
       say(sim.T('Klassen kom hem från {0}: mer kunskap och gladare elever!', sim.T(u.mal)), 'good');
       st8('utflykt_klar');
     }
-    const summary = { day: S.day, income, salaries, students: present, avgHappy };
+    let idrott = null;
+    if (S.idrDag === S.term && S.termDay === IDROTTSDAG && S.students.length >= 3) {
+      const har = roomsOf(w, 'gymhall').length + roomsOf(w, 'pool').length;
+      const pall = S.students.map((q) => ({ q, v: q.happy + q.know * 0.3 + rnd() * 40 })).sort((a, b) => b.v - a.v).slice(0, 3).map((x) => ({ name: x.q.name, sprite: x.q.sprite }));
+      const kr = har ? Math.round(1500 * har * (1 + S.level * 0.3) / 50) * 50 : 0;
+      if (har) { S.stats.idrottsdagar = (S.stats.idrottsdagar || 0) + 1; S.cash += kr; S.rep = clamp(S.rep + 2 * har, 0, 100); }
+      idrott = { pall, kr, har, rep: 2 * har };
+      st8(har ? 'idrottsdag_medalj' : 'idrottsdag_tom');
+    }
+    const summary = { day: S.day, income, salaries, students: present, avgHappy, idrott };
     S.lastDay = summary;
     if (S.level === 0 && summary.day <= 40) st8('skoldag_' + summary.day);   // en händelse per skoldag i första skolan (apprapporten p1)
     S.day++; S.termDay++;
@@ -788,7 +801,7 @@ export function makeSim(S, hooks = {}) {
     const fun = yards().reduce((s, o) => s + (YARD[o.yard]?.fun || 0) * YARD[o.yard].slots.length, 0);
     const yardScore = Math.min(10, (fun / Math.max(4, n)) * 6);
     // Musiksalen och skoldjuren (Kunskapsön)
-    const extraHappy = (roomsOf(w, 'music').length ? 4 : 0) + Math.min(6, sim.petIds().length * 2);
+    const extraHappy = (roomsOf(w, 'music').length ? 4 : 0) + (roomsOf(w, 'gymhall').length ? 3 : 0) + Math.min(6, sim.petIds().length * 2);
     for (const st of S.students) {
       let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 : 0) + resVal('happy') * 100 + yardScore + extraHappy;
       const t = S.staff.find((p) => p.room === st.cls);
@@ -845,6 +858,8 @@ export function makeSim(S, hooks = {}) {
       case 'students': return S.students.length;
       case 'research': return S.research.done.length;
       case 'culture': return S.stats.culture || 0;
+      case 'sport': return S.stats.sport || 0;
+      case 'idrottsdag': return S.stats.idrottsdagar || 0;
       default: return 0;
     }
   };

@@ -93,6 +93,38 @@ def sand(seed, extra=False):
     return c
 
 
+def gymfloor(seed):
+    """Idrottsons gympasal: ljus lonnparkett i liggande brador, skarvarna forskjutna."""
+    BASE, SEAM, HI, GR = FL1, T1, '#f6dcae', '#e2b97e'
+    c = C(16, 16, BASE)
+    r = random.Random(120 + seed)
+    for j, y in enumerate(range(0, 16, 4)):
+        c.hl(0, 15, y, HI); c.hl(0, 15, y + 3, SEAM)
+        x = (j * 6 + seed * 5) % 16
+        c.vl(x, y, y + 3, SEAM); c.px((x + 1) % 16, y + 1, HI)
+    for _ in range(6):
+        x, y = r.randrange(16), r.randrange(16)
+        if c.get(x, y) == BASE and c.get((x + 1) % 16, y) == BASE:
+            c.px(x, y, GR); c.px((x + 1) % 16, y, GR)
+    return c
+
+
+def pooltile(seed):
+    """Simhallens kakel: ljusbla 4x4-plattor med vita fogar, nagra vattenblanka."""
+    BASE, GROUT, HI, LO = '#cfeaf4', W1, '#e8f6fb', B1
+    c = C(16, 16, BASE)
+    for k in range(0, 16, 4):
+        c.hl(0, 15, k, GROUT); c.vl(k, 0, 15, GROUT)
+    r = random.Random(140 + seed)
+    for _ in range(3):
+        tx, ty = r.randrange(4) * 4, r.randrange(4) * 4
+        c.px(tx + 1, ty + 1, HI); c.px(tx + 2, ty + 1, HI)
+    if seed % 2:
+        tx, ty = 8, 4
+        c.rect(tx + 1, ty + 1, tx + 3, ty + 3, LO); c.px(tx + 1, ty + 1, HI)
+    return c
+
+
 def build():
     out = {}
 
@@ -103,4 +135,6 @@ def build():
     put('paint_a', paint(0)); put('paint_b', paint(1))
     put('starfloor_a', starfloor(0)); put('starfloor_b', starfloor(1))
     put('sand_a', sand(1)); put('sand_b', sand(2)); put('sand_c', sand(3, True))
+    put('gymfloor_a', gymfloor(0)); put('gymfloor_b', gymfloor(1))
+    put('pooltile_a', pooltile(0)); put('pooltile_b', pooltile(1))
     return out

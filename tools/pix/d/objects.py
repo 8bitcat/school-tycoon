@@ -831,9 +831,153 @@ def lyx_fontan():
     return c
 
 
+# =============== IDROTTSON (apprapporten 17 dec, s9) ===============
+@obj(16, 32, 1, 1)
+def basket_hoop():
+    """Basketkorg pa stolpe: vit tavla med rod ram, orange ring och vitt nat."""
+    c = C(16, 32)
+    c.rect(7, 12, 8, 28, W4); c.vl(7, 12, 28, W3); c.vl(8, 13, 28, W5)           # stolpen
+    c.rect(4, 28, 11, 30, W5); c.hl(4, 11, 28, W4)                                # fotplattan
+    c.rect(1, 1, 14, 10, W1); c.hl(1, 14, 10, W3); c.vl(14, 2, 10, W2)            # tavlan
+    c.frame(1, 1, 14, 10, R1); c.frame(5, 4, 10, 9, R1)
+    c.hl(2, 13, 2, '#ffffff')
+    c.hl(4, 11, 11, O1); c.hl(4, 11, 12, OD); c.pts([(4, 11), (11, 11)], R2)     # ringen
+    for y, (a, b) in enumerate(((5, 10), (5, 10), (6, 9))):
+        for x in range(a, b + 1):
+            if (x + y) % 2 == 0:
+                c.px(x, 13 + y, W1)
+        c.pts([(a, 13 + y), (b, 13 + y)], W2)
+    c.outline()
+    return c
+
+
+@obj(32, 16, 2, 1)
+def gym_mat():
+    """Tjock bla gymnastikmatta med sommar och handtag."""
+    c = C(32, 16)
+    c.rect(1, 5, 30, 10, B2); c.hl(1, 30, 5, B1); c.vl(1, 5, 10, B1)
+    c.rect(1, 11, 30, 14, B3); c.hl(1, 30, 14, B4)
+    for x in range(3, 29, 3):
+        c.px(x, 7, B3); c.px(x, 9, B3)
+    c.hl(4, 7, 12, W2); c.hl(24, 27, 12, W2)                                     # handtagen
+    c.outline()
+    return c
+
+
+@obj(32, 16, 2, 1)
+def gym_bench():
+    """Lang svensk gymnastikbank i tra med metallfotter."""
+    c = C(32, 16)
+    c.rect(1, 6, 30, 8, FL1); c.hl(1, 30, 6, '#f6dcae'); c.hl(1, 30, 8, T1)
+    c.rect(1, 9, 30, 9, T2)
+    for x in (3, 26):
+        c.rect(x, 10, x + 2, 13, T2); c.vl(x, 10, 13, T1); c.rect(x - 1, 14, x + 3, 14, W5)
+    c.rect(7, 11, 24, 11, T3)
+    c.outline()
+    return c
+
+
+@obj(16, 20, 1, 1)
+def ball_cart():
+    """Bollvagn med basketbollar, en rod och en bla boll."""
+    c = C(16, 20)
+    c.rect(2, 9, 13, 16, W4); c.frame(2, 9, 13, 16, W5); c.hl(2, 13, 9, W3)
+    for x in range(4, 13, 3):
+        c.vl(x, 10, 15, W5)
+    def ball(x, y, col, hi, lo):
+        c.rect(x, y, x + 3, y + 3, col); c.pts([(x, y), (x + 3, y), (x, y + 3), (x + 3, y + 3)], None)
+        c.px(x + 1, y + 1, hi); c.px(x + 2, y + 3, lo); c.px(x + 3, y + 2, lo)
+    ball(2, 5, O1, Y1, OD); ball(6, 4, R1, '#ea8089', R2); ball(10, 5, O1, Y1, OD)
+    ball(4, 7, B2, B1, B3); ball(8, 7, O1, Y1, OD)
+    c.pts([(3, 18), (12, 18)], OUT2); c.pts([(3, 17), (12, 17)], W5)              # hjulen
+    c.outline()
+    return c
+
+
+@obj(16, 16, 1, 0, wall=True)
+def wall_bars():
+    """Ribbstol pa vaggen."""
+    c = C(16, 16)
+    c.rect(1, 2, 2, 15, T2); c.vl(1, 2, 15, T1); c.rect(13, 2, 14, 15, T2); c.vl(13, 2, 15, T1)
+    for y in range(3, 15, 2):
+        c.hl(3, 12, y, FL1); c.px(3, y, '#f6dcae')
+    c.outline()
+    return c
+
+
+def _pool(f):
+    """Bassang 4x2 rutor: kakelkant, vatten med vagglans och tva banlinor."""
+    c = C(64, 32)
+    c.rect(0, 2, 63, 30, W1); c.hl(0, 63, 2, '#ffffff'); c.hl(0, 63, 30, W3)    # kanten
+    c.rect(3, 5, 60, 28, B2); c.hl(3, 60, 5, B3); c.hl(3, 60, 6, B3)             # vattnet, skugga under kanten
+    c.vl(3, 5, 28, B3)
+    r = [(6, 9), (20, 13), (38, 8), (50, 16), (12, 22), (30, 24), (46, 25), (56, 10)]
+    for i, (x, y) in enumerate(r):
+        x = (x + f * 3) % 52 + 5
+        c.hl(x, x + 3, y, B1); c.px(x + 1, y - 1, '#d4eefa')
+    for y in (12, 20):                                                           # banlinor
+        for x in range(4, 60):
+            c.px(x, y, R1 if (x // 2) % 2 else W1)
+        c.px(3, y, W4); c.px(60, y, W4)
+    c.rect(54, 3, 54, 9, W4); c.rect(58, 3, 58, 9, W4)                           # stegen
+    for y in (5, 7, 9):
+        c.hl(55, 57, y, W3)
+    c.outline()
+    return c
+
+
+@obj(64, 32, 4, 2, frames=['pool', 'pool_2'])
+def pool():
+    return _pool(0)
+
+
+def pool_2():
+    return _pool(1)
+
+
+@obj(16, 30, 1, 1)
+def lifeguard_chair():
+    """Hog vit livraddarstol med rod sits och en livboj."""
+    c = C(16, 30)
+    c.vl(3, 10, 28, W2); c.vl(12, 10, 28, W3); c.vl(4, 12, 28, W1)
+    for y in (14, 19, 24):
+        c.hl(4, 11, y, W3)
+    c.rect(2, 6, 13, 9, R1); c.hl(2, 13, 6, '#ea8089'); c.hl(2, 13, 9, R2)       # sitsen
+    c.rect(2, 1, 3, 6, R1); c.rect(12, 1, 13, 6, R1)
+    c.ell(5, 16, 10, 21, R1); c.rect(7, 18, 8, 19, None)                         # livbojen
+    c.pts([(5, 18), (10, 19), (7, 16), (8, 21)], W1)
+    c.outline()
+    return c
+
+
+@obj(32, 24, 2, 1)
+def football_goal():
+    """Fotbollsmal pa gardsplanen: vita stolpar och nat."""
+    c = C(32, 24)
+    c.rect(1, 2, 30, 3, W1); c.hl(1, 30, 3, W3)                                  # ribban
+    c.rect(1, 2, 2, 21, W1); c.rect(29, 2, 30, 21, W1); c.vl(2, 4, 21, W3); c.vl(30, 4, 21, W3)
+    for y in range(5, 21, 3):
+        c.hl(4, 27, y, W2)
+    for x in range(4, 28, 3):
+        c.vl(x, 4, 20, W2)
+    c.outline()
+    return c
+
+
+@obj(16, 12, 1, 1)
+def swim_ring():
+    """Livboj pa golvet (inredning)."""
+    c = C(16, 12)
+    c.ell(2, 1, 13, 10, R1); c.ell(5, 3, 10, 8, None)
+    c.pts([(2, 5), (2, 6), (13, 5), (13, 6), (7, 1), (8, 1), (7, 10), (8, 10)], W1)
+    c.hl(4, 6, 2, '#ea8089')
+    c.outline()
+    return c
+
+
 def build():
     out = {}
-    extra = {'jukebox_2': jukebox_2, 'space_console_2': space_console_2, 'aquarium_2': aquarium_2}
+    extra = {'jukebox_2': jukebox_2, 'space_console_2': space_console_2, 'aquarium_2': aquarium_2, 'pool_2': pool_2}
     sizes = {}
     for name, fn, w, h, fw, fh, wall, frames in REG:
         c = fn()

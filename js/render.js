@@ -292,8 +292,13 @@ function drawAgent(ctx, a, sim, opt) {
   if (a.kind === 'd' && pose === 'sit' && !moving) y += 3;   // skoldjuren sitter på golvet
   // eleverna i bänkarna skriver: en liten nick då och då
   if (a.kind === 's' && a.goal === 'desk' && !moving && ((sim.t * 1.3 + p.id * 0.37) % 3) < 0.22) y += 1;
+  // Idrottsön (s9): i bassängen (till midjan i vattnet) och vid basketkorgen (studsar med bollen)
+  const simmar = !moving && a.goal === 'swim' && a.spot?.use === 'swim';
+  const basket = !moving && a.goal === 'sport' && a.spot?.use === 'sport' && pose === 'stand';
+  if (simmar) y -= T + 4 + (Math.floor(sim.t * 2 + (p.id || 0)) % 2);
+  if (basket) y -= Math.round(Math.abs(Math.sin(sim.t * 5 + (p.id || 0))) * 3);
   // skugga
-  ctx.fillStyle = 'rgba(43,29,46,0.25)'; ctx.fillRect(Math.round((a.x + (a.ox || 0)) * T) + (a.kind === 'd' ? 5 : 4), gy + T - 3, a.kind === 'd' ? 6 : 8, 2);
+  if (!simmar) ctx.fillStyle = 'rgba(43,29,46,0.25)'; else ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.fillRect(Math.round((a.x + (a.ox || 0)) * T) + (a.kind === 'd' ? 5 : 4), gy + T - 3, a.kind === 'd' ? 6 : 8, 2);
   // på cykel: cykeln under och eleven en bit upp, i sidled (Fables sadel: höfterna 8 px över marken)
   const bi = a.bike && streetImg('bike_' + a.bike);
   if (bi) {
@@ -324,6 +329,15 @@ function drawAgent(ctx, a, sim, opt) {
   } else if (im) {
     if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * CH, 16, CH, 0, 0, 16, CH); ctx.restore(); }
     else ctx.drawImage(im, col * 16, row * CH, 16, CH, x, y, 16, CH);
+    if (simmar) {   // vattnet över benen och en krusning runt midjan
+      const wy = gy - 11;
+      ctx.fillStyle = '#5fa8e0'; ctx.fillRect(x + 1, wy, 14, 7);
+      ctx.fillStyle = '#a6d8f0'; for (let i = 0; i < 14; i += 2) ctx.fillRect(x + 1 + i, wy + ((i / 2 + Math.floor(sim.t * 3)) % 2), 2, 1);
+    }
+    if (basket) {   // bollen studsar mellan händerna och golvet
+      const ph = Math.abs(Math.sin(sim.t * 5 + (p.id || 0))), bx = x + 11, byb = gy + T - 6 - Math.round(ph * (CH - 14));
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(bx - 1, byb - 1, 6, 6); ctx.fillStyle = '#ee7b3a'; ctx.fillRect(bx, byb, 4, 4); ctx.fillStyle = '#ffd95c'; ctx.fillRect(bx, byb, 1, 1);
+    }
     // på kurs (s7): en uppslagen bok över huvudet
     if (a.kind === 'p' && p.kurs) { const by = y + (CH - 24) - 7 + (Math.floor(sim.t * 2) % 2); ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + 4, by - 1, 9, 6); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x + 5, by, 3, 4); ctx.fillRect(x + 9, by, 3, 4); ctx.fillStyle = '#4a90d9'; ctx.fillRect(x + 8, by, 1, 4); }
     if (a.kind === 's' && julAktiv()) ritaLuva(ctx, x, y, CH, face);

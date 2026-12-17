@@ -57,9 +57,35 @@ def wall_observatory():
     return c
 
 
+def wall_gym():
+    """Gympasalen: ljusgra ovandel, rod rand och en panel av lonnribbor nertill."""
+    c = base(W2, T3, T4)
+    c.hl(0, 15, 3, W3)
+    c.hl(0, 15, 6, R1); c.hl(0, 15, 7, R2)
+    c.rect(0, 8, 15, 13, FL1)
+    for x in (0, 4, 8, 12):
+        c.vl(x, 8, 13, T1); c.vl(x + 1, 8, 13, '#f6dcae')
+    c.hl(0, 15, 13, T2)
+    return c
+
+
+def wall_pool():
+    """Simhallen: bla kakelvagg med vit fog och en vagrand."""
+    c = base(B1, B3, B4)
+    for y in range(3, 14, 3):
+        c.hl(0, 15, y, W1)
+    for x in range(0, 16, 4):
+        for y in range(3, 14, 3):
+            c.vl((x + (2 if (y // 3) % 2 else 0)) % 16, y, min(13, y + 2), W1)
+    for x in range(16):
+        y = 9 + (1 if (x // 2) % 2 else 0)
+        c.px(x, y, B3); c.px(x, y + 1, B2)
+    return c
+
+
 def build():
     out = {}
-    for fn in (wall_music, wall_art, wall_observatory):
+    for fn in (wall_music, wall_art, wall_observatory, wall_gym, wall_pool):
         c = fn()
         assert (c.w, c.h) == (16, 16)
         c.save('walls/%s.png' % fn.__name__)
