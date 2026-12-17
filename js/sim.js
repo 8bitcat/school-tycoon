@@ -403,7 +403,7 @@ export function makeSim(S, hooks = {}) {
       if (breakTime && per.to - S.min > 10) { if (!a.path && a.goal !== 'rest') wander(a, [r.door.ox, r.door.oy]); return; }
       const sp = spotsIn([r], 'teach');
       if (a.spot && a.spot.use === 'teach' && sp.includes(a.spot)) return;
-      if (goSpot(a, sp, 'teach')) return;
+      if (goSpot(a, sp, 'teach')) { a.run = outside(a.x, a.y) ? 2 : true; return; }   // skyndar sig som eleverna
       return;
     }
     if (p.role === 'researcher') {
@@ -517,7 +517,8 @@ export function makeSim(S, hooks = {}) {
       // morgonen: eleverna droppar in under en kvart (sist kvar kommer direkt, så att ingen blir sen)
       const rate = S.min < DAY_START + 8 ? 0.35 : 1;
       for (const st of S.students) if (!st.absent && !sim.agents.has('s' + st.id) && rnd() < dm * rate && !st.left && !sim.street?.hold(st)) spawnStudent(st, true);
-      for (const p of S.staff) if (!sim.agents.has('p' + p.id) && rnd() < dm * 0.6 && !p.left) spawnStaff(p, true);
+      // personalen kommer före eleverna (apprapporten 17 dec, a21: läraren var vid katedern 08:48 för en lektion 08:10)
+      for (const p of S.staff) if (!sim.agents.has('p' + p.id) && rnd() < dm * (S.min < DAY_START + 10 ? 2.5 : 0.6) && !p.left) spawnStaff(p, true);
     }
     tickAgents(dm, per);
     sim.life.update(dtReal, per);
