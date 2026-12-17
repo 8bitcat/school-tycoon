@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Talonmies",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1}: ei {2} – palkkaa alta",
     "{0} rum saknar {1} – anställ nedan": "{0} huonetta ilman: {1} – palkkaa alta",
+    "Riva {0}?": "Puretaanko {0}?",
+    "{0} elever blir utan klass och slutar.": "{0} oppilasta jää ilman luokkaa ja lähtee.",
+    "Du får tillbaka {0} kr.": "Saat takaisin {0} kr.",
+    "Ja, riv": "Kyllä, pura",
+    "Avskeda {0}?": "Erotetaanko {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} oppilasta ilman opettajaa, kunnes palkkaat uuden.",
+    "{0} slutar i dag.": "{0} lähtee tänään.",
+    "Ja, avskeda": "Kyllä, erota",
   },
 };

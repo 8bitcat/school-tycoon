@@ -420,6 +420,31 @@ export function makeGame(G) {
     if (st.report) drawReport(c);
     else if (st.star) drawStar(c);
     else if (sim.events?.card) drawCard(c);
+    if (st.confirm) drawConfirm(c);
+  }
+  // Riv och Avskeda frågar först (apprapporten 17 dec, u5)
+  function ask(title, body, yes, onYes) { st.confirm = { title, body, yes, onYes }; play('open'); }
+  function askFire(p, after) {
+    const R = ROLES[p.role], rm = w.rooms.get(p.room);
+    const n = rm && rm.type === 'class' ? S.students.filter((q) => q.cls === rm.id).length : 0;
+    ask(t('Avskeda {0}?', p.name.split(' ')[0]), n ? t('{0} elever blir utan lärare tills du anställer en ny.', n) : t('{0} slutar i dag.', t(R.name)), t('Ja, avskeda'), () => {
+      if (!S.staff.includes(p)) return;
+      sim.fire(p); play('riv'); after?.(); G.persist();
+    });
+  }
+  function drawConfirm(c) {
+    const q = st.confirm, W = ui.W, H = ui.H;
+    ui.block(0, 0, W, H, () => {});
+    c.fillStyle = '#1d152099'; c.fillRect(0, 0, W, H);
+    const pw = Math.min(W - 40, 230), lines = wrap(q.body, pw - 20), ph = 62 + lines.length * 9;
+    const px = (W - pw) >> 1, py = Math.max(10, (H - ph) >> 1);
+    paperPanel(c, px, py, pw, ph, null, null);
+    text(c, fit(q.title, pw - 16, true), W >> 1, py + 9, { big: true, align: 'center' });
+    lines.forEach((l, i) => text(c, l, W >> 1, py + 24 + i * 9, { align: 'center', color: C.ink2 }));
+    const by = py + ph - 32, bw = (pw - 30) >> 1;
+    button(c, px + 10, by, bw, 26, q.yes, () => { const f = q.onYes; st.confirm = null; f(); }, { color: 'red', sound: false });
+    button(c, px + 20 + bw, by, bw, 26, t('Avbryt'), () => { st.confirm = null; }, { color: 'yellow' });
+    game.rects.confirmYes = [px + 10, by, bw, 26]; game.rects.confirmNo = [px + 20 + bw, by, bw, 26];
   }
   // HUD-måtten (apprapporten 17 dec): övre raden 28 px hög, knapparna längst ner 26 px och ovanför hemlinjen
   const HUD_TOP = 31, HUD_STEP = 31, BAR_H = 26;
@@ -486,7 +511,7 @@ export function makeGame(G) {
   // ---- rutan för det markerade ----
   function drawSelCard(c) {
     const s = st.sel, W = ui.W;
-    const x = W - ui.safeR - 150, y = HUD_TOP + 2, w0 = 146;
+    const x = W - ui.safeR - 150, y = HUD_TOP + 9, w0 = 146;   // krysset hamnar under Meny-knappens text
     if (s.kind === 'agent') {
       const a = sim.agents.get(s.id);
       if (!a) { st.sel = null; return; }
@@ -538,7 +563,7 @@ export function makeGame(G) {
         const r = w.rooms.get(p.room);
         text(c, r ? t('Arbetar i: {0}', t(ROOMS[r.type].name)) : (R.room ? t('Saknar rum!') : t('Går runt i skolan')), inner.x, inner.y + 40, { color: r || !R.room ? C.ink : C.red });
         text(c, t('Lön {0} kr/dag', p.salary), inner.x, inner.y + 49);
-        button(c, inner.x, inner.y + 58, inner.w, 16, t('Avskeda'), () => { sim.fire(p); st.sel = null; G.persist(); }, { color: 'red', sound: 'riv' });
+        button(c, inner.x, inner.y + 58, inner.w, 16, t('Avskeda'), () => askFire(p, () => { st.sel = null; }), { color: 'red' });
       }
     } else if (s.kind === 'room') {
       const r = w.rooms.get(s.id); if (!r) { st.sel = null; return; }
@@ -564,11 +589,15 @@ export function makeGame(G) {
         else { play('fel'); toast(t('Dörren får inte plats på någon annan vägg här')); }
       }, { color: 'blue', sound: false });
       button(c, inner.x, inner.y + inner.h - 17, inner.w, 16, t('Riv (+{0} kr)', fmt(Math.round(r.cost * ECON.refund))), () => {
-        const back = demolishRoom(w, r); S.cash += back; play('riv'); st.sel = null;
-        for (const st0 of S.students) if (st0.cls === r.id) st0.cls = 0;
-        S.students = S.students.filter((q) => q.cls !== 0 || false);
-        sim.afterBuild(); G.persist();
-      }, { color: 'red', sound: false });
+        const n = r.type === 'class' ? S.students.filter((q) => q.cls === r.id).length : 0;
+        ask(t('Riva {0}?', t(def.name)), n ? t('{0} elever blir utan klass och slutar.', n) : t('Du får tillbaka {0} kr.', fmt(Math.round(r.cost * ECON.refund))), t('Ja, riv'), () => {
+          if (!w.rooms.get(r.id)) return;
+          const back = demolishRoom(w, r); S.cash += back; play('riv'); st.sel = null;
+          for (const st0 of S.students) if (st0.cls === r.id) st0.cls = 0;
+          S.students = S.students.filter((q) => q.cls !== 0 || false);
+          sim.afterBuild(); G.persist();
+        });
+      }, { color: 'red' });
     } else if (s.kind === 'obj' && w.objs.get(s.id)?.yard) {
       const o = w.objs.get(s.id), d = YARD[o.yard];
       const pl = o.spots.filter((q) => q.taken && sim.agents.get(q.taken)?.goal === 'play').length;
@@ -577,8 +606,11 @@ export function makeGame(G) {
       text(c, t('{0} av {1} leker här', pl, d.slots.length), inner.x, inner.y + 11, { color: C.green });
       para(c, t(d.desc), inner.x, inner.y + 20, inner.w, { color: C.ink2 });
       button(c, inner.x, inner.y + inner.h - 16, inner.w, 16, t('Riv (+{0} kr)', fmt(Math.round(d.price * 0.5))), () => {
-        removeObj(w, o); S.cash += Math.round(d.price * 0.5); play('riv'); st.sel = null; sim.afterBuild(); G.persist();
-      }, { color: 'red', sound: false });
+        ask(t('Riva {0}?', t(d.name)), t('Du får tillbaka {0} kr.', fmt(Math.round(d.price * 0.5))), t('Ja, riv'), () => {
+          if (!w.objs.get(o.id)) return;
+          removeObj(w, o); S.cash += Math.round(d.price * 0.5); play('riv'); st.sel = null; sim.afterBuild(); G.persist();
+        });
+      }, { color: 'red' });
     } else if (s.kind === 'obj' && OUT_NAME[w.objs.get(s.id)?.key] && !w.objs.get(s.id).deco) {
       const o = w.objs.get(s.id);
       const inner = paperPanel(c, x, y, w0, 50, null, () => { st.sel = null; });
@@ -773,7 +805,7 @@ export function makeGame(G) {
       } else {
         const rm = w.rooms.get(p.room);
         text(c, rm ? t(ROOMS[rm.type].name) : (R.room ? t('Saknar rum!') : ''), r.x + r.w - 116, y + 3, { color: rm || !R.room ? C.ink2 : C.red });
-        button(c, r.x + r.w - 44, y + 2, 42, 18, t('Avsked'), () => { sim.fire(p); G.persist(); }, { color: 'red', big: false, sound: 'riv' });
+        button(c, r.x + r.w - 44, y + 1, 42, 22, t('Avsked'), () => askFire(p), { color: 'red', big: false });
       }
     });
   }

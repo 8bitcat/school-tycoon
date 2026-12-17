@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Penjaga",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1} belum ada {2} – rekrut di bawah",
     "{0} rum saknar {1} – anställ nedan": "{0} ruang belum ada {1} – rekrut di bawah",
+    "Riva {0}?": "Bongkar {0}?",
+    "{0} elever blir utan klass och slutar.": "{0} murid kehilangan kelas dan keluar.",
+    "Du får tillbaka {0} kr.": "Kamu dapat kembali {0} kr.",
+    "Ja, riv": "Ya, bongkar",
+    "Avskeda {0}?": "Pecat {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} murid tanpa guru sampai kamu merekrut yang baru.",
+    "{0} slutar i dag.": "{0} keluar hari ini.",
+    "Ja, avskeda": "Ya, pecat",
   },
 };

@@ -883,4 +883,12 @@ export const EN = {
   "Vaktm.": "Janitor",
   "{0} {1} saknar {2} – anställ nedan": "{0} {1} has no {2} – hire below",
   "{0} rum saknar {1} – anställ nedan": "{0} rooms have no {1} – hire below",
+  "Riva {0}?": "Demolish {0}?",
+  "{0} elever blir utan klass och slutar.": "{0} students lose their class and leave.",
+  "Du får tillbaka {0} kr.": "You get {0} kr back.",
+  "Ja, riv": "Yes, demolish",
+  "Avskeda {0}?": "Fire {0}?",
+  "{0} elever blir utan lärare tills du anställer en ny.": "{0} students have no teacher until you hire a new one.",
+  "{0} slutar i dag.": "{0} leaves today.",
+  "Ja, avskeda": "Yes, fire",
 };

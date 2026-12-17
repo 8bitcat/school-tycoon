@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Hausmeister",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1}: {2} fehlt – unten einstellen",
     "{0} rum saknar {1} – anställ nedan": "{0} Räume: {1} fehlt – unten einstellen",
+    "Riva {0}?": "{0} abreißen?",
+    "{0} elever blir utan klass och slutar.": "{0} Schüler verlieren ihre Klasse und gehen.",
+    "Du får tillbaka {0} kr.": "Du bekommst {0} kr zurück.",
+    "Ja, riv": "Ja, abreißen",
+    "Avskeda {0}?": "{0} entlassen?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} Schüler sind ohne Lehrer, bis du neu einstellst.",
+    "{0} slutar i dag.": "{0} geht heute.",
+    "Ja, avskeda": "Ja, entlassen",
   },
 };

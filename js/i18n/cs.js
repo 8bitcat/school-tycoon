@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Školník",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1}: chybí {2} – najmi níže",
     "{0} rum saknar {1} – anställ nedan": "{0} místnosti bez: {1} – najmi níže",
+    "Riva {0}?": "Zbourat: {0}?",
+    "{0} elever blir utan klass och slutar.": "{0} žáků přijde o třídu a odejde.",
+    "Du får tillbaka {0} kr.": "Dostaneš zpět {0} kr.",
+    "Ja, riv": "Ano, zbourat",
+    "Avskeda {0}?": "Propustit: {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} žáků bude bez učitele, dokud nenajmeš nového.",
+    "{0} slutar i dag.": "{0} dnes odchází.",
+    "Ja, avskeda": "Ano, propustit",
   },
 };

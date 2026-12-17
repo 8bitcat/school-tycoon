@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Concierge",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1} : pas de {2} – recrute ci-dessous",
     "{0} rum saknar {1} – anställ nedan": "{0} salles sans {1} – recrute ci-dessous",
+    "Riva {0}?": "Démolir : {0} ?",
+    "{0} elever blir utan klass och slutar.": "{0} élèves perdent leur classe et partent.",
+    "Du får tillbaka {0} kr.": "Tu récupères {0} kr.",
+    "Ja, riv": "Oui, démolir",
+    "Avskeda {0}?": "Renvoyer {0} ?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} élèves sans prof jusqu'au prochain recrutement.",
+    "{0} slutar i dag.": "{0} part aujourd'hui.",
+    "Ja, avskeda": "Oui, renvoyer",
   },
 };

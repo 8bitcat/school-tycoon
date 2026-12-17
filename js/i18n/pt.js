@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Zelador",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1}: falta {2} – contrate abaixo",
     "{0} rum saknar {1} – anställ nedan": "{0} salas sem {1} – contrate abaixo",
+    "Riva {0}?": "Demolir {0}?",
+    "{0} elever blir utan klass och slutar.": "{0} alunos ficam sem turma e saem.",
+    "Du får tillbaka {0} kr.": "Você recebe {0} kr de volta.",
+    "Ja, riv": "Sim, demolir",
+    "Avskeda {0}?": "Demitir {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} alunos sem professor até você contratar outro.",
+    "{0} slutar i dag.": "{0} sai hoje.",
+    "Ja, avskeda": "Sim, demitir",
   },
 };

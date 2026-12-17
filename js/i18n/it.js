@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Bidello",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1}: manca {2} – assumi sotto",
     "{0} rum saknar {1} – anställ nedan": "{0} stanze senza {1} – assumi sotto",
+    "Riva {0}?": "Demolire {0}?",
+    "{0} elever blir utan klass och slutar.": "{0} studenti restano senza classe e se ne vanno.",
+    "Du får tillbaka {0} kr.": "Ti tornano {0} kr.",
+    "Ja, riv": "Sì, demolisci",
+    "Avskeda {0}?": "Licenziare {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} studenti senza insegnante finché non ne assumi uno.",
+    "{0} slutar i dag.": "{0} se ne va oggi.",
+    "Ja, avskeda": "Sì, licenzia",
   },
 };

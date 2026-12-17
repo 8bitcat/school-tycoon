@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Woźny",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1}: brak – {2}, zatrudnij niżej",
     "{0} rum saknar {1} – anställ nedan": "{0} sale bez: {1} – zatrudnij niżej",
+    "Riva {0}?": "Zburzyć: {0}?",
+    "{0} elever blir utan klass och slutar.": "{0} uczniów traci klasę i odchodzi.",
+    "Du får tillbaka {0} kr.": "Odzyskasz {0} kr.",
+    "Ja, riv": "Tak, zburz",
+    "Avskeda {0}?": "Zwolnić: {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} uczniów bez nauczyciela, aż zatrudnisz nowego.",
+    "{0} slutar i dag.": "{0} odchodzi dziś.",
+    "Ja, avskeda": "Tak, zwolnij",
   },
 };

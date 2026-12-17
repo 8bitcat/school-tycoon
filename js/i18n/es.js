@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Conserje",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1}: falta {2} – contrata abajo",
     "{0} rum saknar {1} – anställ nedan": "{0} salas sin {1} – contrata abajo",
+    "Riva {0}?": "¿Derribar {0}?",
+    "{0} elever blir utan klass och slutar.": "{0} alumnos se quedan sin clase y se van.",
+    "Du får tillbaka {0} kr.": "Recuperas {0} kr.",
+    "Ja, riv": "Sí, derribar",
+    "Avskeda {0}?": "¿Despedir a {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} alumnos sin profe hasta que contrates otro.",
+    "{0} slutar i dag.": "{0} se va hoy.",
+    "Ja, avskeda": "Sí, despedir",
   },
 };

@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Pedel",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1} mangler {2} – ansæt nedenfor",
     "{0} rum saknar {1} – anställ nedan": "{0} rum mangler {1} – ansæt nedenfor",
+    "Riva {0}?": "Rive {0} ned?",
+    "{0} elever blir utan klass och slutar.": "{0} elever mister deres klasse og stopper.",
+    "Du får tillbaka {0} kr.": "Du får {0} kr tilbage.",
+    "Ja, riv": "Ja, riv ned",
+    "Avskeda {0}?": "Afskedige {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} elever er uden lærer, til du ansætter en ny.",
+    "{0} slutar i dag.": "{0} stopper i dag.",
+    "Ja, avskeda": "Ja, afskedig",
   },
 };

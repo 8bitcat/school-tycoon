@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Conciërge",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1}: geen {2} – neem hieronder aan",
     "{0} rum saknar {1} – anställ nedan": "{0} lokalen zonder {1} – neem hieronder aan",
+    "Riva {0}?": "{0} slopen?",
+    "{0} elever blir utan klass och slutar.": "{0} leerlingen verliezen hun klas en vertrekken.",
+    "Du får tillbaka {0} kr.": "Je krijgt {0} kr terug.",
+    "Ja, riv": "Ja, slopen",
+    "Avskeda {0}?": "{0} ontslaan?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} leerlingen zonder leraar tot je een nieuwe aanneemt.",
+    "{0} slutar i dag.": "{0} vertrekt vandaag.",
+    "Ja, avskeda": "Ja, ontslaan",
   },
 };

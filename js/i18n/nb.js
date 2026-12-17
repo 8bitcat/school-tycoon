@@ -916,5 +916,13 @@ export default {
     "Vaktm.": "Vaktm.",
     "{0} {1} saknar {2} – anställ nedan": "{0} {1} mangler {2} – ansett under",
     "{0} rum saknar {1} – anställ nedan": "{0} rom mangler {1} – ansett under",
+    "Riva {0}?": "Rive {0}?",
+    "{0} elever blir utan klass och slutar.": "{0} elever mister klassen og slutter.",
+    "Du får tillbaka {0} kr.": "Du får tilbake {0} kr.",
+    "Ja, riv": "Ja, riv",
+    "Avskeda {0}?": "Si opp {0}?",
+    "{0} elever blir utan lärare tills du anställer en ny.": "{0} elever står uten lærer til du ansetter en ny.",
+    "{0} slutar i dag.": "{0} slutter i dag.",
+    "Ja, avskeda": "Ja, si opp",
   },
 };
