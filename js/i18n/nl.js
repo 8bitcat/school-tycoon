@@ -938,5 +938,6 @@ export default {
     "God jul och gott nytt år!": "Vrolijk kerstfeest en gelukkig nieuwjaar!",
     "Bussen är här!": "De bus is er!",
     "Höjs av: skicklig lärare, glada elever, inredning": "Hoger door: goede leraar, blije leerlingen, inrichting",
+    "Bygg en lekplats – eleverna leker på rasten": "Bouw een speelplek – leerlingen spelen in de pauze",
   },
 };

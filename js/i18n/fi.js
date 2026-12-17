@@ -938,5 +938,6 @@ export default {
     "God jul och gott nytt år!": "Hyvää joulua ja onnellista uutta vuotta!",
     "Bussen är här!": "Bussi on täällä!",
     "Höjs av: skicklig lärare, glada elever, inredning": "Nousee: taitava opettaja, iloiset oppilaat, sisustus",
+    "Bygg en lekplats – eleverna leker på rasten": "Rakenna leikkipaikka välitunneille",
   },
 };

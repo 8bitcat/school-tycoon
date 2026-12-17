@@ -938,5 +938,6 @@ export default {
     "God jul och gott nytt år!": "Veselé Vánoce a šťastný nový rok!",
     "Bussen är här!": "Autobus je tady!",
     "Höjs av: skicklig lärare, glada elever, inredning": "Zvýší: dobrý učitel, veselí žáci, vybavení",
+    "Bygg en lekplats – eleverna leker på rasten": "Postav hřiště – žáci si hrají o přestávce",
   },
 };

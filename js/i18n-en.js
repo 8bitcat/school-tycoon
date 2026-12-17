@@ -905,4 +905,5 @@ export const EN = {
   "God jul och gott nytt år!": "Merry Christmas and a happy New Year!",
   "Bussen är här!": "The bus is here!",
   "Höjs av: skicklig lärare, glada elever, inredning": "Raised by: skilled teacher, happy students, decor",
+  "Bygg en lekplats – eleverna leker på rasten": "Build a playground – students play at break",
 };

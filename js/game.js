@@ -65,6 +65,8 @@ export function makeGame(G) {
     const sick = S.students.find((s) => s.cond && s.cond.diag);
     if ((sick || S.day >= 2) && L.rooms.includes('nurse') && !has('nurse')) return { txt: t('Bygg skolsköterskan'), go: () => openPanel('build') };
     if (has('nurse') && !staffed('nurse')) return { txt: t('Anställ en skolsköterska'), go: () => openPanel('staff', 'nurse') };
+    // efter första rasten (apprapporten 17 dec, m12): eleverna har inget att göra på gården
+    if (S.rastSedd && !sim.yards().length && S.cash >= 150) return { txt: t('Bygg en lekplats – eleverna leker på rasten'), go: () => openPanel('build', 'yard') };
     if (S.day >= 3 && !has('staff')) return { txt: t('Bygg ett personalrum'), go: () => openPanel('build') };
     if (w.litter.size > 3 && !S.staff.some((p) => p.role === 'janitor')) return { txt: t('Anställ en vaktmästare'), go: () => openPanel('staff', 'janitor') };
     // något behövs för en krämpa
@@ -316,6 +318,7 @@ export function makeGame(G) {
   game.draw = (ctx, dt, layers) => {
     sim.update(dt);
     const scen = miljoScen(); if (scen !== st.miljo) { st.miljo = scen; miljo(scen); }
+    if (!S.rastSedd && S.phase === 'day') { const k = periodAt(S.min).kind; if (k === 'break' && S.students.length) st.iRast = true; else if (st.iRast) S.rastSedd = true; }
     if (st.toast) { st.toast.life -= dt; if (st.toast.life <= 0) st.toast = null; }
     for (const m of st.ticker) m.life -= dt;
     st.ticker = st.ticker.filter((m) => m.life > 0);
