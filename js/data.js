@@ -252,7 +252,7 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff'], roles: ['teacher', 'nurse', 'janitor'],
     conds: ['sniffles', 'scrape', 'sugar'],
     intro: 'En liten skola på landet. Bygg ett klassrum, anställ en lärare och ge eleverna sina första A!',
-    goals: [{ t: 'aTerm', n: 3 }, { t: 'rep', n: 50 }, { t: 'aTerm', n: 8 }],
+    goals: [{ t: 'aTerm', n: 2 }, { t: 'rep', n: 50 }, { t: 'aTerm', n: 8 }],
   },
   {
     id: 'strandvik', name: 'Strandviks skola', cash: 14000, size: [26, 16], out: 5, rep: 30,
