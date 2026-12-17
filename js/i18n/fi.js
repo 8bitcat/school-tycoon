@@ -883,5 +883,8 @@ export default {
     "Butik": "Kauppa",
     "Fart": "Nopeus",
     "Ön": "Saari",
+    "Gåva": "Lahja",
+    "Inställn.": "Asetukset",
+    "Ny gåva varje dag": "Uusi lahja joka päivä",
   },
 };

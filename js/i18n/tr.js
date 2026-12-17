@@ -883,5 +883,8 @@ export default {
     "Butik": "Mağaza",
     "Fart": "Hız",
     "Ön": "Ada",
+    "Gåva": "Hediye",
+    "Inställn.": "Ayarlar",
+    "Ny gåva varje dag": "Her gün yeni hediye",
   },
 };

@@ -1,6 +1,6 @@
 // Startskärmen, skolkartan (progressionen) och rutorna ovanpå: paus, inställningar, dagens belöning, butiken,
 // «Fler spel från 8bitcat», skolans egen notisfråga och belöningsrutan. Allt i skolmaterialets formspråk.
-import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box, bar } from './ui.js';
+import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box, bar, isDown } from './ui.js';
 import { t, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, miljo, isMuted, setMuted, isMusicOff, setMusicOff, harMiljo, isMiljoOff, setMiljoOff } from './sound.js';
 import { LEVELS, GOAL_TEXT, WORLDS } from './data.js';
@@ -307,19 +307,26 @@ export function makeStart(G) {
       const bw = pw - 16, x = L0 + 8;
       const has = G.lastLevel() !== null;
       button(c2, x, y, bw, 26, has ? t('Fortsätt') : t('Spela'), () => G.play(), { color: 'green', icon: 'play' }); y += 30;
-      button(c2, x, y, bw, 20, t('Skolor'), () => G.goto('map'), { icon: 'trophy' }); y += 23;
-      button(c2, x, y, bw, 20, t('Tävla'), () => G.menus.show('tavla'), { icon: 'friends', color: 'blue' });
+      button(c2, x, y, bw, 24, t('Skolor'), () => G.goto('map'), { icon: 'trophy' }); y += 27;
+      button(c2, x, y, bw, 24, t('Tävla med kompisar'), () => G.menus.show('tavla'), { icon: 'friends', color: 'blue' });
       if (G.V.state.fragor.length) { c2.fillStyle = C.ink; c2.fillRect(x + bw - 7, y - 1, 7, 7); c2.fillStyle = C.red; c2.fillRect(x + bw - 6, y, 5, 5); }
-      y += 23;
-      const half = (bw - 3) >> 1;
+      y += 28;
+      // fyra knappar med text under (apprapporten 17 dec, u2): hela rutan med texten är träffytan, ≈ 44 pt eller mer
       const gr = giftReady();
-      iconButton(c2, x, y, 22, 'gift', () => G.menus.show('gift'), { dot: gr });
-      iconButton(c2, x + 25, y, 22, 'bag', () => G.menus.show('shop'));
-      iconButton(c2, x + 50, y, 22, 'games', () => G.menus.show('more'));
-      iconButton(c2, x + 75, y, 22, 'gear', () => G.menus.show('settings'));
+      const ib = Math.floor((bw - 9) / 4);
+      [['gift', t('Gåva'), () => G.menus.show('gift'), gr], ['bag', t('Butik'), () => G.menus.show('shop')], ['games', t('Fler spel'), () => G.menus.show('more')], ['gear', t('Inställn.'), () => G.menus.show('settings')]].forEach(([ic, lab, f, dot], i) => {
+        const bx = x + i * (ib + 3), pr = isDown(bx, y, ib, 34) ? 1 : 0;
+        nine(c2, 'btn_yellow' + (pr ? '_down' : ''), bx, y + pr, ib, 24);
+        icon(c2, ic, bx + ((ib - 16) >> 1), y + 4 + pr);
+        if (dot) { c2.fillStyle = C.ink; c2.fillRect(bx + ib - 7, y - 1, 7, 7); c2.fillStyle = C.red; c2.fillRect(bx + ib - 6, y, 5, 5); }
+        text(c2, fit(lab, ib + 2), bx + (ib >> 1), y + 27, { align: 'center', color: C.chalk });
+        ui.hit(bx, y, ib, 34, f);
+      });
+      y += 38;
+      // sviten syns alltid: dagar i rad, eller en påminnelse om att gåvan kommer varje dag
       const sn = gr ? streakNow() : gv.streak;
-      if (sn > 0) { icon(c2, 'fire', x + 101, y + 3); text(c2, String(sn), x + 118, y + 9, { big: true, color: C.gold }); }
-      void half;
+      icon(c2, 'fire', x, y - 4);
+      text(c2, fit(sn > 0 ? t('{0} dagar i rad', sn) : t('Ny gåva varje dag'), bw - 20), x + 18, y + 2, { color: C.gold });
       text(c2, versionText(), L0 + (pw >> 1), H - 16, { align: 'center', color: C.chalk });
       if (APP.vantar) text(c2, t('Version {0} är hämtad – starta om appen', APP.vantar), L0 + (pw >> 1), H - 26, { align: 'center', color: C.gold });
     });

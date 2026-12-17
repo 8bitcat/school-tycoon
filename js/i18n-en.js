@@ -850,4 +850,7 @@ export const EN = {
   "Butik": "Shop",
   "Fart": "Speed",
   "Ön": "Island",
+  "Gåva": "Gift",
+  "Inställn.": "Settings",
+  "Ny gåva varje dag": "New gift every day",
 };

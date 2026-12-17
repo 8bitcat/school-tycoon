@@ -883,5 +883,8 @@ export default {
     "Butik": "Winkel",
     "Fart": "Tempo",
     "Ön": "Eiland",
+    "Gåva": "Cadeau",
+    "Inställn.": "Opties",
+    "Ny gåva varje dag": "Elke dag een cadeau",
   },
 };
