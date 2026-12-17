@@ -94,3 +94,4 @@
 - 2026-12-17 Del 28/46 Eleverna rör sig i bänkarna (a10): under lektionen räcker eleverna upp handen (i sin egen hudfärg), vänder huvudet mot bänkgrannen och rör axlarna när de skriver, var och en i sin egen takt.
 - 2026-12-17 Släppt 1.6.2 (självuppdatering): delarna 10–28 ur apprapporten.
 - 2026-12-17 Del 29/46 Mätning till köpet (p1): nya händelser skoldag_N (varje skoldag i första skolan, upp till 40), butik_fran:<kassa|hud|start|inred|inred_lista|varld|spel>, kop:<produkt>:<pris i USD> och kop_fran:<varifrån> (även erbjudande och appstore). stats8 tar bara namn, så produkt och pris står i namnet. «kop» skickas som förut.
+- 2026-12-17 Del 30/46 Butiken där pengarna tar slut (p2): «Inte tillräckligt med pengar» säger hur mycket som fattas och har knappen «Skolkassan» (öppnar butiken vid Liten skolkassa, mäts som butik_fran:pengar_slut). Gråa Bygg och Anställ visar «Fattas X kr» och ger samma ruta när man trycker.

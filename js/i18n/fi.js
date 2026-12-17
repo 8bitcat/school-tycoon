@@ -947,5 +947,8 @@ export default {
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Arvosanat nousevat taitavien opettajien, iloisten ja terveiden oppilaiden, kirjahyllyjen, karttapallojen ja labran tutkimuksen ansiosta.",
     "Till {0}": "{0}",
     "Stanna kvar": "Jää tänne",
+    "Skolkassan": "Koulun kassa",
+    "Fattas {0} kr": "Puuttuu {0} kr",
+    "Det fattas {0} kr": "Puuttuu {0} kr",
   },
 };

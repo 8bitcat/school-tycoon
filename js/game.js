@@ -133,7 +133,7 @@ export function makeGame(G) {
   function confirmYard() {
     const g = st.ghost;
     if (!g.chk.ok) { play('fel'); return; }
-    if (S.cash < g.chk.cost) { play('fel'); toast(t('Inte tillräckligt med pengar')); return; }
+    if (S.cash < g.chk.cost) { play('fel'); pengarSaknas(g.chk.cost); return; }
     const o = placeYard(w, g.yard, g.x, g.y);
     if (!o) { play('fel'); return; }
     S.cash -= g.chk.cost;
@@ -150,7 +150,7 @@ export function makeGame(G) {
     const g = st.ghost;
     if (g.yard) { confirmYard(); return; }
     if (!g.chk.ok) { play('fel'); return; }
-    if (S.cash < g.chk.cost) { play('fel'); toast(t('Inte tillräckligt med pengar')); return; }
+    if (S.cash < g.chk.cost) { play('fel'); pengarSaknas(g.chk.cost); return; }
     const r = buildRoom(w, g.type, g.x, g.y, g.w, g.h, g.side);
     if (!r) { play('fel'); return; }
     S.cash -= g.chk.cost;
@@ -205,7 +205,7 @@ export function makeGame(G) {
     if (d.iap && !owns(d.iap)) { G.openShop(d.iap, 'inred'); return; }
     if (d.reward && !statueOpen(d.reward)) { openPanel('goals', 'saml'); return; }
     if ((d.iap || d.reward) && [...w.objs.values()].some((o) => o.deco === st.decor)) { toast(t('Finns redan')); play('fel'); return; }
-    if (S.cash < price) { toast(t('Inte tillräckligt med pengar')); play('fel'); return; }
+    if (S.cash < price) { pengarSaknas(price); play('fel'); return; }
     if (d.room && roomAt(w, tx, ty)?.type !== d.room) { toast(t('Bänkar ställs i ett klassrum')); play('fel'); return; }
     const o = placeDecor(w, st.decor, tx, ty);
     if (!o) { play('fel'); st.cursor = { x: tx, y: ty, ok: false, life: 0.6 }; return; }
@@ -296,7 +296,13 @@ export function makeGame(G) {
   game.onResize = () => clampCam();
 
   // ---------- toast ----------
-  function toast(txt, life = 2.6) { st.toast = { txt, life }; }
+  function toast(txt, life = 2.6, knapp = null) { st.toast = { txt, life, knapp }; }
+  // pengarna tar slut (apprapporten 17 dec, p2): hur mycket som fattas och en knapp till skolkassan i butiken
+  function pengarSaknas(kostnad) {
+    const fattas = Math.ceil(kostnad - S.cash);
+    toast(t('Inte tillräckligt med pengar') + (fattas > 0 ? '\n' + t('Det fattas {0} kr', fmt(fattas)) : ''), 4.5, { label: t('Skolkassan'), fn: () => { st.toast = null; G.openShop('kassa1', 'pengar_slut'); } });
+  }
+  game.pengarSaknas = pengarSaknas;
   game.toast = toast;
   sim.hooks.onToast = (txt) => toast(txt, 3.2);
 
@@ -446,9 +452,11 @@ export function makeGame(G) {
     if (st.toast) {
       // under lappen (som är 26 hög sedan 1.6); \n ger en ny rad
       const parts = st.toast.txt.split('\n'), mw = Math.min(W - 60, Math.max(...parts.map((p) => tw(p, true))) + 16);
-      const lines = parts.flatMap((p) => wrap(p, mw - 12, true)).slice(0, 3), th = 8 + lines.length * 10, ty = HUD_TOP + 30;
-      chalkPanel(c, (W - mw) >> 1, ty, mw, th);
+      const kn = st.toast.knapp, mw2 = kn ? Math.max(mw, 120) : mw;
+      const lines = parts.flatMap((p) => wrap(p, mw2 - 12, true)).slice(0, 3), th = 8 + lines.length * 10 + (kn ? 28 : 0), ty = HUD_TOP + 30;
+      chalkPanel(c, (W - mw2) >> 1, ty, mw2, th);
       lines.forEach((l, i) => text(c, l, W >> 1, ty + 6 + i * 10, { big: true, align: 'center', color: C.chalk }));
+      if (kn) { button(c, (W >> 1) - 55, ty + th - 28, 110, 24, kn.label, kn.fn, { color: 'yellow', icon: 'coin', big: true }); game.rects.kassaKnapp = [(W >> 1) - 55, ty + th - 28, 110, 24]; }
     }
     const modal = st.report || st.star || sim.events?.card || null;
     if (modal) { modal.popT ||= performance.now(); }
@@ -544,7 +552,7 @@ export function makeGame(G) {
     text(c, fit(msg, mw - 10, true), W >> 1, HUD_TOP + 8, { big: true, align: 'center', color: ok ? C.chalk : '#ff9a8a' });
     { const hs = g.yard ? t('Dra lekplatsen dit du vill ha den.') : t('Dra rummet. Dra i hörnet för storlek. Vrid flyttar dörren.'), hw = tw(hs) + 10; c.fillStyle = '#2b1d2ecc'; c.fillRect((W - hw) >> 1, HUD_TOP + 21, hw, 11); text(c, hs, W >> 1, HUD_TOP + 24, { align: 'center', color: C.white }); }
     const bx0 = g.yard ? (W >> 1) - 92 : (W >> 1) - 138;
-    button(c, bx0, y, 88, BAR_H, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost });
+    button(c, bx0, y, 88, BAR_H, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost, sub: ok && S.cash < cost ? t('Fattas {0} kr', fmt(cost - S.cash)) : null, onDisabled: ok && S.cash < cost ? () => pengarSaknas(cost) : null });
     game.rects.buildok = [bx0, y, 88, BAR_H];
     if (!g.yard) button(c, bx0 + 92, y, 88, BAR_H, t('Vrid'), turnGhost, { color: 'blue', sound: false });
     button(c, bx0 + (g.yard ? 96 : 184), y, 88, BAR_H, t('Avbryt'), () => { st.mode = null; st.ghost = null; }, { color: 'red', icon: 'close' });
@@ -682,7 +690,7 @@ export function makeGame(G) {
       text(c, t(OUT_NAME[o.key]), inner.x, inner.y, { big: true });
       para(c, t('Ta bort den för att få plats på skolgården.'), inner.x, inner.y + 11, inner.w, { color: C.ink2 });
       button(c, inner.x, inner.y + inner.h - 16, inner.w, 16, t('Ta bort (50 kr)'), () => {
-        if (S.cash < 50) { play('fel'); toast(t('Inte tillräckligt med pengar')); return; }
+        if (S.cash < 50) { play('fel'); pengarSaknas(50); return; }
         removeObj(w, o); S.cash -= 50; play('riv'); st.sel = null; sim.afterBuild(); G.persist();
       }, { color: 'red', sound: false });
     } else if (s.kind === 'obj') {
@@ -863,9 +871,9 @@ export function makeGame(G) {
         const blocked = R.unique && S.staff.some((q) => q.role === role);
         button(c, r.x + r.w - 70, y + 1, 68, 22, blocked ? t('Har redan') : t('Anställ'), () => {
           const res = sim.hire(p);
-          if (res === 'cash') { play('fel'); toast(t('Inte tillräckligt med pengar')); }
+          if (res === 'cash') { play('fel'); pengarSaknas(cost); }
           else if (res === 'ok') { toast(t('{0} är anställd!', p.name.split(' ')[0])); G.persist(); }
-        }, { color: 'green', disabled: blocked || S.cash < cost, sub: blocked ? null : fmt(cost) + ' kr', big: false, sound: false });
+        }, { color: 'green', disabled: blocked || S.cash < cost, sub: blocked ? null : S.cash < cost ? t('Fattas {0} kr', fmt(cost - S.cash)) : fmt(cost) + ' kr', big: false, sound: false, onDisabled: !blocked && S.cash < cost ? () => pengarSaknas(cost) : null });
         if (!game.rects['hire:' + role]) game.rects['hire:' + role] = [r.x + r.w - 70, y + 1, 68, 22];
       } else {
         const rm = w.rooms.get(p.room);

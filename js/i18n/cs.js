@@ -947,5 +947,8 @@ export default {
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Známky zvednou dobří učitelé, veselí a zdraví žáci, knihovny, glóby a výzkum v laboratoři.",
     "Till {0}": "Do: {0}",
     "Stanna kvar": "Zůstat",
+    "Skolkassan": "Pokladna",
+    "Fattas {0} kr": "Chybí {0} kr",
+    "Det fattas {0} kr": "Chybí {0} kr",
   },
 };

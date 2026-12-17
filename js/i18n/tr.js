@@ -947,5 +947,8 @@ export default {
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Notları iyi öğretmenler, mutlu ve sağlıklı öğrenciler, kitaplıklar, küreler ve laboratuvar araştırması yükseltir.",
     "Till {0}": "{0}",
     "Stanna kvar": "Burada kal",
+    "Skolkassan": "Okul kasası",
+    "Fattas {0} kr": "{0} kr eksik",
+    "Det fattas {0} kr": "{0} kr eksik",
   },
 };

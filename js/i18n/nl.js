@@ -947,5 +947,8 @@ export default {
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Cijfers stijgen door goede leraren, blije en gezonde leerlingen, boekenkasten, globes en onderzoek in het lab.",
     "Till {0}": "Naar {0}",
     "Stanna kvar": "Blijven",
+    "Skolkassan": "Schoolkas",
+    "Fattas {0} kr": "Nog {0} kr",
+    "Det fattas {0} kr": "Je komt {0} kr tekort",
   },
 };

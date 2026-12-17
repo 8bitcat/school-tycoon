@@ -947,5 +947,8 @@ export default {
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Karaktererne stiger med dygtige lærere, glade og raske elever, reoler og globusser og forskning i laboratoriet.",
     "Till {0}": "Til {0}",
     "Stanna kvar": "Bliv her",
+    "Skolkassan": "Skolekassen",
+    "Fattas {0} kr": "Mangler {0} kr",
+    "Det fattas {0} kr": "Der mangler {0} kr",
   },
 };

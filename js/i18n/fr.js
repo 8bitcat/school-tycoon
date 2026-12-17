@@ -947,5 +947,8 @@ export default {
     "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Les notes montent avec de bons profs, des élèves heureux et en bonne santé, des étagères, des globes et la recherche du labo.",
     "Till {0}": "Vers {0}",
     "Stanna kvar": "Rester",
+    "Skolkassan": "Caisse",
+    "Fattas {0} kr": "Manque {0} kr",
+    "Det fattas {0} kr": "Il manque {0} kr",
   },
 };
