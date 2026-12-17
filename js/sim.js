@@ -1,7 +1,7 @@
 // Simuleringen: klockan, eleverna, personalen, krämporna, forskningen, ekonomin, terminer och mål.
 // Allt som sparas ligger i S (sparfilen). Figurernas positioner (agents) räknas fram igen vid start.
 import {
-  DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, AMNEN, erfBonus, FIRST, LAST, STUDENT_SPRITES, applyStage,
+  DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, AMNEN, erfBonus, UTFLYKT_MAL, utflyktPris, FIRST, LAST, STUDENT_SPRITES, applyStage,
   CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD, VISIT, PETS,
 } from './data.js';
 import { makeLife } from './life.js';
@@ -689,6 +689,20 @@ export function makeSim(S, hooks = {}) {
   sim.setResearch = (id) => { if (S.research.cur !== id) { S.research.cur = id; S.research.pts = 0; } };
 
   // ---------- dagar och terminer ----------
+  // ---------- utflykter (s8) ----------
+  // S.utfl = [{ room, day, mal, term }]: klassen är borta dagen day och får kunskap och trivsel på kvällen
+  sim.utflyktFor = (roomId) => (S.utfl || []).find((u) => u.room === roomId && u.term === S.term);
+  sim.utflyktPris = (roomId) => utflyktPris(S.students.filter((q) => q.cls === roomId).length, S.level);
+  sim.bokaUtflykt = (roomId) => {
+    if (sim.utflyktFor(roomId)) return null;
+    const pris = sim.utflyktPris(roomId);
+    if (S.cash < pris) return null;
+    S.cash -= pris;
+    const u = { room: roomId, day: S.phase === 'day' ? S.day + 1 : S.day, mal: pick(UTFLYKT_MAL), term: S.term };
+    (S.utfl ||= []).push(u);
+    S.utfl = S.utfl.filter((x) => x.term >= S.term - 1);
+    return u;
+  };
   function startDay() {
     S.phase = 'day'; sim.night = 0; S.min = DAY_START; lastPeriod = null;
     for (const st of S.students) { st.left = false; st.ate = false; st.full = false; }
@@ -708,6 +722,13 @@ export function makeSim(S, hooks = {}) {
       }
       const p = 0.045 * (1.35 - st.happy / 100) * (1 - prev) * (1 + Math.min(0.5, litterN / n));
       if (rnd() < p) giveCondition(st);
+    }
+    // utflykt i dag: klassen åker iväg (borta hela dagen, tillbaka i morgon)
+    for (const u of S.utfl || []) if (u.day === S.day && !u.klar) {
+      const kl = S.students.filter((q) => q.cls === u.room);
+      for (const q of kl) { q.absent = 1; q.cond = null; }
+      const tch = S.staff.find((p) => p.room === u.room);
+      say(sim.T('{0}s klass åker på utflykt till {1} i dag!', tch ? tch.name.split(' ')[0] : sim.T('Klassen'), sim.T(u.mal)), 'good');
     }
     // andra dagen får någon alltid snuva (så att spelaren lär sig skolsköterskan)
     if (S.day === 2 && !S.students.some((s) => s.cond) && S.students.length) giveCondition(pick(S.students), 'sniffles');
@@ -741,6 +762,12 @@ export function makeSim(S, hooks = {}) {
     const principal = S.staff.find((p) => p.role === 'principal');
     if (principal && roomsOf(w, 'principal').length) S.rep = clamp(S.rep + 0.08 * principal.skill, 0, 100);
     if (roomsOf(w, 'observatory').length) S.rep = clamp(S.rep + 0.12, 0, 100);   // Observatoriet: skolan syns i tidningen
+    for (const u of S.utfl || []) if (u.day === S.day && !u.klar) {
+      u.klar = true;
+      for (const q of S.students.filter((x) => x.cls === u.room)) { q.know = Math.min(100, q.know + 6); q.happy = Math.min(100, q.happy + 20); q.glad = 3; }   // glad: +trivsel i tre dagar
+      say(sim.T('Klassen kom hem från {0}: mer kunskap och gladare elever!', sim.T(u.mal)), 'good');
+      st8('utflykt_klar');
+    }
     const summary = { day: S.day, income, salaries, students: present, avgHappy };
     S.lastDay = summary;
     if (S.level === 0 && summary.day <= 40) st8('skoldag_' + summary.day);   // en händelse per skoldag i första skolan (apprapporten p1)
@@ -768,6 +795,7 @@ export function makeSim(S, hooks = {}) {
       if (t) target += (fx(t, 'happy')) * 100;
       if (st.cond) target -= 12;
       target += Math.min(6, (st.friends?.length || 0) * 2) - (st.foe ? 3 : 0);   // kompisar gör skolan roligare
+      if (st.glad > 0) { target += 25; st.glad--; }   // nyss hemma från en utflykt
       st.happy = clamp(st.happy + (target - st.happy) * 0.35, 0, 100);
     }
   }

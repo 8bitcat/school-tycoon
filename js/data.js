@@ -178,6 +178,9 @@ export const AMNEN = [
 export const ERF_STEG = (erf) => (erf >= 4 ? 'Veteran' : erf >= 2 ? 'Erfaren' : 'Ny');
 export const erfBonus = (erf) => Math.min(0.09, (erf || 0) * 0.015);   // på lärande, fart och forskning
 export const kursPris = (skill, level) => Math.round(500 * skill * (1 + level * 0.3) / 50) * 50;
+// utflykter (apprapporten 17 dec, s8): en klass är borta en skoldag och kommer tillbaka gladare och klokare
+export const UTFLYKT_MAL = ['Museet', 'Djurparken', 'Vetenskapscentret', 'Skogen', 'Slottet', 'Planetariet'];
+export const utflyktPris = (n, level) => Math.max(200, Math.round(n * 40 * (1 + level * 0.3) / 50) * 50);
 export const FIRST = ['Alva', 'Bo', 'Cecilia', 'David', 'Elin', 'Farid', 'Greta', 'Hugo', 'Ines', 'Jonas', 'Karin', 'Leo', 'Maja', 'Nils', 'Olivia', 'Per', 'Rut', 'Sami', 'Tove', 'Ulf', 'Vera', 'Yusuf', 'Åsa', 'Ebba', 'Anton', 'Linnea', 'Omar', 'Signe', 'Viktor', 'Wilma', 'Amir', 'Klara', 'Theo', 'Nora', 'Emil', 'Saga', 'Ali', 'Freja', 'Milo', 'Stina'];
 export const LAST = ['Ek', 'Lind', 'Berg', 'Strand', 'Holm', 'Dahl', 'Sjö', 'Ström', 'Lund', 'Björk', 'Nord', 'Ås', 'Vik', 'Hed', 'Mark', 'Kvist', 'Falk', 'Gran', 'Rönn', 'Alm'];
 export const STUDENT_SPRITES = ['student_01', 'student_02', 'student_03', 'student_04', 'student_05', 'student_06', 'student_07', 'student_08', 'student_09', 'student_10', 'student_11', 'student_12'];

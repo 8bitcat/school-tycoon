@@ -670,7 +670,7 @@ export function makeGame(G) {
     } else if (s.kind === 'room') {
       const r = w.rooms.get(s.id); if (!r) { st.sel = null; return; }
       const def = ROOMS[r.type];
-      const inner = paperPanel(c, x, y, w0, 114, null, () => { st.sel = null; });
+      const inner = paperPanel(c, x, y, w0, r.type === 'class' ? 134 : 114, null, () => { st.sel = null; });
       icon(c, def.icon, inner.x, inner.y - 3);
       text(c, t(def.name), inner.x + 18, inner.y, { big: true });
       let yy = inner.y + 14;
@@ -686,6 +686,18 @@ export function makeGame(G) {
         if (nu) text(c, t('{0} bråkiga', nu), inner.x + inner.w, yy, { align: 'right', color: C.red });
         yy += 8; bar(c, inner.x, yy, inner.w, Math.min(1, lr / 1.6), lr >= 1 ? C.green2 : lr >= 0.7 ? C.gold : C.red, 5); yy += 8;
         para(c, t('Höjs av: skicklig lärare, glada elever, inredning'), inner.x, yy, inner.w, { color: C.ink2 }); yy += 18;
+        // utflykt (apprapporten 17 dec, s8): en per klass och termin
+        const u = sim.utflyktFor(r.id), by = inner.y + inner.h - 53;
+        if (u) text(c, fit(u.klar ? t('Utflykt gjord: {0}', t(u.mal)) : u.day === S.day && S.phase === 'day' ? t('På utflykt i dag: {0}', t(u.mal)) : t('Utflykt till {0} nästa skoldag', t(u.mal)), inner.w), inner.x, by + 5, { color: C.green });
+        else if (n) {
+          const pris = sim.utflyktPris(r.id);
+          button(c, inner.x, by, inner.w, 16, t('Utflykt: {0} kr', fmt(pris)), () => {
+            const b = sim.bokaUtflykt(r.id); if (!b) return;
+            play('buy'); G.persist(); G.st8('utflykt');
+            toast(t('Klassen åker till {0} nästa skoldag och kommer tillbaka gladare och klokare.', t(b.mal)), 3.5);
+          }, { color: 'green', big: false, icon: 'island', disabled: S.cash < pris, onDisabled: () => pengarSaknas(pris) });
+          game.rects.utflykt = [inner.x, by, inner.w, 16];
+        }
       }
       if (['nurse', 'principal', 'counsel', 'psych'].includes(r.type)) { text(c, t('I kö: {0}', sim.queueLen(r)), inner.x, yy); yy += 9; }
       if (r.type !== 'class') para(c, t(def.desc), inner.x, yy, inner.w, { color: C.ink2 });
