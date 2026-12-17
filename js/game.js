@@ -11,6 +11,7 @@ import { objImg, charImg, emoteImg, yardImg, iconImg, cellH } from './assets.js'
 import { SETS, SET_ORDER, PETS, PET_ORDER, PET_HOW, WORLDS } from './data.js';
 import { meta, saveMeta, isNew, seen, setProgress, setComplete, collect, statueOpen, petOwned, totals, PREST, STEG, prestLage, prestHamta, prestAttHamta } from './meta.js';
 import { rektorUppdrag, rektorAttHamta, hamtaRektor } from './uppdrag.js';
+import { YRKEN, ALUMNI_KR, alumniAntal, alumniAttHamta, nyaAlumner } from './alumni.js';
 import { gcState, gcShow } from './gamecenter.js';
 import { eventActive, giftOpen } from './handelse.js';
 
@@ -315,6 +316,7 @@ export function makeGame(G) {
     const s1 = t('Dag {0}: +{1} kr skolpeng, -{2} kr löner', sum.day, fmt(sum.income), fmt(sum.salaries));
     toast(report || !S.students.length ? s1 : s1 + '\n' + (!vantar ? t('Betyg om {0} dagar: A ger 400 kr, B 200 kr', Math.max(1, kvar)) : kvar <= 1 ? t('Betyg i morgon: ca {0} kr i bonus', fmt(vantar)) : t('Betyg om {0} dagar: ca {1} kr i bonus', kvar, fmt(vantar))), report ? 3.5 : 4.8);
     play('coin');
+    if (report && !S.fritt && report.alumner?.length) { report.nyaAlum = nyaAlumner(report.alumner, S.level); S.rep = Math.min(100, S.rep + report.nyaAlum.length); if (report.nyaAlum.length) G.st8('alumn_' + alumniAntal()); }
     if (report) { st.report = report; st.panel = null; st.mode = null; if (report.elever?.length) { report.cer = true; play('fanfare'); } else play('report'); if (!meta.forstaBetyg) { meta.forstaBetyg = Date.now(); saveMeta(); } if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
     G.dayDone?.({ profit: sum.income - sum.salaries });
     G.persist();
@@ -941,7 +943,7 @@ export function makeGame(G) {
   }
   function panelGoals(c, r0) {
     // flikar: Mål · Prestationer · Samlingar (1.4)
-    const tabs = [[null, t('Mål'), 'trophy'], ['rektor', t('Uppdrag'), 'calendar'], ['prest', t('Prestationer'), 'medal'], ['saml', t('Samlingar'), 'album']];
+    const tabs = [[null, t('Mål'), 'trophy'], ['rektor', t('Uppdrag'), 'calendar'], ['prest', t('Prestationer'), 'medal'], ['saml', t('Samlingar'), 'album'], ['alumni', t('Alumner'), 'student']];
     const tabW = Math.floor((r0.w + 8) / tabs.length) - 2;
     if (!st.T || sim.t - st.Tt > 2) { st.T = totals(G); st.Tt = sim.t; }
     tabs.forEach(([id, label, ic], i) => {
@@ -950,7 +952,7 @@ export function makeGame(G) {
       icon(c, ic, x + 2, r0.y);
       const ny = id && isNew('tab_' + id);
       text(c, fit(label, tabW - (ny ? 42 : 22)), x + 19, r0.y + 5, { color: C.ink });
-      const dot = id === 'prest' ? prestAttHamta(st.T) > 0 : id === 'saml' ? SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) : id === 'rektor' ? rektorAttHamta(S, rektorLage()) > 0 : false;
+      const dot = id === 'prest' ? prestAttHamta(st.T) > 0 : id === 'saml' ? SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) : id === 'rektor' ? rektorAttHamta(S, rektorLage()) > 0 : id === 'alumni' ? alumniAttHamta() : false;
       if (dot) { c.fillStyle = C.ink; c.fillRect(x + tabW - 7, r0.y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + tabW - 6, r0.y, 5, 5); }
       if (ny) nyBadge(c, x + tabW - (dot ? 28 : 20), r0.y + 4);
       ui.hit(x, r0.y, tabW, 16, () => { st.tab = id; ui.resetScroll('goals'); if (id) seen('tab_' + id); });
@@ -959,6 +961,7 @@ export function makeGame(G) {
     if (st.tab === 'prest') { panelPrest(c, r); return; }
     if (st.tab === 'rektor') { panelRektor(c, r); return; }
     if (st.tab === 'saml') { panelSaml(c, r); return; }
+    if (st.tab === 'alumni') { panelAlumni(c, r); return; }
     if (S.fritt) { icon(c, 'hammer', r.x, r.y + 2); para(c, t('Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.'), r.x + 20, r.y + 4, r.w - 20, { big: true, color: C.ink2 }); return; }
     para(c, t(L.intro), r.x, r.y + 2, r.w, { color: C.ink2 });
     let y = r.y + 26;
@@ -1032,6 +1035,38 @@ export function makeGame(G) {
     if (gc) button(c, r.x, r.y + r.h - 20, 130, 20, t('Game Center'), () => gcShow('dashboard'), { color: 'blue', icon: 'trophy' });
   }
   // ---- samlingarna och skoldjuren (E3) ----
+  // alumniväggen: 20 porträtt i guldram på en träpanel, tryck på ett för namn och yrke
+  function panelAlumni(c, r) {
+    const n = alumniAntal(), kol = 10, fw = Math.min(32, Math.floor((r.w - 8) / kol) - 2), fh = 36;
+    text(c, t('Alumniväggen'), r.x, r.y + 2, { big: true, color: C.ink });
+    text(c, `${n}/${YRKEN.length}`, r.x + 6 + tw(t('Alumniväggen'), true), r.y + 2, { big: true, color: C.ink2 });
+    text(c, fit(t('Elever som slutar med A kommer tillbaka som vuxna med ett yrke.'), r.w), r.x, r.y + 14, { color: C.ink2 });
+    const wx = r.x, wy = r.y + 24, ww = kol * (fw + 2) + 6, wh = 2 * (fh + 3) + 6;
+    c.fillStyle = '#2a1c1e'; c.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
+    c.fillStyle = '#8a5a34'; c.fillRect(wx, wy, ww, wh);
+    c.fillStyle = '#a06a3e'; for (let y = wy + 2; y < wy + wh; y += 6) c.fillRect(wx, y, ww, 2);
+    YRKEN.forEach((y, i) => {
+      const x = wx + 4 + (i % kol) * (fw + 2), yy = wy + 4 + Math.floor(i / kol) * (fh + 3), a = meta.alumni?.[y.id];
+      c.fillStyle = a ? '#e8c547' : '#5a3a24'; c.fillRect(x, yy, fw, fh);
+      c.fillStyle = a ? '#b8902a' : '#4a2e1c'; c.fillRect(x + 1, yy + fh - 2, fw - 2, 1);
+      c.fillStyle = a ? '#cfe6f0' : '#3a2416'; c.fillRect(x + 2, yy + 2, fw - 4, fh - 4);
+      if (a) {
+        const im = charImg(y.sprite); if (im) { const CH = cellH(y.sprite); c.drawImage(im, 0, 0, 16, CH, x + ((fw - 16) >> 1), yy + fh - 3 - CH, 16, CH); }
+        icon(c, y.icon, x + fw - 10, yy + 2, 8);
+      } else text(c, '?', x + (fw >> 1), yy + (fh >> 1) - 3, { big: true, align: 'center', color: '#8a6a4a' });
+      ui.hit(x, yy, fw, fh, () => toast(a ? t('{0} blev {1} ({2})', a.n, t(y.namn), t(LEVELS[a.l]?.name || '')) : t('Ett yrke till att samla: ge fler elever A!'), 3));
+    });
+    // belöningen på rubrikraden (panelen har ingen plats under väggen)
+    const by = r.y - 2;
+    if (meta.alumniKlar) text(c, t('Belöning hämtad: {0} kr', fmt(ALUMNI_KR)), r.x + r.w, by + 4, { color: C.green, align: 'right' });
+    else if (alumniAttHamta()) button(c, r.x + r.w - 130, by, 130, 15, t('Hämta: {0} kr', fmt(ALUMNI_KR)), () => {
+      meta.alumniKlar = true; saveMeta(); S.cash += ALUMNI_KR; S.rep = Math.min(100, S.rep + 3); play('star'); G.persist(); G.happy?.('alumni');
+      G.menus.show('reward', { title: t('Alumniväggen är komplett!'), lines: [t('+{0} kr', fmt(ALUMNI_KR))], icon: 'student' });
+      G.st8('alumni_klar');
+    }, { color: 'green', big: false, sound: false });
+    else text(c, t('Alla {0}: {1} kr', YRKEN.length, fmt(ALUMNI_KR)), r.x + r.w, by + 4, { color: C.ink2, align: 'right' });
+  }
+
   function panelSaml(c, r) {
     const rowH = 44;
     list(c, 'goals', r, rowH, SET_ORDER.length, (i, y) => {
@@ -1195,6 +1230,7 @@ export function makeGame(G) {
     if (best && best.teacher) { text(c, t('Bästa klassen: {0} ({1} A)', best.teacher, best.grades.A), r.x, y, { color: C.ink2 }); y += 9; }
     if (best && best.top) { text(c, t('Terminens stjärnelev: {0}', best.top), r.x, y, { color: C.ink2 }); y += 9; }
     text(c, t('Rekord: {0} A på en termin', S.stats.aBest), r.x, y, { color: C.ink2 }); y += 11;
+    if (rep.nyaAlum?.length) { const a = rep.nyaAlum[0]; text(c, fit(t('{0} slutade med A och blev {1}! Alumniväggen {2}/20', a.n, t(a.yrke.namn), alumniAntal()), r.w), r.x, y, { color: C.green }); y += 10; }
     // nästa steg (apprapporten 17 dec, p4): vad som fattas till nästa stjärna och ett förslag
     const gi = S.fritt ? -1 : L.goals.findIndex((g, i) => !S.stars[i]), mal = gi >= 0 ? L.goals[gi] : null;
     if (mal && y < r.y + r.h - 40) {

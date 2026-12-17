@@ -792,7 +792,12 @@ export function makeSim(S, hooks = {}) {
     S.stats.terms.push({ term: S.term, count, bonus, tid: Date.now() });   // tid: veckoligan räknar terminer klara den här veckan
     if (S.term === 1) st8('termin1_klar');
     // ny termin: en del elever slutar, alla börjar om på ny kurs
-    S.students = S.students.filter(() => rnd() > 0.2);
+    const kvar = [], slutar = [];
+    for (const st of S.students) (rnd() > 0.2 ? kvar : slutar).push(st);
+    // alumnerna (apprapporten 17 dec, s6): de som slutar med A; gick ingen A-elev ut tar den bästa A-eleven examen ibland
+    if (!slutar.some((s) => s.last === 'A') && count.A > 0 && rnd() < 0.5) { const b = kvar.filter((s) => s.last === 'A').sort((a, b) => b.know - a.know)[0]; if (b) { kvar.splice(kvar.indexOf(b), 1); slutar.push(b); } }
+    rep.alumner = slutar.filter((s) => s.last === 'A').map((s) => s.name);
+    S.students = kvar;
     for (const st of S.students) { st.know = st.know * 0.25; st.k0 = st.know; st.p0 = 0; st.cond = null; st.absent = 0; }
     S.term++; S.termDay = 1;
     checkGoals();
