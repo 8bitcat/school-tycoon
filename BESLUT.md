@@ -90,3 +90,4 @@
 - 2026-12-17 Del 24/46 Snackautomaten (a24): «+10 kr» står i stor guldtext ovanför automaten, och köp som kommer medan summan syns slås ihop («+20 kr», «+30 kr») i stället för många små texter.
 - 2026-12-17 Del 25/46 Kön hos skolsköterskan (a25): eleverna i kön trampar på stället och har en liten klocka, behandlingen visar en mätare, och en misslyckad behandling ger ett litet regnmoln.
 - 2026-12-17 Del 26/46 Rummet byggs fram (a8): i 1 s efter bygget står en byggställning med presenning som dras undan nerifrån och upp, med dammoln. Kostnaden visas i större text, och personalrutan öppnas först när bygget är klart (1,2 s).
+- 2026-12-17 Del 27/46 Skräp och vaktmästare (a9): skräpet ritas större med kontur och skugga (papper, godispapper, bananskal vid mycket skräp). Vaktmästaren bär en kvast och sopar fram och tillbaka med dammkorn där skräpet ligger.

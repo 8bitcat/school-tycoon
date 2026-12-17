@@ -35,8 +35,13 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   for (const [k, v] of w.litter) {
     const x = k % w.W, y = (k / w.W) | 0;
     if (x < x0 || x > x1 || y < y0 || y > y1) continue;
-    ctx.fillStyle = '#fbf7ef'; ctx.fillRect(x * T + 4, y * T + 9, 3, 2); ctx.fillStyle = '#d9493d'; ctx.fillRect(x * T + 9, y * T + 6, 2, 3);
-    if (v > 0.6) { ctx.fillStyle = '#ffd95c'; ctx.fillRect(x * T + 6, y * T + 12, 3, 2); }
+    // synligt skräp med skugga och kontur (apprapporten 17 dec, a9): ett skrynklat papper, en röd godispapper och vid mycket skräp ett bananskal
+    const X = x * T, Y = y * T, sk = (px, py, wv, hv) => { ctx.fillStyle = 'rgba(43,29,46,0.28)'; ctx.fillRect(px, py + hv, wv + 1, 1); };
+    const lapp = (px, py, wv, hv, ljus, mork) => { sk(px, py, wv, hv); ctx.fillStyle = '#5b4a43'; ctx.fillRect(px - 1, py, wv + 2, hv); ctx.fillRect(px, py - 1, wv, hv + 2); ctx.fillStyle = ljus; ctx.fillRect(px, py, wv, hv); ctx.fillStyle = mork; ctx.fillRect(px + 1, py + hv - 1, wv - 1, 1); };
+    const vr = k % 3;
+    lapp(X + 3 + vr, Y + 8, 4, 3, '#fff8ec', '#d8cdb8');
+    lapp(X + 10 - vr, Y + 5 + vr, 3, 2, '#e8584a', '#a8352c');
+    if (v > 0.6) lapp(X + 6, Y + 12, 4, 2, '#ffd95c', '#c99a2e');
   }
   // skolgårdens planer och kritmålningar
   sim.life?.ground(ctx);
@@ -143,6 +148,23 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   if (dark > 0) { ctx.fillStyle = `rgba(20,16,40,${dark.toFixed(3)})`; ctx.fillRect(cam.x, cam.y, view.w + T, view.h + T); }
 }
 
+// vaktmästaren bär en kvast och sopar där skräpet ligger (apprapporten 17 dec, a9)
+function ritaKvast(ctx, a, x, y, CH, face, moving, t) {
+  const fot = y + CH - 1, sopar = !moving && a.cleaning != null;
+  const v = face === 'left' ? -1 : 1;
+  let hx, hy, bx;   // skaftets topp (handen) och borstens mitt vid golvet
+  if (sopar) { const s = Math.round(Math.sin(t * 9) * 3); hx = x + 8 + v * 4; hy = fot - 18; bx = x + 8 + v * 12 + s; }
+  else { hx = x + (v > 0 ? 15 : 0); hy = fot - 21; bx = hx + v * (moving ? 2 : 1); }
+  const by = fot - 2, n = Math.max(Math.abs(bx - hx), by - hy);
+  for (let i = 0; i <= n; i++) {   // skaftet: mörk kontur runt en brun linje
+    const px = Math.round(hx + (bx - hx) * i / n), py = Math.round(hy + (by - 3 - hy) * i / n);
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(px - 1, py, 3, 1); ctx.fillStyle = '#b8774f'; ctx.fillRect(px, py, 1, 1);
+  }
+  ctx.fillStyle = '#2a1c1e'; ctx.fillRect(bx - 3, by - 3, 7, 5);
+  ctx.fillStyle = '#ffd95c'; ctx.fillRect(bx - 2, by - 2, 5, 3); ctx.fillStyle = '#e0a63a'; ctx.fillRect(bx - 2, by, 5, 1);
+  if (sopar && Math.floor(t * 6) % 2) { ctx.fillStyle = '#e2d6c0'; ctx.fillRect(bx + v * 4, by - 1, 2, 2); ctx.fillRect(bx + v * 6, by - 3, 1, 1); }   // dammet yr
+}
+
 // rummet byggs fram (apprapporten 17 dec, a8): en presenning dras ner nerifrån och upp bakom en byggställning, med dammoln i 1 s
 function ritaBygge(ctx, sim) {
   const nu = performance.now();
@@ -247,6 +269,7 @@ function drawAgent(ctx, a, sim, opt) {
     ctx.fillStyle = a.kind === 's' ? '#5fa8e0' : '#d9493d'; ctx.fillRect(x + 5, y + 12, 6, 10);
     ctx.fillStyle = '#f6c9a3'; ctx.fillRect(x + 5, y + 5, 6, 6);
   }
+  if (a.kind === 'p' && p.role === 'janitor') ritaKvast(ctx, a, x, y, CH, face, moving, sim.t);
   // föreläsningssalen: stolsryggarna ritas över den som sitter (Fables lecture_row_back)
   if (a.spot?.rowX != null && pose === 'sit' && !moving && !a.path) {
     const bk = objImg('lecture_row_back', 0);
