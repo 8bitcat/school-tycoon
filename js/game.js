@@ -204,7 +204,7 @@ export function makeGame(G) {
     const price = d.iap || d.reward ? 0 : d.price;
     if (d.iap && !owns(d.iap)) { G.openShop(d.iap, 'inred'); return; }
     if (d.reward && !statueOpen(d.reward)) { openPanel('goals', 'saml'); return; }
-    if ((d.iap || d.reward) && [...w.objs.values()].some((o) => o.deco === st.decor)) { toast(t('Finns redan')); play('fel'); return; }
+    if ((d.iap || d.reward) && !d.flera && [...w.objs.values()].some((o) => o.deco === st.decor)) { toast(t('Finns redan')); play('fel'); return; }
     if (S.cash < price) { pengarSaknas(price); play('fel'); return; }
     if (d.room && roomAt(w, tx, ty)?.type !== d.room) { toast(t('Bänkar ställs i ett klassrum')); play('fel'); return; }
     const o = placeDecor(w, st.decor, tx, ty);

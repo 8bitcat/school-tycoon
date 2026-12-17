@@ -786,6 +786,51 @@ def shell_bed():
     return c
 
 
+# =============== LYXPAKETET (köpet lyx, apprapporten 17 dec p8) ===============
+@obj(32, 24, 2, 1)
+def lyx_bank():
+    """Regnbagsbank: ryggstod med sex fargade ribbor bakom en sits i ljust tra."""
+    c = C(32, 24)
+    ramp = [(R1, R2), (O1, OD), (Y1, Y2), (G2, G3), (B2, B3), (PU1, PU2)]
+    for i, (lj, mo) in enumerate(ramp):                       # ribborna, 4 px breda
+        x0 = 3 + i * 4 + (1 if i >= 3 else 0)
+        c.rect(x0, 3, x0 + 3, 12, lj); c.vl(x0 + 3, 4, 12, mo); c.hl(x0, x0 + 3, 3, YH if lj == Y1 else lj)
+        c.px(x0, 4, W1)
+    c.rect(2, 2, 29, 2, T3); c.rect(2, 13, 29, 13, T3)       # ramen runt ryggstodet
+    c.vl(2, 2, 13, T3); c.vl(29, 2, 13, T4)
+    c.rect(1, 14, 30, 17, FL1); c.hl(1, 30, 14, CREAM); c.hl(1, 30, 17, T2)   # sitsen
+    for x in (8, 16, 24):
+        c.vl(x, 15, 16, T1)
+    c.rect(3, 18, 5, 22, T3); c.rect(26, 18, 28, 22, T3); c.vl(5, 18, 22, T4); c.vl(28, 18, 22, T4)   # benen
+    c.rect(14, 18, 17, 19, T4)
+    c.outline()
+    glint(c, 5, 5)
+    return c
+
+
+@obj(32, 32, 2, 2)
+def lyx_fontan():
+    """Marmorfontan: rund bassang med vatten, pelare och en liten skal med en strale som faller tillbaka."""
+    c = C(32, 32)
+    c.ell(1, 17, 30, 30, W3)                                  # bassangens kant
+    c.ell(1, 16, 30, 28, W2)
+    c.ell(2, 16, 29, 26, W1)
+    c.ell(4, 18, 27, 25, B2)                                  # vattnet
+    c.ell(5, 18, 26, 23, B1)
+    c.pts([(8, 20), (9, 20), (20, 21), (21, 21), (14, 23), (15, 23)], W1)   # krusningar
+    c.hl(3, 28, 28, W4); c.hl(5, 26, 29, W4)
+    c.rect(14, 8, 17, 20, W2); c.vl(14, 8, 20, W1); c.vl(17, 8, 20, W3)      # pelaren
+    c.ell(9, 6, 22, 10, W2); c.hl(10, 21, 6, W1); c.hl(10, 21, 10, W3)        # skalen
+    c.ell(11, 6, 20, 8, B1)
+    c.rect(15, 1, 16, 5, B1); c.px(15, 0, W1); c.px(16, 1, W1)                # stralen
+    for x, y in ((12, 4), (19, 4), (10, 8), (21, 8), (9, 12), (22, 12), (9, 16), (22, 16)):
+        c.px(x, y, B1)                                                     # dropparna faller i bassangen
+    c.pts([(11, 3), (20, 3)], B2)
+    c.outline()
+    glint(c, 7, 19); glint(c, 15, 2)
+    return c
+
+
 def build():
     out = {}
     extra = {'jukebox_2': jukebox_2, 'space_console_2': space_console_2, 'aquarium_2': aquarium_2}

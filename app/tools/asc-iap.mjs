@@ -66,6 +66,9 @@ const PRODUKTER = [
     'en-US': ['Welcome Pack', '8,000 kr and Crumbs the cat'], sv: ['Välkomstpaketet', '8 000 kr och katten Smulan'] } },
   { sku: PFX + 'kassa4', typ: 'CONSUMABLE', usd: 19.99, loc: {
     'en-US': ['State Budget', '200,000 kr for your school'], sv: ['Statsbudgeten', '200 000 kr till skolan'] } },
+  // apprapporten 17 dec (p8): Lyxpaketet, inredning och uniformer som inte går att köpa för spelpengar
+  { sku: PFX + 'lyx', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Deluxe Pack', 'Marble fountain, rainbow benches, uniforms'], sv: ['Lyxpaketet', 'Marmorfontän, regnbågsbänkar, uniformer'] } },
 ];
 // 1.4: de 13 andra språken ur app/store/iap-sprak/iap-<id>.json ({ "<sku utan prefix>": [namn, text] })
 const IAP_LOCALE = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };

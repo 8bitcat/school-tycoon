@@ -960,5 +960,12 @@ export default {
     "Medan du var borta": "Selama kamu pergi",
     "Skolan har tjänat pengar i {0} h": "Sekolahmu menghasilkan uang selama {0} jam",
     "Hämta": "Ambil",
+    "Lyxpaketet": "Paket Mewah",
+    "Marmorfontän, regnbågsbänkar och skoluniformer till eleverna": "Air mancur marmer, bangku pelangi, dan seragam sekolah",
+    "Marmorfontän": "Air mancur marmer",
+    "Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.": "Paket Mewah: air gemericik di tengah sekolah, +kebahagiaan dan +reputasi.",
+    "Regnbågsbänk": "Bangku pelangi",
+    "Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.": "Paket Mewah: murid duduk di sini saat istirahat. Taruh sebanyak yang kamu mau.",
+    "Skoluniformer": "Seragam sekolah",
   },
 };

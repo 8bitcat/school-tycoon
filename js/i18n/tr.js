@@ -960,5 +960,12 @@ export default {
     "Medan du var borta": "Sen yokken",
     "Skolan har tjänat pengar i {0} h": "Okulun {0} saat para kazandı",
     "Hämta": "Al",
+    "Lyxpaketet": "Lüks Paket",
+    "Marmorfontän, regnbågsbänkar och skoluniformer till eleverna": "Mermer çeşme, gökkuşağı banklar ve okul üniformaları",
+    "Marmorfontän": "Mermer çeşme",
+    "Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.": "Lüks Paket: okulun ortasında şırıl şırıl su, +mutluluk ve +itibar.",
+    "Regnbågsbänk": "Gökkuşağı bank",
+    "Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.": "Lüks Paket: öğrenciler teneffüste burada oturur. İstediğin kadar koy.",
+    "Skoluniformer": "Okul üniforması",
   },
 };

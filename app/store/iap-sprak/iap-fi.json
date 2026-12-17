@@ -9,5 +9,6 @@
  "kunskapson": ["Tietosaari", "Saaren kaksi koulua heti + 10 000 kr"],
  "djurpaket": ["Koulueläinpaketti", "Kissa, kani, koira ja kilpikonna heti"],
  "valkommen": ["Tervetulopaketti", "8 000 kr ja Muru-kissa"],
- "kassa4": ["Valtion budjetti", "200 000 kr koulullesi"]
+ "kassa4": ["Valtion budjetti", "200 000 kr koulullesi"],
+ "lyx": ["Luksuspaketti","Suihkulähde, sateenkaaripenkit, univormut"]
 }

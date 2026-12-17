@@ -213,6 +213,20 @@
    "h": 16,
    "fw": 1,
    "fh": 1
+  },
+  "lyx_bank": {
+   "file": "objects/lyx_bank.png",
+   "w": 32,
+   "h": 24,
+   "fw": 2,
+   "fh": 1
+  },
+  "lyx_fontan": {
+   "file": "objects/lyx_fontan.png",
+   "w": 32,
+   "h": 32,
+   "fw": 2,
+   "fh": 2
   }
  },
  "chars": {

@@ -960,5 +960,12 @@ export default {
     "Medan du var borta": "Mens du var borte",
     "Skolan har tjänat pengar i {0} h": "Skolen har tjent penger i {0} t",
     "Hämta": "Hent",
+    "Lyxpaketet": "Luksuspakken",
+    "Marmorfontän, regnbågsbänkar och skoluniformer till eleverna": "Marmorfontene, regnbuebenker og skoleuniformer",
+    "Marmorfontän": "Marmorfontene",
+    "Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.": "Luksuspakken: rislende vann midt i skolen, +trivsel og +rykte.",
+    "Regnbågsbänk": "Regnbuebenk",
+    "Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.": "Luksuspakken: elevene sitter her i friminuttet. Sett ut så mange du vil.",
+    "Skoluniformer": "Skoleuniformer",
   },
 };

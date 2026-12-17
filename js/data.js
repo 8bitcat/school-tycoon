@@ -73,6 +73,9 @@ export const DECOR = {
   clock: { name: 'Väggklocka', obj: 'clock', price: 70, decor: 1, wall: true, desc: 'Ingen kommer för sent (nästan).' },
   painting_calm: { name: 'Tavla', obj: 'painting_calm', price: 120, decor: 2, wall: true, desc: 'Lugnande konst.' },
   diploma: { name: 'Diplom', obj: 'diploma', price: 100, decor: 1, wall: true, desc: 'Skolans utmärkelser.' },
+  // Lyxpaketet (köpet lyx, apprapporten 17 dec p8): finns inte att köpa för spelpengar. Bänkarna går att ställa ut flera av.
+  lyx_fontan: { name: 'Marmorfontän', obj: 'lyx_fontan', price: 0, decor: 6, rep: 1, w: 2, iap: 'lyx', desc: 'Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.' },
+  lyx_bank: { name: 'Regnbågsbänk', obj: 'lyx_bank', price: 0, decor: 4, w: 2, rest: true, iap: 'lyx', flera: true, desc: 'Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.' },
   golden_apple: { name: 'Guldäpplet', obj: 'golden_apple', price: 0, decor: 6, rep: 2, iap: 'starter', desc: 'Startpaketets staty: +trivsel och +rykte.' },
   // Kunskapsön (1.4): samlarsaker (samlingar i js/samlingar.js) och guldstatyerna som samlingarna ger
   jukebox: { name: 'Jukebox', obj: 'jukebox', price: 520, decor: 3, set: 'musik', desc: 'Rastens hitlista. Del av Musiksamlingen.' },
@@ -96,7 +99,7 @@ export const DECOR = {
 };
 export const DECOR_ORDER = ['desk', 'plant', 'bench', 'trash_bin', 'water_fountain', 'vending', 'locker_red', 'locker_blue', 'locker_green', 'bookshelf_tall', 'globe', 'floor_lamp', 'beanbag', 'trophy_case', 'noticeboard', 'clock', 'painting_calm', 'diploma', 'aquarium', 'pet_bed',
   'jukebox', 'guitar_stand', 'music_stand', 'drum_kit', 'easel', 'pottery_wheel', 'sculpture', 'painting_sun', 'telescope', 'orrery', 'rocket_model', 'astronaut_statue',
-  'golden_apple', 'golden_note', 'golden_brush', 'golden_rocket', 'golden_paw'];
+  'lyx_fontan', 'lyx_bank', 'golden_apple', 'golden_note', 'golden_brush', 'golden_rocket', 'golden_paw'];
 
 // ---------- samlingar (1.4): placera alla saker i en samling (i vilken skola som helst) → belöning ----------
 // djur-samlingen är skoldjuren (js/samlingar.js). kr och rep ges en gång; statyn blir gratis i Inred i alla skolor.

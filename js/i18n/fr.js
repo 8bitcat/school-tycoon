@@ -960,5 +960,12 @@ export default {
     "Medan du var borta": "Pendant ton absence",
     "Skolan har tjänat pengar i {0} h": "Ton école a gagné de l'argent pendant {0} h",
     "Hämta": "Récupérer",
+    "Lyxpaketet": "Pack luxe",
+    "Marmorfontän, regnbågsbänkar och skoluniformer till eleverna": "Fontaine en marbre, bancs arc-en-ciel et uniformes",
+    "Marmorfontän": "Fontaine en marbre",
+    "Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.": "Pack luxe : de l'eau qui clapote au cœur de l'école, +bonheur et +réputation.",
+    "Regnbågsbänk": "Banc arc-en-ciel",
+    "Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.": "Pack luxe : les élèves s'y assoient à la récré. Places-en autant que tu veux.",
+    "Skoluniformer": "Uniformes",
   },
 };

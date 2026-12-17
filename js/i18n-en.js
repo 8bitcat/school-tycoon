@@ -927,4 +927,11 @@ export const EN = {
   "Medan du var borta": "While you were away",
   "Skolan har tjänat pengar i {0} h": "Your school earned money for {0} h",
   "Hämta": "Collect",
+  "Lyxpaketet": "Deluxe Pack",
+  "Marmorfontän, regnbågsbänkar och skoluniformer till eleverna": "Marble fountain, rainbow benches and school uniforms",
+  "Marmorfontän": "Marble fountain",
+  "Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.": "Deluxe Pack: splashing water in the middle of the school, +happiness and +reputation.",
+  "Regnbågsbänk": "Rainbow bench",
+  "Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.": "Deluxe Pack: students sit here at break. Place as many as you like.",
+  "Skoluniformer": "School uniforms",
 };

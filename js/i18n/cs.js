@@ -960,5 +960,12 @@ export default {
     "Medan du var borta": "Zatímco jsi byl pryč",
     "Skolan har tjänat pengar i {0} h": "Škola vydělávala {0} h",
     "Hämta": "Vybrat",
+    "Lyxpaketet": "Luxusní balíček",
+    "Marmorfontän, regnbågsbänkar och skoluniformer till eleverna": "Mramorová fontána, duhové lavičky a školní uniformy",
+    "Marmorfontän": "Mramorová fontána",
+    "Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.": "Luxusní balíček: zurčící voda uprostřed školy, +spokojenost a +pověst.",
+    "Regnbågsbänk": "Duhová lavička",
+    "Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.": "Luxusní balíček: žáci tu sedí o přestávce. Postav jich, kolik chceš.",
+    "Skoluniformer": "Školní uniformy",
   },
 };

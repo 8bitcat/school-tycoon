@@ -4,6 +4,8 @@ import { ROOMS, CONDITIONS, DAY_END, GRADE_COLOR, gradeOf } from './data.js';
 import { floorImg, wallImg, objImg, objDef, charImg, iconImg, uiDef, streetImg, cellH } from './assets.js';
 import { text, C } from './ui.js';
 import { julAktiv, snoHar, snoRuta, ritaGran, granPlats, ritaLuva, ritaSnofallVarld } from './jul.js';
+import { owns } from './kop.js';
+import { meta } from './meta.js';
 
 const FLOOR_FALL = { corridor: '#e6e0d4', wood: '#d9a066', carpet_blue: '#3b6fc2', carpet_green: '#6cc05a', carpet_red: '#d9493d', tile_white: '#fbf7ef', tile_blue: '#5fa8e0', checker: '#3aa89a', lab: '#c4bdb0', staff: '#ee7b3a', grass: '#6cc05a', paving: '#c4bdb0' };
 const ROW = { down: 0, up: 1, right: 2, left: 2 };
@@ -148,6 +150,33 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   if (dark > 0) { ctx.fillStyle = `rgba(20,16,40,${dark.toFixed(3)})`; ctx.fillRect(cam.x, cam.y, view.w + T, view.h + T); }
 }
 
+// Lyxpaketets skoluniformer (apprapporten 17 dec, p8): tröjan i varje bildruta blir en marinblå kavaj, med en röd slips
+// framifrån. Färger som också finns i huvudet (hår, hud) och konturen lämnas, så att långt hår och armar inte färgas.
+const UNIFORM = new Map();
+function uniformBild(im, sprite) {
+  if (UNIFORM.has(sprite)) return UNIFORM.get(sprite);
+  let ut = im;
+  try {
+    const CH = cellH(sprite), o = CH - 24, cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data, W = cv.width;
+    const ramp = [[39, 50, 94], [59, 79, 143], [109, 132, 196]];
+    for (let fy = 0; fy + CH <= cv.height; fy += CH) for (let fx = 0; fx + 16 <= W; fx += 16) {
+      const huvud = new Set();
+      for (let y = 0; y <= o + 11; y++) for (let x = 0; x < 16; x++) { const i = ((fy + y) * W + fx + x) * 4; if (px[i + 3] > 200) huvud.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]); }
+      for (let y = o + 13; y <= o + 20; y++) for (let x = 0; x < 16; x++) {
+        const i = ((fy + y) * W + fx + x) * 4, r = px[i], gg = px[i + 1], b = px[i + 2];
+        if (px[i + 3] < 200 || r + gg + b < 150 || huvud.has((r << 16) | (gg << 8) | b)) continue;
+        const l = 0.299 * r + 0.587 * gg + 0.114 * b, c = l > 170 ? ramp[2] : l > 105 ? ramp[1] : ramp[0];
+        const slips = fy === 0 && (x === 7 || x === 8) && y >= o + 14 && y <= o + 18;
+        px[i] = slips ? 217 : c[0]; px[i + 1] = slips ? 73 : c[1]; px[i + 2] = slips ? 61 : c[2];
+      }
+    }
+    g.putImageData(d, 0, 0); ut = cv;
+  } catch { /* behåll originalet */ }
+  UNIFORM.set(sprite, ut); return ut;
+}
+
 // hudfärgen ur figurens ansikte (framifrån): den vanligaste färgen mitt i ansiktet
 const HUD = new Map();
 function hudfarg(im, sprite, CH) {
@@ -235,7 +264,8 @@ function drawAgent(ctx, a, sim, opt) {
   if (a.hide) return;   // i ett slagsmålsmoln
   const p = a.ref;
   const sprite = p.sprite;
-  const im = charImg(sprite);
+  const im0 = charImg(sprite);
+  const im = im0 && a.kind === 's' && owns('lyx') && meta.uniform !== false ? uniformBild(im0, sprite) : im0;   // Lyxpaketets skoluniformer
   let col = 0;
   const moving = !!a.path || a.amove;
   const pose = moving ? 'stand' : (a.poseT || a.pose);

@@ -960,5 +960,12 @@ export default {
     "Medan du var borta": "Terwijl je weg was",
     "Skolan har tjänat pengar i {0} h": "Je school verdiende {0} uur lang geld",
     "Hämta": "Ophalen",
+    "Lyxpaketet": "Luxepakket",
+    "Marmorfontän, regnbågsbänkar och skoluniformer till eleverna": "Marmeren fontein, regenboogbanken en schooluniformen",
+    "Marmorfontän": "Marmeren fontein",
+    "Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.": "Luxepakket: kabbelend water midden in de school, +geluk en +reputatie.",
+    "Regnbågsbänk": "Regenboogbank",
+    "Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.": "Luxepakket: leerlingen zitten hier in de pauze. Zet er zoveel neer als je wilt.",
+    "Skoluniformer": "Schooluniformen",
   },
 };

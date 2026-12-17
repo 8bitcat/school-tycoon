@@ -4,7 +4,7 @@ import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, no
 import { t, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, miljo, isMuted, setMuted, isMusicOff, setMusicOff, harMiljo, isMiljoOff, setMiljoOff } from './sound.js';
 import { LEVELS, GOAL_TEXT, WORLDS } from './data.js';
-import { meta, isNew, seen } from './meta.js';
+import { meta, saveMeta, isNew, seen } from './meta.js';
 import { EVENT, GAVOR, eventActive, eventDay, eventDaysLeft, giftOpen, takeGift, mission, takeMission, MISSION_KR } from './handelse.js';
 import { CARDS, preview, giftReady, claim, gv, streakNow } from './gavor.js';
 import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
@@ -105,13 +105,14 @@ export function makeMenus(G) {
     b(t('Till start'), 'arrow_up', () => { M.hide(); G.goto('start'); }, 'blue');
   }
   function drawSettings(c) {
-    const r = panel(240, 218 + (harMiljo() ? 22 : 0), t('Inställningar'));
+    const r = panel(240, 218 + (harMiljo() ? 22 : 0) + (owns('lyx') ? 22 : 0), t('Inställningar'));
     let y = r.y + 2;
     const row = (label, on, f) => { text(c, label, r.x, y + 6, { big: true }); button(c, r.x + r.w - 64, y, 64, 18, on ? t('På') : t('Av'), f, { color: on ? 'green' : 'red', big: false }); y += 22; };
     row(t('Musik'), !isMusicOff(), () => setMusicOff(!isMusicOff()));
     if (harMiljo()) row(t('Miljöljud'), !isMiljoOff(), () => setMiljoOff(!isMiljoOff()));   // bara när en slinga är godkänd
     row(t('Ljud'), !isMuted(), () => setMuted(!isMuted()));
     row(t('Påminnelser'), notisOn(), () => setNotis(!notisOn()));
+    if (owns('lyx')) row(t('Skoluniformer'), meta.uniform !== false, () => { meta.uniform = meta.uniform === false; saveMeta(); });   // Lyxpaketet
     text(c, t('Språk'), r.x, y + 6, { big: true });
     button(c, r.x + r.w - 96, y, 96, 18, langName(), () => M.show('langs'), { color: 'yellow', big: false });
     y += 24;

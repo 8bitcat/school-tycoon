@@ -960,5 +960,12 @@ export default {
     "Medan du var borta": "Sillä aikaa kun olit poissa",
     "Skolan har tjänat pengar i {0} h": "Koulu ansaitsi rahaa {0} h ajan",
     "Hämta": "Kerää",
+    "Lyxpaketet": "Luksuspaketti",
+    "Marmorfontän, regnbågsbänkar och skoluniformer till eleverna": "Marmorisuihkulähde, sateenkaaripenkit ja koulupuvut",
+    "Marmorfontän": "Marmorisuihkulähde",
+    "Lyxpaketet: porlande vatten mitt i skolan, +trivsel och +rykte.": "Luksuspaketti: solisevaa vettä keskellä koulua, +viihtyvyys ja +maine.",
+    "Regnbågsbänk": "Sateenkaaripenkki",
+    "Lyxpaketet: eleverna sitter här på rasten. Ställ ut så många du vill.": "Luksuspaketti: oppilaat istuvat tässä välitunnilla. Laita niin monta kuin haluat.",
+    "Skoluniformer": "Koulupuvut",
   },
 };
