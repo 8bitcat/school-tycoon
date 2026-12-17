@@ -6,6 +6,7 @@
 // Betyget = snittbetyget för den bästa terminen i någon av ens skolor (A = 20 … F = 0, som meritvärdet), se G.basta()
 // i main.js. Servern: server/src/skolor.js (ovanpå vänmodulen från tycoon-samspel). Push när en vän går om en.
 import { ui, text, fit, button, icon, C } from './ui.js';
+import { meta } from './meta.js';
 import { t, LANG } from './i18n.js';
 import { play } from './sound.js';
 import { LEVELS, FIRST } from './data.js';
@@ -36,6 +37,15 @@ export function makeTavla(G) {
     return [mig, ...V.state.vanner].sort((a, b) => ((b.skola?.b ?? -1) - (a.skola?.b ?? -1)) || ((b.skola?.e ?? 0) - (a.skola?.e ?? 0)));
   };
 
+  // veckoligan (apprapporten 17 dec, s5): jag och kompisarna, veckans bästa termin
+  const liga = () => {
+    const me = V.me(), mig = { kod: me.kod, namn: me.namn, skola: G.veckaBasta?.() || V.rad?.liga?.jag || null, jag: true };
+    return [mig, ...V.state.vanner.map((v) => ({ ...v, skola: v.vecka || null }))].sort((a, b) => ((b.skola?.b ?? -1) - (a.skola?.b ?? -1)) || ((b.skola?.e ?? 0) - (a.skola?.e ?? 0)));
+  };
+  const kvar = () => {
+    const ms = V.rad?.liga?.slut ?? (G.veckaStart() + 7 * 864e5 - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 3600e3);
+    return d > 0 ? t('{0} d {1} h', d, h) : t('{0} h', Math.max(1, h));
+  };
   function rad(c, r, y, p, plats, h) {
     if (p.jag) { c.fillStyle = '#fff3a8'; c.fillRect(r.x - 2, y, r.w + 4, h - 2); }
     text(c, plats ? `${plats}.` : '-', r.x + 10, y + 4, { big: true, align: 'right', color: plats === 1 ? C.red : C.ink });
@@ -43,7 +53,7 @@ export function makeTavla(G) {
     const nw = r.w - 150;
     text(c, fit(p.jag ? `${p.namn} (${t('du')})` : p.namn, nw), r.x + 31, y + 3, { big: true, color: C.ink });
     const sk = p.skola;
-    text(c, fit(sk ? `${t(LEVELS[sk.s]?.name || '')} · ${t('termin {0}', sk.t)}` : t('Ingen termin klar än'), nw), r.x + 31, y + 13, { color: C.ink2 });
+    text(c, fit(sk ? `${t(LEVELS[sk.s]?.name || '')} · ${t('termin {0}', sk.t)}` : T.flik === 'liga' ? t('Ingen termin klar den här veckan') : t('Ingen termin klar än'), nw), r.x + 31, y + 13, { color: C.ink2 });
     if (sk) {
       icon(c, 'grade_' + bokstav(sk.b), r.x + r.w - 116, y + 1);
       text(c, snitt(sk.b), r.x + r.w - 98, y + 4, { big: true });
@@ -87,16 +97,18 @@ export function makeTavla(G) {
       }, { color: 'green', big: false, disabled: T.kod.length < 8 });
       else button(c, kx + 89, r.y, 52, 18, t('Dela'), () => dela(me.kod), { color: 'yellow', big: false });
       // flikarna
-      const fy = r.y + 22, fw = 90;
+      const fy = r.y + 22, fw = 84;
       button(c, r.x, fy, fw, 16, t('Kompisar'), () => { T.flik = 'van'; ui.resetScroll('m:tavla'); }, { color: T.flik === 'van' ? 'green' : 'yellow', big: false, icon: 'friends' });
-      button(c, r.x + fw + 3, fy, fw, 16, t('Hela världen'), () => { T.flik = 'varld'; ui.resetScroll('m:tavla'); }, { color: T.flik === 'varld' ? 'green' : 'yellow', big: false, icon: 'trophy' });
-      const plats = V.rad?.jag?.plats;
-      text(c, fit(plats ? t('Din plats i världen: {0}', plats) : t('Minst {0} elever för världslistan', 10), r.w - 2 * fw - 12), r.x + r.w, fy + 5, { align: 'right', color: C.ink2 });
+      button(c, r.x + fw + 3, fy, fw, 16, t('Veckoligan'), () => { T.flik = 'liga'; ui.resetScroll('m:tavla'); G.st8('liga_flik'); }, { color: T.flik === 'liga' ? 'green' : 'yellow', big: false, icon: 'calendar' });
+      button(c, r.x + 2 * (fw + 3), fy, fw, 16, t('Hela världen'), () => { T.flik = 'varld'; ui.resetScroll('m:tavla'); }, { color: T.flik === 'varld' ? 'green' : 'yellow', big: false, icon: 'trophy' });
+      const plats = V.rad?.jag?.plats, rw = r.w - 3 * fw - 14;
+      if (T.flik === 'liga') { text(c, fit(t('Nollas om {0}', kvar()), rw), r.x + r.w, fy + 1, { align: 'right', color: C.ink2 }); text(c, fit(t('Pokaler: {0}', meta.pokaler || 0), rw), r.x + r.w, fy + 9, { align: 'right', color: C.ink2 }); }
+      else text(c, fit(plats ? t('Din plats i världen: {0}', plats) : t('Minst {0} elever för världslistan', 10), rw), r.x + r.w, fy + 5, { align: 'right', color: C.ink2 });
       // listan
       const ly = fy + 20, lh = r.y + r.h - ly - 10, h = 24;
       const fragor = T.flik === 'van' ? V.state.fragor : [];
-      const lista = T.flik === 'van' ? vanner() : (V.rad?.topp || []);
-      const n = fragor.length + lista.length + (T.flik === 'van' ? 1 : 0);
+      const lista = T.flik === 'van' ? vanner() : T.flik === 'liga' ? liga() : (V.rad?.topp || []);
+      const n = fragor.length + lista.length + (T.flik !== 'varld' ? 1 : 0);
       const s = ui.scroll('m:tavla', r.x, ly, r.w, lh, n * h); ui.liveScroll('m:tavla');
       ui.clip(c, r.x - 2, ly, r.w + 4, lh);
       let y = ly - s.y;
@@ -120,7 +132,9 @@ export function makeTavla(G) {
         }
         y += h;
       });
-      if (T.flik === 'van') {
+      if (T.flik === 'liga') {
+        text(c, V.state.vanner.length ? t('Bästa terminen i veckan räknas. Vinnaren får en pokal på måndag!') : t('Lägg till kompisar för att tävla i veckoligan.'), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });
+      } else if (T.flik === 'van') {
         text(c, V.state.vanner.length ? t('Fler kompisar? Dela din kod!') : t('Ge din kod till en kompis, eller tryck "Bli vän" i Hela världen.'), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });
       } else if (!lista.length) text(c, t('Ingen skola i listan än.'), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });
       ui.unclip(c);

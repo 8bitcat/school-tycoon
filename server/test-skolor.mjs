@@ -61,5 +61,29 @@ check(a.jag.skola.b === 185, 'trasig skola ändrar inget');
 await post('/van/glom', som(B));
 a = await post('/van/lage', som(A));
 check(!a.topp.some((x) => x.kod === B.kod) && !a.vanner.some((v) => v.kod === B.kod), 'glömd spelare försvinner ur listorna');
+// veckoligan (s5): kompisarna, bästa terminen i veckan, förra veckans plats
+{
+  const { veckaId } = await import('./src/skolor.js');
+  check(veckaId(Date.UTC(2026, 11, 17)) === '2026-W51' && veckaId(Date.UTC(2027, 0, 1)) === '2026-W53' && veckaId(Date.UTC(2026, 0, 1)) === '2026-W01', 'veckonumren (ISO)');
+  const D = await spelare('Dan Raket 21'), E = await spelare('Eva Nova 33');
+  await post('/van/lagg', som(D, { van: E.kod }));
+  const w = veckaId(tid);
+  await post('/van/lage', som(D, { vecka: { s: 0, b: 150, e: 12, t: 2, w } }));
+  await post('/van/lage', som(D, { vecka: { s: 0, b: 140, e: 12, t: 3, w } }));      // sämre: räknas inte
+  await post('/van/lage', som(E, { vecka: { s: 1, b: 170, e: 15, t: 5, w } }));
+  await post('/van/lage', som(E, { vecka: { s: 1, b: 199, e: 15, t: 6, w: '2020-W01' } }));   // fel vecka: ignoreras
+  let d = await post('/van/lage', som(D));
+  check(d.liga?.w === w && d.liga.jag?.b === 150 && d.liga.slut > 0, 'veckans bästa termin sparas, en sämre ersätter den inte');
+  check(d.vanner.find((x) => x.kod === E.kod)?.vecka?.b === 170, 'kompisens vecka följer med, fel vecka ignoreras');
+  check(d.liga.forra === null, 'ingen förra vecka än');
+  tid += 7 * 864e5;
+  d = await post('/van/lage', som(D));
+  let e = await post('/van/lage', som(E));
+  check(d.liga.jag === null && d.vanner.find((x) => x.kod === E.kod)?.vecka === null, 'listan nollas nästa vecka');
+  check(e.liga.forra?.plats === 1 && e.liga.forra.av === 2 && d.liga.forra?.plats === 2, `förra veckans plats: vinnaren 1 av 2 (${JSON.stringify(e.liga.forra)})`);
+  await post('/van/lage', som(E, { vecka: { s: 1, b: 120, e: 15, t: 7, w: veckaId(tid) } }));
+  d = await post('/van/lage', som(D));
+  check(d.liga.forra?.plats === 2 && d.vanner.find((x) => x.kod === E.kod)?.vecka?.b === 120, 'förra veckan står kvar när kompisen spelat den nya veckan');
+}
 console.log(fel ? `${fel} FEL` : 'alla kontroller ok');
 process.exit(fel ? 1 : 0);

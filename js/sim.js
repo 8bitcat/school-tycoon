@@ -789,7 +789,7 @@ export function makeSim(S, hooks = {}) {
     const rep = { term: S.term, count, bonus, perClass, students: S.students.length };
     // terminsavslutningen (apprapporten 17 dec, s4): eleverna på gården, A-eleverna först
     rep.elever = S.students.map((s) => ({ sprite: s.sprite, name: s.name, A: s.last === 'A' })).sort((a, b) => b.A - a.A).slice(0, 24);
-    S.stats.terms.push({ term: S.term, count, bonus });
+    S.stats.terms.push({ term: S.term, count, bonus, tid: Date.now() });   // tid: veckoligan räknar terminer klara den här veckan
     if (S.term === 1) st8('termin1_klar');
     // ny termin: en del elever slutar, alla börjar om på ny kurs
     S.students = S.students.filter(() => rnd() > 0.2);

@@ -123,6 +123,7 @@ const G = {
     if (i === 0 && tom && !G.guide.seen()) { s.introShown = true; G.guide.start(); }
     else if (!s.introShown) { s.introShown = true; G.game.toast(t(LEVELS[i].intro), 6); }
     G.bortaKoll(sparad);
+    setTimeout(() => G.ligaKoll(), 2500);   // veckoligans pokal, om man vann förra veckan
   },
   goto(name) {
     G.menus?.hide();
@@ -213,11 +214,13 @@ G.offerCheck = () => {
 // Den bästa terminen i någon av skolorna: snittbetyget (A = 20, B = 17,5, C = 15, D = 12,5, E = 10, F = 0) × 10.
 // Terminer med minst 10 elever går före (världslistan kräver 10), annars den bästa av de mindre.
 const POANG = { A: 200, B: 175, C: 150, D: 125, E: 100, F: 0 };
-G.basta = () => {
+// sedan = bara terminer klara efter den tiden (veckoligan); fritt bygge räknas aldrig
+G.basta = (sedan = 0) => {
   let best = null;
   LEVELS.forEach((L, i) => {
-    const s = G.sim?.S?.level === i ? G.sim.S : readJSON(saveKey(i), null);
+    const s = G.sim?.S?.level === i && !G.sim.S.fritt ? G.sim.S : readJSON(saveKey(i), null);
     for (const term of s?.stats?.terms || []) {
+      if (sedan && !(term.tid >= sedan)) continue;
       const n = Object.values(term.count || {}).reduce((a, b) => a + b, 0);
       if (!n) continue;
       const b = Math.round(Object.entries(term.count).reduce((a, [g, k]) => a + (POANG[g] || 0) * k, 0) / n);
@@ -228,7 +231,27 @@ G.basta = () => {
   return best;
 };
 G.V = makeVanner({ server: SERVER, key: 'schooltycoon.van', lang: () => LANG });
-G.V.extra = () => { const s = G.basta(); return s ? { skola: s } : {}; };
+// veckoligan (apprapporten 17 dec, s5): bästa terminen den här ISO-veckan (UTC), nollas måndag; servern: server/src/skolor.js
+G.veckaStart = (ms = Date.now()) => { const d = new Date(ms); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.getTime(); };
+G.veckaId = (ms = Date.now()) => {
+  const d = new Date(G.veckaStart(ms) + 3 * 864e5), ar = d.getUTCFullYear(), jan4 = new Date(Date.UTC(ar, 0, 4));
+  return ar + '-W' + String(1 + Math.round(((d - jan4) / 864e5 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7)).padStart(2, '0');
+};
+G.veckaBasta = () => { const s = G.basta(G.veckaStart()); return s ? { ...s, w: G.veckaId() } : null; };
+G.V.extra = () => { const s = G.basta(), v = G.veckaBasta(); return { ...(s ? { skola: s } : {}), ...(v ? { vecka: v } : {}) }; };
+// förra veckans vinnare får en pokal och 2 000 kr (en gång per vecka, när man är i sin vanliga skola)
+G.ligaKoll = () => {
+  const f = G.V.rad?.liga?.forra, S = G.sim?.S;
+  if (!f || !S || S.fritt || G.sceneName !== 'game' || !G.game || (meta.liga ||= {})[f.w]) return;
+  meta.liga[f.w] = f.plats; saveMeta();
+  if (f.av < 2) return;
+  if (f.plats === 1) {
+    meta.pokaler = (meta.pokaler || 0) + 1; saveMeta();
+    S.cash += 2000; G.persist(); play('fanfare'); G.st8('liga_vinst');
+    G.game.toast(t('Du vann veckoligan mot dina kompisar! En pokal och 2 000 kr'), 6);
+  } else G.game.toast(t('Veckoligan: förra veckan kom du på plats {0} av {1}', f.plats, f.av), 5);
+};
+G.V.on(() => G.ligaKoll());
 G.V.narvaro(() => null);
 G.tavla = makeTavla(G);
 // textfältet för vänkoden: ett osynligt <input> som tar fram tangentbordet (canvas har inget eget)

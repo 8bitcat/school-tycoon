@@ -13,6 +13,14 @@
 //   En dold spelare syns bara för sina vänner, och blockerade (åt något håll) syns aldrig, som i vanner.js.
 //   Går spelaren om en vän i snittbetyg får vännen en push «{namn} gick om dig i betyg» (typ 'forbi'), högst en per
 //   FORBI_MS per vän, aldrig på mottagarens natt (pusha i vanner.js).
+//
+// VECKOLIGAN (apprapporten 17 dec, s5): bara kompisarna, bästa terminen under veckan räknas, nollas måndag 00:00 UTC.
+//   /van/lage tar dessutom { vecka: { s, b, e, t, w } } = bästa terminen som blev klar den här veckan (w = 'YYYY-Www',
+//   ISO-vecka i UTC; en annan vecka än serverns ignoreras). Svarar dessutom med
+//     vanner[i].vecka = vännens bästa termin den här veckan eller null,
+//     liga = { w, slut (ms kvar till måndag), jag (min termin eller null),
+//              forra: { w, plats, av } eller null }   – förra veckans plats bland mig och kompisarna som spelade då.
+//   Lagringen: s:<kod>.vk = { w, sk } (veckans bästa) och s:<kod>.vf = { w, sk } (förra veckans, flyttas vid veckobyte).
 // Lagringen: s:<kod>.sk = skolan, s:<kod>.fb = { vän: tid } för förbi-pushen, och 'topp' = [{ k, n, sk, d }] (högst
 // TOPP_MAX, sorterad), som uppdateras när en spelares skola eller namn ändras.
 import { DemoLogik } from './demo.js';
@@ -32,6 +40,19 @@ export function rentSkola(o) {
   const s = heltal(o.s, 0, 9), b = heltal(o.b, 0, 200), e = heltal(o.e, 0, 9999), t = heltal(o.t, 1, 9999);
   return s === null || b === null || e === null || t === null ? null : { s, b, e, t };
 }
+// ISO-veckan i UTC för en tidpunkt: '2026-W51'
+export function veckaId(ms) {
+  const d = new Date(ms); d.setUTCHours(0, 0, 0, 0);
+  const dag = (d.getUTCDay() + 6) % 7;                       // måndag = 0
+  d.setUTCDate(d.getUTCDate() - dag + 3);                    // torsdagen i samma vecka bestämmer året
+  const ar = d.getUTCFullYear(), jan4 = new Date(Date.UTC(ar, 0, 4));
+  const v = 1 + Math.round(((d - jan4) / 864e5 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+  return ar + '-W' + String(v).padStart(2, '0');
+}
+export function veckaSlut(ms) { const d = new Date(ms); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() + 7 - ((d.getUTCDay() + 6) % 7)); return d.getTime(); }
+const battre = (a, b) => !b || a.b > b.b || (a.b === b.b && a.e > b.e);
+// veckans och förra veckans resultat för en post, sett från veckan v (flyttar inte, bara läser)
+const vkFor = (r, v) => (r.vk?.w === v ? r.vk.sk : r.vf?.w === v ? r.vf.sk : null);
 const lika = (a, b) => (!a && !b) || (a && b && a.s === b.s && a.b === b.b && a.e === b.e && a.t === b.t);
 const fore = (a, b) => (b.sk.b - a.sk.b) || (b.sk.e - a.sk.e) || (a.k < b.k ? -1 : 1);
 
@@ -40,7 +61,14 @@ export class SkolLogik extends DemoLogik {
   async demoTick() {
     await super.demoTick();
     const k = this.demo;
-    if (!k || this.demoSkola) return;
+    if (!k) return;
+    const v = veckaId(this.nu());
+    if (this.demoVecka !== v) {
+      const r = await this.lager.get('s:' + k);
+      if (r && r.vk?.w !== v) { r.vk = { w: v, sk: { s: 2, b: 140, e: 22, t: 4 } }; await this.lager.put('s:' + k, r); }
+      this.demoVecka = v;
+    }
+    if (this.demoSkola) return;
     const r = await this.lager.get('s:' + k);
     if (r && !r.sk) { r.sk = { s: 2, b: 145, e: 24, t: 3 }; await this.lager.put('s:' + k, r); await this.iTopp(k, r); }
     this.demoSkola = true;
@@ -70,6 +98,15 @@ export class SkolLogik extends DemoLogik {
       }
       await this.lager.put('s:' + jag.kod, r);
     }
+    // veckoligan: veckobyte och veckans bästa termin
+    const v = veckaId(nu), vForra = veckaId(nu - 7 * 864e5);
+    let vAndrad = false;
+    if (r.vk && r.vk.w !== v) { r.vf = r.vk.w === vForra ? r.vk : r.vf?.w === vForra ? r.vf : null; r.vk = null; vAndrad = true; }
+    if (d.vecka && d.vecka.w === v) {
+      const vs = rentSkola(d.vecka);
+      if (vs && battre(vs, r.vk?.sk)) { r.vk = { w: v, sk: vs }; vAndrad = true; }
+    }
+    if (vAndrad) await this.lager.put('s:' + jag.kod, r);
     const res = await super.lage(jag, d);                                  // sparar namn och språk, svarar med vännerna
     if (res.status !== 200) return res;
     if (!lika(r.sk, fore0) || r.n !== namn0 || !!r.d !== dold0) await this.iTopp(jag.kod, r);
@@ -77,7 +114,17 @@ export class SkolLogik extends DemoLogik {
     const j = await res.json();
     // vännernas skolor
     const vp = await this.poster(jag, 'v'), sk = new Map(vp.map((v) => [v.kod, v.r.sk || null]));
-    for (const v of j.vanner || []) v.skola = sk.get(v.kod) ?? null;
+    for (const x of j.vanner || []) x.skola = sk.get(x.kod) ?? null;
+    const vr = new Map(vp.map((x) => [x.kod, x.r]));
+    for (const x of j.vanner || []) x.vecka = vr.has(x.kod) ? vkFor(vr.get(x.kod), v) : null;
+    // förra veckans plats bland mig och kompisarna (vinnaren får pokalen i spelet)
+    const minF = vkFor(r, vForra);
+    let forra = null;
+    if (minF) {
+      const alla = [minF, ...vp.map((x) => vkFor(x.r, vForra)).filter(Boolean)];
+      forra = { w: vForra, plats: 1 + alla.filter((x) => x !== minF && battre(x, minF)).length, av: alla.length };
+    }
+    j.liga = { w: v, slut: veckaSlut(nu) - nu, jag: vkFor(r, v), forra };
     // världslistan, sedd av mig
     const mina = new Set(r.v), sparr = new Set(r.b);
     const lista = ((await this.lager.get('topp')) || []).filter((x) => x.k === jag.kod || (!sparr.has(x.k) && (!x.d || mina.has(x.k))));
