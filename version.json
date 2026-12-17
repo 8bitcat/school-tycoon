@@ -1,6 +1,6 @@
 {
-  "version": "1.6.1",
-  "title": "Julavslutning på skolan",
-  "zip": "app-paket/schooltycoon-1.6.1.zip",
-  "sha256": "b6101c9782d2323dda51a9e8aba69cac101149c8bcd430c93600bb3634f5e12a"
+  "version": "1.6.2",
+  "title": "Tydligare spel: bussen, lärarna i tid, levande klassrum, sopande vaktmästare och byggställning",
+  "zip": "app-paket/schooltycoon-1.6.2.zip",
+  "sha256": "7c153a0a61056bebbfb8f7e4ff4c659a6fe2cbc28a60bf4061b622d8872e49e3"
 }
