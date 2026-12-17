@@ -314,7 +314,7 @@ export function makeGame(G) {
     const s1 = t('Dag {0}: +{1} kr skolpeng, -{2} kr löner', sum.day, fmt(sum.income), fmt(sum.salaries));
     toast(report || !S.students.length ? s1 : s1 + '\n' + (!vantar ? t('Betyg om {0} dagar: A ger 400 kr, B 200 kr', Math.max(1, kvar)) : kvar <= 1 ? t('Betyg i morgon: ca {0} kr i bonus', fmt(vantar)) : t('Betyg om {0} dagar: ca {1} kr i bonus', kvar, fmt(vantar))), report ? 3.5 : 4.8);
     play('coin');
-    if (report) { st.report = report; st.panel = null; st.mode = null; play('report'); if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
+    if (report) { st.report = report; st.panel = null; st.mode = null; play('report'); if (!meta.forstaBetyg) { meta.forstaBetyg = Date.now(); saveMeta(); } if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
     G.dayDone?.({ profit: sum.income - sum.salaries });
     G.persist();
     G.metaCheck?.(); G.offerCheck?.(); st.T = null;
@@ -365,7 +365,7 @@ export function makeGame(G) {
     // höger: meny, butik, paus, fart och ön – med text under, och träffytan 28×28 (≈ 44 pt på iPhone)
     let hx = R0 - 24;
     hudBtn(c, hx, 'gear', t('Meny'), () => G.openPause()); hx -= HUD_STEP;
-    hudBtn(c, hx, 'bag', t('Butik'), () => G.openShop(null, 'hud')); hx -= HUD_STEP;
+    hudBtn(c, hx, 'bag', t('Butik'), () => G.openShop(null, G.offerOn?.() ? 'hud_erbjudande' : 'hud'), { badge: G.offerOn?.() ? G.offerTimmar() + 'H' : null }); hx -= HUD_STEP;   // välkomstpaketet: timmar kvar (p6)
     hudBtn(c, hx, sim.paused ? 'play' : 'pause', sim.paused ? t('Spela') : t('Paus'), () => { sim.paused = !sim.paused; }); hx -= HUD_STEP;
     hudBtn(c, hx, 'fast', t('Fart'), () => { sim.speed = sim.speed >= 3 ? 1 : sim.speed + 1; sim.paused = false; }, { badge: sim.speed + 'x' }); hx -= HUD_STEP;
     // händelsen «Kunskapsön öppnar» (1.4): ön-knappen med prick när dagens gåva väntar
@@ -1092,7 +1092,7 @@ export function makeGame(G) {
     }
     const kort = S.cash < 1500;   // kassan räcker inte till ett klassrum
     if (kort) button(c, r.x, r.y + r.h - 22, 110, 22, t('Skolkassan'), () => { st.report = null; G.openShop('kassa1', 'betyg'); }, { color: 'yellow', icon: 'coin' });
-    button(c, r.x + r.w - 100, r.y + r.h - 22, 100, 22, t('Ny termin'), () => { st.report = null; }, { color: 'green', icon: 'check' });
+    button(c, r.x + r.w - 100, r.y + r.h - 22, 100, 22, t('Ny termin'), () => { st.report = null; G.offerCheck?.(); }, { color: 'green', icon: 'check' });
   }
   function drawStar(c) {
     const s = st.star, W = ui.W, H = ui.H;

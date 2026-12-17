@@ -171,12 +171,15 @@ G.metaCheck = () => {
     return T;
   } catch (e) { console.warn('meta', e); return null; }
 };
-// Välkomstpaketet (G2): en gång, efter första stjärnan, från tredje sessionen, i 72 timmar
+// Välkomstpaketet (G2): en gång, i 72 timmar. Sedan apprapporten 17 dec (p6) efter första terminsbetyget (när rutan stängs),
+// eller efter första stjärnan för den som redan har en. Köpet finns först när 1.1 är godkänd (forSale).
 G.offerOn = () => !!meta.offer && Date.now() - meta.offer < 72 * 3600e3 && !owns('valkommen');
+G.offerTimmar = () => Math.max(1, Math.ceil((72 * 3600e3 - (Date.now() - (meta.offer || 0))) / 3600e3));
 G.offerCheck = () => {
   if (meta.offer || owns('valkommen') || owns('allt') || !forSale('valkommen')) return;
   const stars = LEVELS.reduce((n, L, i) => n + G.levelStars(i).filter(Boolean).length, 0);
-  if (stars < 1 || (meta.sessions || 0) < 3) return;
+  if (stars < 1 && !meta.forstaBetyg) return;
+  if (G.game?.st?.report || G.game?.st?.star) return;   // först när betygsrutan och stjärnan är stängda
   meta.offer = Date.now(); saveMeta();
   G.st8('erbjudande_visat');
   setTimeout(() => { if (!G.menus.open) G.menus.show('offer'); }, 1200);
