@@ -9,7 +9,7 @@ import { EVENT, GAVOR, eventActive, eventDay, eventDaysLeft, giftOpen, takeGift,
 import { CARDS, preview, giftReady, claim, gv, streakNow } from './gavor.js';
 import { notisOn, setNotis, askOnce, declineAsk } from './notify.js';
 import { PRODUCTS, ORDER, owns, kop } from './kop.js';
-import { buy, restore, priceText, canBuy, forSale } from './shop.js';
+import { buy, restore, priceText, canBuy, forSale, setKopFran } from './shop.js';
 import { APP_STORE_ID, VERSION } from './config.js';
 import { uiImg } from './assets.js';
 import { drawWorld } from './render.js';
@@ -246,7 +246,7 @@ export function makeMenus(G) {
     para(c, t('Tack för att du spelar! Ett erbjudande bara för dig: 8 000 kr och katten Smulan, som går runt i alla dina skolor.'), r.x + 20, r.y, r.w - 20, { color: C.ink });
     text(c, t('Gäller i 72 timmar'), r.x + 20, r.y + 40, { color: C.red });
     button(c, r.x, r.y + r.h - 22, (r.w >> 1) - 2, 20, priceText('valkommen'), async () => {
-      const res = await buy('valkommen');
+      setKopFran('erbjudande'); const res = await buy('valkommen');
       if (res === 'ok') { play('buy'); G.persist(); G.sim?.spawnPets(); G.metaCheck?.(); M.show('reward', { title: t('Tack för köpet!'), lines: [t('Välkomstpaketet'), t('+{0} kr', fmt(8000))], icon: 'gift' }); }
       else if (res === 'web') G.toast(t('Köpen finns i appen'));
     }, { color: 'green', sound: false });
@@ -327,7 +327,7 @@ export function makeStart(G) {
       // fyra knappar med text under (apprapporten 17 dec, u2): hela rutan med texten är träffytan, ≈ 44 pt eller mer
       const gr = giftReady();
       const ib = Math.floor((bw - 9) / 4);
-      [['gift', t('Gåva'), () => G.menus.show('gift'), gr], ['bag', t('Butik'), () => G.menus.show('shop')], ['games', t('Fler spel'), () => G.menus.show('more')], ['gear', t('Inställn.'), () => G.menus.show('settings')]].forEach(([ic, lab, f, dot], i) => {
+      [['gift', t('Gåva'), () => G.menus.show('gift'), gr], ['bag', t('Butik'), () => G.openShop(null, 'start')], ['games', t('Fler spel'), () => G.menus.show('more')], ['gear', t('Inställn.'), () => G.menus.show('settings')]].forEach(([ic, lab, f, dot], i) => {
         const bx = x + i * (ib + 3), pr = isDown(bx, y, ib, 34) ? 1 : 0;
         nine(c2, 'btn_yellow' + (pr ? '_down' : ''), bx, y + pr, ib, 24);
         icon(c2, ic, bx + ((ib - 16) >> 1), y + 4 + pr);
@@ -377,7 +377,7 @@ export function makeMap(G) {
       if (world.iap && !G.levelOpen(idxs[0])) {
         const ix = r.x + idxs.length * (cw + 4);
         para(c2, t('Kunskapsön öppnas med en stjärna i Kronhöjdens universitet – eller direkt med köpet Kunskapsön.'), ix, r.y + 8, r.x + r.w - ix, { big: true, color: C.ink2 });
-        button(c2, ix, r.y + 56, Math.min(150, r.x + r.w - ix), 22, t('Kunskapsön'), () => G.menus.show('shop', world.iap), { color: 'blue', icon: 'island' });
+        button(c2, ix, r.y + 56, Math.min(150, r.x + r.w - ix), 22, t('Kunskapsön'), () => G.openShop(world.iap, 'varld'), { color: 'blue', icon: 'island' });
       }
       idxs.forEach((i, col) => {
         const L = LEVELS[i];

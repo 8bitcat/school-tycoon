@@ -93,3 +93,4 @@
 - 2026-12-17 Del 27/46 Skräp och vaktmästare (a9): skräpet ritas större med kontur och skugga (papper, godispapper, bananskal vid mycket skräp). Vaktmästaren bär en kvast och sopar fram och tillbaka med dammkorn där skräpet ligger.
 - 2026-12-17 Del 28/46 Eleverna rör sig i bänkarna (a10): under lektionen räcker eleverna upp handen (i sin egen hudfärg), vänder huvudet mot bänkgrannen och rör axlarna när de skriver, var och en i sin egen takt.
 - 2026-12-17 Släppt 1.6.2 (självuppdatering): delarna 10–28 ur apprapporten.
+- 2026-12-17 Del 29/46 Mätning till köpet (p1): nya händelser skoldag_N (varje skoldag i första skolan, upp till 40), butik_fran:<kassa|hud|start|inred|inred_lista|varld|spel>, kop:<produkt>:<pris i USD> och kop_fran:<varifrån> (även erbjudande och appstore). stats8 tar bara namn, så produkt och pris står i namnet. «kop» skickas som förut.

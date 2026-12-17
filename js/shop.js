@@ -11,6 +11,10 @@ const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? windo
 export const canBuy = () => !!plug() || TEST;
 const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+// mätningen hela vägen till köpet (apprapporten 17 dec, p1): produkt + pris och varifrån butiken öppnades
+let kopFran = 'okand';
+export const setKopFran = (f) => { kopFran = String(f || 'okand').replace(/[^a-z0-9_]/g, '').slice(0, 20) || 'okand'; };
+const kopat = (k) => { st8('kop'); st8(('kop:' + k + ':' + String(PRODUCTS[k]?.usd || '').replace(/[^0-9.]/g, '')).slice(0, 40)); st8(('kop_fran:' + kopFran).slice(0, 40)); };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
 // 1.1-köpen (isNew/offer) finns hos Apple först när 1.1 är godkänd. I appen visas de bara när App Store gav ett pris,
@@ -36,12 +40,12 @@ export async function buy(k) {
   if (!p) return 'error';
   if (p.once && kop.own[k]) return 'owned';
   const NP = plug();
-  if (!NP) { if (TEST) { grantProduct(k); st8('kop'); return 'ok'; } return 'web'; }
+  if (!NP) { if (TEST) { grantProduct(k); kopat(k); return 'ok'; } return 'web'; }
   kopPagar = true;
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: consumable(k) });
     if (!book(tx) && !tx?.transactionId) grantProduct(k);
-    st8('kop');
+    kopat(k);
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');
@@ -64,7 +68,7 @@ export async function restore(quiet = false) {
 export function startShop(onBought) {
   const NP = plug();
   if (!NP) return;
-  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
+  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) kopat(k); onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } onBought?.(null); })
     .catch(() => {})
@@ -80,7 +84,7 @@ function framhavda(onBought) {
   const kor = async (id) => {
     const k = String(id || '').startsWith(PFX) ? String(id).slice(PFX.length) : '';
     if (!PRODUCTS[k] || kopPagar) return;
-    st8('framhavt_kop');
+    st8('framhavt_kop'); setKopFran('appstore');
     if ((await buy(k)) === 'ok') onBought?.(k);
   };
   try { GC.addListener?.('promoted', (d) => { kor(d?.productId); }); } catch { /* ok */ }

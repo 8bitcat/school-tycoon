@@ -13,7 +13,7 @@ import { VERSION, STATS_APP } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
 import { bindSave, claimPendingCash, owns, PRODUCTS } from './kop.js';
-import { startShop, forSale } from './shop.js';
+import { startShop, forSale, setKopFran } from './shop.js';
 import { startNotify } from './notify.js';
 import { buildRoom, placeDecor } from './world.js';
 import { makeVanner } from './vanner.js';
@@ -122,7 +122,7 @@ const G = {
     window.__st.scene = name;
   },
   openPause() { G.menus.show('pause'); if (G.sim) G.sim.paused = true; },
-  openShop(k = null) { G.menus.show('shop', k); },
+  openShop(k = null, fran = 'spel') { setKopFran(fran); G.st8('butik_fran:' + fran); G.menus.show('shop', k); },
   toast(s) { if (G.game && G.sceneName === 'game') G.game.toast(s); else G.flash = { s, life: 2.5 }; },
   happy(why) { if (G.sim) happyMoment(why, prog.days.length); },
   onStar(i) {

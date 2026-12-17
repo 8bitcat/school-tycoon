@@ -743,6 +743,7 @@ export function makeSim(S, hooks = {}) {
     if (roomsOf(w, 'observatory').length) S.rep = clamp(S.rep + 0.12, 0, 100);   // Observatoriet: skolan syns i tidningen
     const summary = { day: S.day, income, salaries, students: present, avgHappy };
     S.lastDay = summary;
+    if (S.level === 0 && summary.day <= 40) st8('skoldag_' + summary.day);   // en händelse per skoldag i första skolan (apprapporten p1)
     S.day++; S.termDay++;
     let report = null;
     if (S.termDay > TERM_DAYS) report = endTerm();

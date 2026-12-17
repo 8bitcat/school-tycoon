@@ -202,7 +202,7 @@ export function makeGame(G) {
   function tryDecorAt(tx, ty) {
     const d = DECOR[st.decor];
     const price = d.iap || d.reward ? 0 : d.price;
-    if (d.iap && !owns(d.iap)) { G.openShop(d.iap); return; }
+    if (d.iap && !owns(d.iap)) { G.openShop(d.iap, 'inred'); return; }
     if (d.reward && !statueOpen(d.reward)) { openPanel('goals', 'saml'); return; }
     if ((d.iap || d.reward) && [...w.objs.values()].some((o) => o.deco === st.decor)) { toast(t('Finns redan')); play('fel'); return; }
     if (S.cash < price) { toast(t('Inte tillräckligt med pengar')); play('fel'); return; }
@@ -350,7 +350,7 @@ export function makeGame(G) {
     const cs = fmt(S.cash) + ' kr', cw0 = tw(cs) + 24 + 12;
     chip(c, L0, 3, 'coin', cs, S.cash < 0 ? C.red : C.ink, cw0);
     { const px = L0 + cw0 - 13, pr = isDown(L0, 0, cw0, HUD_TOP) ? 1 : 0; c.fillStyle = C.ink; c.fillRect(px - 1, 5 + pr, 12, 14); c.fillStyle = C.green2; c.fillRect(px, 6 + pr, 10, 12); c.fillStyle = C.white; c.fillRect(px + 4, 8 + pr, 2, 8); c.fillRect(px + 1, 11 + pr, 8, 2); }
-    ui.hit(L0, 0, cw0, HUD_TOP, () => G.openShop('kassa1'));
+    ui.hit(L0, 0, cw0, HUD_TOP, () => G.openShop('kassa1', 'kassa'));
     game.rects.cash = [L0, 0, cw0, HUD_TOP];
     chip(c, L0 + cw0 + 3, 3, 'star', t('Rykte') + ' ' + Math.floor(S.rep));
     const per = periodAt(S.min);
@@ -359,7 +359,7 @@ export function makeGame(G) {
     // höger: meny, butik, paus, fart och ön – med text under, och träffytan 28×28 (≈ 44 pt på iPhone)
     let hx = R0 - 24;
     hudBtn(c, hx, 'gear', t('Meny'), () => G.openPause()); hx -= HUD_STEP;
-    hudBtn(c, hx, 'bag', t('Butik'), () => G.openShop()); hx -= HUD_STEP;
+    hudBtn(c, hx, 'bag', t('Butik'), () => G.openShop(null, 'hud')); hx -= HUD_STEP;
     hudBtn(c, hx, sim.paused ? 'play' : 'pause', sim.paused ? t('Spela') : t('Paus'), () => { sim.paused = !sim.paused; }); hx -= HUD_STEP;
     hudBtn(c, hx, 'fast', t('Fart'), () => { sim.speed = sim.speed >= 3 ? 1 : sim.speed + 1; sim.paused = false; }, { badge: sim.speed + 'x' }); hx -= HUD_STEP;
     // händelsen «Kunskapsön öppnar» (1.4): ön-knappen med prick när dagens gåva väntar
@@ -803,7 +803,7 @@ export function makeGame(G) {
       if ((d.set || d.reward || k === 'aquarium' || k === 'pet_bed') && isNew('decor_' + k)) { nyBadge(c, r.x + 18, y); seenLater('decor_' + k); }
       text(c, fit(t(d.desc), r.w - 110), r.x + 36, y + 13, { color: C.ink2 });
       const label = locked ? '' : d.iap || d.reward ? t('Gratis') : fmt(d.price) + ' kr';
-      button(c, r.x + r.w - 62, y + 2, 60, 17, label, () => (locked ? (d.reward ? openPanel('goals', 'saml') : G.openShop(d.iap)) : startDecor(k)), { color: locked ? 'blue' : 'green', icon: locked ? 'lock' : null, big: false });
+      button(c, r.x + r.w - 62, y + 2, 60, 17, label, () => (locked ? (d.reward ? openPanel('goals', 'saml') : G.openShop(d.iap, 'inred_lista')) : startDecor(k)), { color: locked ? 'blue' : 'green', icon: locked ? 'lock' : null, big: false });
     });
   }
   // märken som syns i en öppen ruta räknas som sedda när rutan stängs
