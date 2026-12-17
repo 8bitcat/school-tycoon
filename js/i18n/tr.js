@@ -924,5 +924,6 @@ export default {
     "{0} elever blir utan lärare tills du anställer en ny.": "Yenisini alana kadar {0} öğrenci öğretmensiz kalır.",
     "{0} slutar i dag.": "{0} bugün ayrılıyor.",
     "Ja, avskeda": "Evet, kov",
+    "Anställ {0} till {1} {2}": "{1} {2} için {0} al",
   },
 };

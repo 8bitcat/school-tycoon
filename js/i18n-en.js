@@ -891,4 +891,5 @@ export const EN = {
   "{0} elever blir utan lärare tills du anställer en ny.": "{0} students have no teacher until you hire a new one.",
   "{0} slutar i dag.": "{0} leaves today.",
   "Ja, avskeda": "Yes, fire",
+  "Anställ {0} till {1} {2}": "Hire {0} for {1} {2}",
 };

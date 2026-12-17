@@ -924,5 +924,6 @@ export default {
     "{0} elever blir utan lärare tills du anställer en ny.": "{0} uczniów bez nauczyciela, aż zatrudnisz nowego.",
     "{0} slutar i dag.": "{0} odchodzi dziś.",
     "Ja, avskeda": "Tak, zwolnij",
+    "Anställ {0} till {1} {2}": "Zatrudnij: {0} do {1} {2}",
   },
 };

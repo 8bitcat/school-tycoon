@@ -924,5 +924,6 @@ export default {
     "{0} elever blir utan lärare tills du anställer en ny.": "{0} elever står uten lærer til du ansetter en ny.",
     "{0} slutar i dag.": "{0} slutter i dag.",
     "Ja, avskeda": "Ja, si opp",
+    "Anställ {0} till {1} {2}": "Ansett {0} til {1} {2}",
   },
 };

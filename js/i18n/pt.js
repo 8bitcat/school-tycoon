@@ -924,5 +924,6 @@ export default {
     "{0} elever blir utan lärare tills du anställer en ny.": "{0} alunos sem professor até você contratar outro.",
     "{0} slutar i dag.": "{0} sai hoje.",
     "Ja, avskeda": "Sim, demitir",
+    "Anställ {0} till {1} {2}": "Contrate {0} para {1} {2}",
   },
 };

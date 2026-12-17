@@ -59,6 +59,8 @@ export function makeGame(G) {
     const staffed = (role) => S.staff.some((p) => p.role === role && p.room);
     if (!has('class')) return { txt: t('Bygg ett klassrum'), go: () => openPanel('build') };
     if (!staffed('teacher')) return { txt: t('Anställ en lärare'), go: () => openPanel('staff', 'teacher') };
+    // ett rum med personal står tomt (apprapporten 17 dec, u9: lappen bad aldrig om lärare nummer två, och eleverna kom inte)
+    for (const ro of L.roles) { const lk = lacking(ro); if (lk.length && ROLES[ro].room) return { txt: t('Anställ {0} till {1} {2}', t(ROLES[ro].name), t(ROOMS[ROLES[ro].room].name), lk[0].n), go: () => openPanel('staff', ro) }; }
     if (!has('toilet')) return { txt: t('Bygg toaletter'), go: () => openPanel('build') };
     const sick = S.students.find((s) => s.cond && s.cond.diag);
     if ((sick || S.day >= 2) && L.rooms.includes('nurse') && !has('nurse')) return { txt: t('Bygg skolsköterskan'), go: () => openPanel('build') };
@@ -373,6 +375,16 @@ export function makeGame(G) {
         text(c, fit(s, ww - 20), L0 + 17, wy + 7, { color: C.ink });
         ui.hit(L0 - 1, wy - 1, ww + 2, 22, () => openPanel(S.wish.go, S.wish.kind === 'yard' ? 'yard' : null));
       }
+    }
+    // rum som saknar personal får en röd lapp mitt i rummet («Ingen lärare»)
+    if (!st.mode && !st.panel) for (const ro of L.roles) for (const { q } of lacking(ro)) {
+      const [ux, uy] = toUi((q.x + q.w / 2) * T, (q.y + q.h - 0.8) * T), s0 = ro === 'teacher' ? t('Ingen lärare') : t('Ingen personal!'), lw = tw(s0) + 8;
+      const lx = Math.round(ux - lw / 2), ly = Math.round(uy - 5);
+      if (ly < HUD_TOP + 28 || ly > barY() - 12 || lx < 0 || lx + lw > W) continue;
+      const blink = Math.floor(performance.now() / 600) % 2;
+      c.fillStyle = C.ink; c.fillRect(lx - 1, ly - 1, lw + 2, 12); c.fillStyle = blink ? C.red : '#a8323a'; c.fillRect(lx, ly, lw, 10);
+      text(c, s0, lx + 4, ly + 3, { color: '#fff8ec' });
+      ui.hit(lx - 1, ly - 1, lw + 2, 12, () => openPanel('staff', ro));
     }
     // ---- knapparna längst ner: 26 px höga (≈ 44 pt), ovanför hemlinjen ----
     if (!st.mode) {

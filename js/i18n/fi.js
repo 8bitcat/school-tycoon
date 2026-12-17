@@ -924,5 +924,6 @@ export default {
     "{0} elever blir utan lärare tills du anställer en ny.": "{0} oppilasta ilman opettajaa, kunnes palkkaat uuden.",
     "{0} slutar i dag.": "{0} lähtee tänään.",
     "Ja, avskeda": "Kyllä, erota",
+    "Anställ {0} till {1} {2}": "Palkkaa {0}: {1} {2}",
   },
 };

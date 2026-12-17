@@ -924,5 +924,6 @@ export default {
     "{0} elever blir utan lärare tills du anställer en ny.": "{0} studenti senza insegnante finché non ne assumi uno.",
     "{0} slutar i dag.": "{0} se ne va oggi.",
     "Ja, avskeda": "Sì, licenzia",
+    "Anställ {0} till {1} {2}": "Assumi {0} per {1} {2}",
   },
 };

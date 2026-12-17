@@ -924,5 +924,6 @@ export default {
     "{0} elever blir utan lärare tills du anställer en ny.": "{0} murid tanpa guru sampai kamu merekrut yang baru.",
     "{0} slutar i dag.": "{0} keluar hari ini.",
     "Ja, avskeda": "Ya, pecat",
+    "Anställ {0} till {1} {2}": "Rekrut {0} untuk {1} {2}",
   },
 };
