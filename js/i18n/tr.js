@@ -957,5 +957,8 @@ export default {
     "Förslag: glada elever lär sig mer – bygg en lekplats": "İpucu: mutlu öğrenciler daha çok öğrenir – oyun alanı yap",
     "Förslag: ställ bokhyllor och jordglober i klassrummen": "İpucu: sınıflara kitaplık ve küre koy",
     "Förslag: bygg ett klassrum till – fler elever ger fler A": "İpucu: bir sınıf daha yap – daha çok öğrenci, daha çok A",
+    "Medan du var borta": "Sen yokken",
+    "Skolan har tjänat pengar i {0} h": "Okulun {0} saat para kazandı",
+    "Hämta": "Al",
   },
 };

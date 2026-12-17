@@ -86,6 +86,7 @@ const G = {
   persist() {
     if (!G.sim) return;
     const s = G.sim.serialize();
+    s.sparad = Date.now();
     writeJSON(saveKey(s.level), s);
     prog.stars[LEVELS[s.level].id] = s.stars.slice();
     prog.last = s.level;
@@ -97,6 +98,7 @@ const G = {
     if (!G.levelOpen(i)) return;
     if (G.sim) G.persist();
     let s = fresh ? null : readJSON(saveKey(i), null);
+    const sparad = s?.sparad || 0;
     if (!s || s.v !== 1) { s = newSave(i); claimPendingCash(s); if (i === 0 && !prog.started) { prog.started = true; G.st8('spel_start'); } }
     if (s.min === undefined) s.min = 0;
     G.sim = makeSim(s, { sound: play, researchBoost: () => (owns('research') ? 1.5 : 1), pets: () => petList() });
@@ -110,6 +112,7 @@ const G = {
     const tom = ![...G.sim.w.rooms.values()].some((r) => r.type === 'class');
     if (i === 0 && tom && !G.guide.seen()) { s.introShown = true; G.guide.start(); }
     else if (!s.introShown) { s.introShown = true; G.game.toast(t(LEVELS[i].intro), 6); }
+    G.bortaKoll(sparad);
   },
   goto(name) {
     G.menus?.hide();
@@ -173,6 +176,17 @@ G.metaCheck = () => {
 };
 // Välkomstpaketet (G2): en gång, i 72 timmar. Sedan apprapporten 17 dec (p6) efter första terminsbetyget (när rutan stängs),
 // eller efter första stjärnan för den som redan har en. Köpet finns först när 1.1 är godkänd (forSale).
+// medan du var borta (apprapporten 17 dec, p7): halva gårdagens vinst per 8 timmar borta, högst 8 timmar, minst 15 minuter
+G.bortaKoll = (sedan) => {
+  const S = G.sim?.S, g = G.game;
+  if (!sedan || !S || !g || G.sceneName !== 'game' || g.st.borta) return;
+  const h = Math.min(8, (Date.now() - sedan) / 3600e3), dag = S.lastDay;
+  if (h < 0.25 || !dag) return;
+  const kr = Math.round(Math.max(0, dag.income - dag.salaries) * 0.5 * h / 8 / 10) * 10;
+  if (kr < 20) return;
+  g.st.borta = { kr, h: Math.max(1, Math.round(h)) };
+  G.st8('borta_visad');
+};
 G.offerOn = () => !!meta.offer && Date.now() - meta.offer < 72 * 3600e3 && !owns('valkommen');
 G.offerTimmar = () => Math.max(1, Math.ceil((72 * 3600e3 - (Date.now() - (meta.offer || 0))) / 3600e3));
 G.offerCheck = () => {
@@ -315,7 +329,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ---------- appen kommer fram / går undan ----------
-document.addEventListener('visibilitychange', () => { if (document.hidden) G.persist(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { G.persist(); G.doldSedan = Date.now(); } else if (G.doldSedan) { const d = G.doldSedan; G.doldSedan = 0; G.bortaKoll(d); } });
 window.addEventListener('pagehide', () => G.persist());
 // speldagar (betygsfrågan kräver några)
 {

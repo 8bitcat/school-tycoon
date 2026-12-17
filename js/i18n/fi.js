@@ -957,5 +957,8 @@ export default {
     "Förslag: glada elever lär sig mer – bygg en lekplats": "Vinkki: iloiset oppilaat oppivat enemmän – rakenna leikkipaikka",
     "Förslag: ställ bokhyllor och jordglober i klassrummen": "Vinkki: laita kirjahyllyjä ja karttapalloja luokkiin",
     "Förslag: bygg ett klassrum till – fler elever ger fler A": "Vinkki: rakenna toinen luokka – enemmän oppilaita, enemmän A:ita",
+    "Medan du var borta": "Sillä aikaa kun olit poissa",
+    "Skolan har tjänat pengar i {0} h": "Koulu ansaitsi rahaa {0} h ajan",
+    "Hämta": "Kerää",
   },
 };

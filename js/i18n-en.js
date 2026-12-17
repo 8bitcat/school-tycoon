@@ -924,4 +924,7 @@ export const EN = {
   "Förslag: glada elever lär sig mer – bygg en lekplats": "Tip: happy students learn more – build a playground",
   "Förslag: ställ bokhyllor och jordglober i klassrummen": "Tip: put bookshelves and globes in the classrooms",
   "Förslag: bygg ett klassrum till – fler elever ger fler A": "Tip: build another classroom – more students, more A",
+  "Medan du var borta": "While you were away",
+  "Skolan har tjänat pengar i {0} h": "Your school earned money for {0} h",
+  "Hämta": "Collect",
 };

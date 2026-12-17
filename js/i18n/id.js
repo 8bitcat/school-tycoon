@@ -957,5 +957,8 @@ export default {
     "Förslag: glada elever lär sig mer – bygg en lekplats": "Saran: murid senang belajar lebih banyak – bangun taman bermain",
     "Förslag: ställ bokhyllor och jordglober i klassrummen": "Saran: taruh rak buku dan bola dunia di kelas",
     "Förslag: bygg ett klassrum till – fler elever ger fler A": "Saran: bangun kelas lagi – lebih banyak murid, lebih banyak A",
+    "Medan du var borta": "Selama kamu pergi",
+    "Skolan har tjänat pengar i {0} h": "Sekolahmu menghasilkan uang selama {0} jam",
+    "Hämta": "Ambil",
   },
 };

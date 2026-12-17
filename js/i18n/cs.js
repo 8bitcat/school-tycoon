@@ -957,5 +957,8 @@ export default {
     "Förslag: glada elever lär sig mer – bygg en lekplats": "Tip: šťastní žáci se učí víc – postav hřiště",
     "Förslag: ställ bokhyllor och jordglober i klassrummen": "Tip: dej do tříd knihovny a glóby",
     "Förslag: bygg ett klassrum till – fler elever ger fler A": "Tip: postav další třídu – víc žáků, víc A",
+    "Medan du var borta": "Zatímco jsi byl pryč",
+    "Skolan har tjänat pengar i {0} h": "Škola vydělávala {0} h",
+    "Hämta": "Vybrat",
   },
 };

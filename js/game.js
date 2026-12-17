@@ -329,7 +329,7 @@ export function makeGame(G) {
 
   // ---------- ritning ----------
   game.draw = (ctx, dt, layers) => {
-    sim.update(st.report || st.star ? 0 : dt);   // tiden står still medan betygen och stjärnan visas (apprapporten 17 dec, a19)
+    sim.update(st.report || st.star || st.borta ? 0 : dt);   // tiden står still medan betygen och stjärnan visas (apprapporten 17 dec, a19)
     const scen = miljoScen(); if (scen !== st.miljo) { st.miljo = scen; miljo(scen); }
     if (!S.rastSedd && S.phase === 'day') { const k = periodAt(S.min).kind; if (k === 'break' && S.students.length) st.iRast = true; else if (st.iRast) S.rastSedd = true; }
     if (st.toast) { st.toast.life -= dt; if (st.toast.life <= 0) st.toast = null; }
@@ -458,11 +458,12 @@ export function makeGame(G) {
       lines.forEach((l, i) => text(c, l, W >> 1, ty + 6 + i * 10, { big: true, align: 'center', color: C.chalk }));
       if (kn) { button(c, (W >> 1) - 55, ty + th - 28, 110, 24, kn.label, kn.fn, { color: 'yellow', icon: 'coin', big: true }); game.rects.kassaKnapp = [(W >> 1) - 55, ty + th - 28, 110, 24]; }
     }
-    const modal = st.report || st.star || sim.events?.card || null;
+    const modal = st.report || st.star || st.borta || sim.events?.card || null;
     if (modal) { modal.popT ||= performance.now(); }
     const pm = modal ? popIn(c, modal.popT) : false;
     if (st.report) drawReport(c);
     else if (st.star) drawStar(c);
+    else if (st.borta) drawBorta(c);
     else if (sim.events?.card) drawCard(c);
     if (pm) c.restore();
     if (st.confirm) { st.confirm.popT ||= performance.now(); const pc = popIn(c, st.confirm.popT); drawConfirm(c); if (pc) c.restore(); }
@@ -1093,6 +1094,19 @@ export function makeGame(G) {
     const kort = S.cash < 1500;   // kassan räcker inte till ett klassrum
     if (kort) button(c, r.x, r.y + r.h - 22, 110, 22, t('Skolkassan'), () => { st.report = null; G.openShop('kassa1', 'betyg'); }, { color: 'yellow', icon: 'coin' });
     button(c, r.x + r.w - 100, r.y + r.h - 22, 100, 22, t('Ny termin'), () => { st.report = null; G.offerCheck?.(); }, { color: 'green', icon: 'check' });
+  }
+  // medan du var borta (apprapporten 17 dec, p7): skolan har tjänat pengar, upp till 8 timmar
+  function drawBorta(c) {
+    const b = st.borta, W = ui.W, H = ui.H;
+    ui.block();
+    c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
+    const pw = 220, ph = 92, px = (W - pw) >> 1, py = (H - ph) >> 1;
+    chalkPanel(c, px, py, pw, ph);
+    text(c, t('Medan du var borta'), W >> 1, py + 9, { big: true, align: 'center', color: C.chalk });
+    icon(c, 'coin', (W >> 1) - 8 - (tw('+' + fmt(b.kr) + ' kr', true) >> 1) - 10, py + 25);
+    text(c, '+' + fmt(b.kr) + ' kr', (W >> 1) + 6, py + 29, { big: true, align: 'center', color: C.gold });
+    text(c, t('Skolan har tjänat pengar i {0} h', b.h), W >> 1, py + 46, { align: 'center', color: C.chalk });
+    button(c, (W >> 1) - 50, py + ph - 30, 100, 24, t('Hämta'), () => { S.cash += b.kr; st.borta = null; play('coin'); G.persist(); try { window.stats8?.h('borta_hamtad'); } catch { /* ingen statistik */ } }, { color: 'green', icon: 'coin' });
   }
   function drawStar(c) {
     const s = st.star, W = ui.W, H = ui.H;

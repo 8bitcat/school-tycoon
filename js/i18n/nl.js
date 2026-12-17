@@ -957,5 +957,8 @@ export default {
     "Förslag: glada elever lär sig mer – bygg en lekplats": "Tip: blije leerlingen leren meer – bouw een speeltuin",
     "Förslag: ställ bokhyllor och jordglober i klassrummen": "Tip: zet boekenkasten en globes in de klaslokalen",
     "Förslag: bygg ett klassrum till – fler elever ger fler A": "Tip: bouw nog een klaslokaal – meer leerlingen, meer A",
+    "Medan du var borta": "Terwijl je weg was",
+    "Skolan har tjänat pengar i {0} h": "Je school verdiende {0} uur lang geld",
+    "Hämta": "Ophalen",
   },
 };
