@@ -148,6 +148,21 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   if (dark > 0) { ctx.fillStyle = `rgba(20,16,40,${dark.toFixed(3)})`; ctx.fillRect(cam.x, cam.y, view.w + T, view.h + T); }
 }
 
+// hudfärgen ur figurens ansikte (framifrån): den vanligaste färgen mitt i ansiktet
+const HUD = new Map();
+function hudfarg(im, sprite, CH) {
+  if (HUD.has(sprite)) return HUD.get(sprite);
+  let f = '#f6c9a3';
+  try {
+    const c = document.createElement('canvas'); c.width = 16; c.height = CH;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0, 16, CH, 0, 0, 16, CH);
+    const d = g.getImageData(4, CH - 24 + 8, 8, 6).data, n = new Map();
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200 || d[i] + d[i + 1] + d[i + 2] < 150) continue; const k = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; n.set(k, (n.get(k) || 0) + 1); }
+    let best = 0; for (const [k, v] of n) if (v > best) { best = v; f = '#' + k.toString(16).padStart(6, '0'); }
+  } catch { /* behåll standardfärgen */ }
+  HUD.set(sprite, f); return f;
+}
+
 // vaktmästaren bär en kvast och sopar där skräpet ligger (apprapporten 17 dec, a9)
 function ritaKvast(ctx, a, x, y, CH, face, moving, t) {
   const fot = y + CH - 1, sopar = !moving && a.cleaning != null;
@@ -260,7 +275,21 @@ function drawAgent(ctx, a, sim, opt) {
     }
     return;
   }
-  if (im) {
+  // eleverna i bänkarna lever (apprapporten 17 dec, a10): räcker upp handen, vänder huvudet mot bänkgrannen och skriver
+  let lyft = false, vrid = 0;
+  if (im && a.kind === 's' && a.goal === 'desk' && !moving && pose === 'sit' && face === 'up' && a.spot?.rowX == null && sim.periodNow?.().kind === 'lesson') {
+    const per = 8 + (p.id % 5), tt = sim.t + p.id * 2.3, c = tt % per, n = Math.floor(tt / per), m = (n + p.id) % 4;
+    if (m === 0 && c < 1.6) lyft = true;
+    else if (m === 2 && c < 1.4) vrid = (p.id + n) % 2 ? 1 : -1;
+    else if (c > 3 && c < 5) x += Math.floor(sim.t * 4) % 2;   // skriver: axlarna rör sig lite
+  }
+  if (im && vrid) {   // huvudet från sidobilden, kroppen bakifrån (sittbilderna har huvudet på samma höjd)
+    const hh = CH - 24 + 15;
+    if (vrid < 0) { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, 3 * 16, ROW.right * CH, 16, hh, 0, 0, 16, hh); ctx.restore(); }
+    else ctx.drawImage(im, 3 * 16, ROW.right * CH, 16, hh, x, y, 16, hh);
+    ctx.drawImage(im, 3 * 16, ROW.up * CH + hh, 16, CH - hh, x, y + hh, 16, CH - hh);
+    if (julAktiv()) ritaLuva(ctx, x, y, CH, vrid < 0 ? 'left' : 'right');
+  } else if (im) {
     if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * CH, 16, CH, 0, 0, 16, CH); ctx.restore(); }
     else ctx.drawImage(im, col * 16, row * CH, 16, CH, x, y, 16, CH);
     if (a.kind === 's' && julAktiv()) ritaLuva(ctx, x, y, CH, face);
@@ -268,6 +297,12 @@ function drawAgent(ctx, a, sim, opt) {
     ctx.fillStyle = C.ink; ctx.fillRect(x + 4, y + 4, 8, 19);
     ctx.fillStyle = a.kind === 's' ? '#5fa8e0' : '#d9493d'; ctx.fillRect(x + 5, y + 12, 6, 10);
     ctx.fillStyle = '#f6c9a3'; ctx.fillRect(x + 5, y + 5, 6, 6);
+  }
+  if (lyft) {   // uppräckt hand på höger sida, i elevens egen hudfärg
+    const o = CH - 24, hud = hudfarg(im, sprite, CH), ax = x + 12, top = y + o + 3 + (Math.floor(sim.t * 3) % 2), axel = y + o + 13;
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(ax - 1, top + 2, 4, axel - top - 1); ctx.fillRect(ax - 1, top - 1, 5, 5);   // kontur: armen och handen
+    ctx.fillStyle = hud; ctx.fillRect(ax, top + 3, 2, axel - top - 3); ctx.fillRect(ax, top, 3, 3);
+    ctx.fillStyle = 'rgba(43,29,46,0.3)'; ctx.fillRect(ax + 2, top + 2, 1, 1);
   }
   if (a.kind === 'p' && p.role === 'janitor') ritaKvast(ctx, a, x, y, CH, face, moving, sim.t);
   // föreläsningssalen: stolsryggarna ritas över den som sitter (Fables lecture_row_back)
