@@ -132,7 +132,7 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
       text(ctx, g, gx + 1, gy + 1, { color: '#fff' });
     }
   }
-  for (const f of sim.floats) text(ctx, f.text, Math.round(f.x * T + 8), Math.round(f.y * T), { align: 'center', color: f.color, shadow: C.ink });
+  for (const f of sim.floats) text(ctx, f.text, Math.round(f.x * T + 8), Math.round(f.y * T), { align: 'center', color: f.color, shadow: C.ink, big: !!f.big });
   if (snoHar(sim)) ritaSnofallVarld(ctx, w, cam, view, (x, y) => inBuilding(w, x, y));
   // kvällsdunkel
   const S = sim.S;

@@ -42,6 +42,14 @@ export function makeSim(S, hooks = {}) {
   for (const p of S.staff) if (p.role === 'teacher' && !tsp.includes(p.sprite)) p.sprite = tsp[p.id % tsp.length];
   if (S.cands?.teacher?.some((c) => !tsp.includes(c.sprite))) delete S.cands.teacher;
   const float = (x, y, text, color) => sim.floats.push({ x, y, text, color, life: 1.6 });
+  // snackautomaten (apprapporten 17 dec, a24): ett tydligt «+10 kr» ovanför automaten, och flera köp i rad slås ihop till en summa
+  function vendFloat(vo, a) {
+    const inc = ECON.vendingIncome, f = vo?.flt;
+    if (f && f.life > 0.5 && sim.floats.includes(f)) { f.sum += inc; f.text = '+' + f.sum + ' kr'; f.life = 1.6; f.y = f.y0; return; }
+    const x = vo ? vo.x + (vo.fw || 1) / 2 - 0.5 : a.x, y = vo ? vo.y - 1.2 : a.y - 1;
+    const n = { x, y, y0: y, text: '+' + inc + ' kr', sum: inc, color: '#ffd95c', life: 1.6, big: true };
+    sim.floats.push(n); if (vo) vo.flt = n;
+  }
   sim.float = float;
   const sound = (n) => hooks.sound?.(n);
   const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
@@ -457,7 +465,7 @@ export function makeSim(S, hooks = {}) {
     if (sim.street?.arrive(a)) return;   // busshållplatsen och cykelstället
     if (a.spot) { a.pose = a.spot.pose; a.face = a.spot.face; }
     if (a.goal === 'clean' && a.litter != null) { a.wait = 6; a.cleaning = a.litter; }
-    if (a.goal === 'vend') { const vo = [...w.objs.values()].find((o) => o.spots.includes(a.spot)); if (vo) vo.earned = (vo.earned || 0) + ECON.vendingIncome; S.cash += ECON.vendingIncome; S.stats.vend = (S.stats.vend || 0) + ECON.vendingIncome; float(a.x, a.y - 1, '+' + ECON.vendingIncome + ' kr', '#ffd95c'); a.wait = 2; a.ref.happy = clamp(a.ref.happy + 3, 0, 100); if (rnd() < 0.45) dropLitter(a.x, a.y + 1); }
+    if (a.goal === 'vend') { const vo = [...w.objs.values()].find((o) => o.spots.includes(a.spot)); if (vo) vo.earned = (vo.earned || 0) + ECON.vendingIncome; S.cash += ECON.vendingIncome; S.stats.vend = (S.stats.vend || 0) + ECON.vendingIncome; vendFloat(vo, a); a.wait = 2; a.ref.happy = clamp(a.ref.happy + 3, 0, 100); if (rnd() < 0.45) dropLitter(a.x, a.y + 1); }
     if (a.goal === 'locker') { a.wait = 1.5; a.ref.happy = clamp(a.ref.happy + 1.5, 0, 100); }
     if (a.goal === 'admire') { a.wait = 3; a.ref.happy = clamp(a.ref.happy + 1, 0, 100); }
     if (a.goal === 'drink') { a.wait = 5; a.ref.happy = clamp(a.ref.happy + 2, 0, 100); }
