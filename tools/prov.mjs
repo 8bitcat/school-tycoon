@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import fs from 'fs';
 import { startServer } from './serve.mjs';
 
-const PORT = 8975;
+const PORT = +(process.env.PROV_PORT || 8975);
 const srv = await startServer(PORT);
 fs.mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch();
