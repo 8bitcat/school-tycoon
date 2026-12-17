@@ -937,5 +937,6 @@ export default {
     "Bara en julsång": "Bare en julesang",
     "God jul och gott nytt år!": "God jul og godt nyttår!",
     "Bussen är här!": "Bussen er her!",
+    "Höjs av: skicklig lärare, glada elever, inredning": "Økes av: dyktig lærer, glade elever, innredning",
   },
 };

@@ -937,5 +937,6 @@ export default {
     "Bara en julsång": "Alleen een kerstlied",
     "God jul och gott nytt år!": "Vrolijk kerstfeest en gelukkig nieuwjaar!",
     "Bussen är här!": "De bus is er!",
+    "Höjs av: skicklig lärare, glada elever, inredning": "Hoger door: goede leraar, blije leerlingen, inrichting",
   },
 };

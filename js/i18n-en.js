@@ -904,4 +904,5 @@ export const EN = {
   "Bara en julsång": "Just a carol",
   "God jul och gott nytt år!": "Merry Christmas and a happy New Year!",
   "Bussen är här!": "The bus is here!",
+  "Höjs av: skicklig lärare, glada elever, inredning": "Raised by: skilled teacher, happy students, decor",
 };

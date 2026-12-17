@@ -631,6 +631,9 @@ export function makeSim(S, hooks = {}) {
         let g = BASE_LEARN * rate * st.apt * (0.75 + st.happy / 200);
         if (st.cond) g *= 1 - CONDITIONS[st.cond.id].pen;
         st.know = Math.min(100, st.know + g * dm);
+        // synligt lärande (apprapporten 17 dec, m11): ett «+» stiger från bänken för varje och en halv kunskapspoäng
+        st.kf = (st.kf || 0) + g * dm;
+        if (st.kf >= 1.5 && st.know < 100) { st.kf = 0; float(a.x, a.y - 0.6, '+1', '#6cc05a'); }
         // läraren märker krämpor
         if (st.cond && !st.cond.diag) {
           st.cond.dg = (st.cond.dg || 0) + dm * (0.5 + t.skill * 0.25);

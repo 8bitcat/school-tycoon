@@ -623,13 +623,16 @@ export function makeGame(G) {
       if (r.type === 'class') {
         const n = S.students.filter((q) => q.cls === r.id).length;
         text(c, t('{0} elever, {1} bänkar', n, sim.deskCount(r)), inner.x, yy); yy += 9;
-        text(c, t('Lärtakt {0} %', Math.round(sim.learnRate(r) * 100)), inner.x, yy);
+        // lärtakten som en stapel med vad som höjer den (apprapporten 17 dec, m11)
+        const lr = sim.learnRate(r);
+        text(c, t('Lärtakt {0} %', Math.round(lr * 100)), inner.x, yy);
         const nu = sim.unrulyIn(r);
         if (nu) text(c, t('{0} bråkiga', nu), inner.x + inner.w, yy, { align: 'right', color: C.red });
-        yy += 9;
+        yy += 8; bar(c, inner.x, yy, inner.w, Math.min(1, lr / 1.6), lr >= 1 ? C.green2 : lr >= 0.7 ? C.gold : C.red, 5); yy += 8;
+        para(c, t('Höjs av: skicklig lärare, glada elever, inredning'), inner.x, yy, inner.w, { color: C.ink2 }); yy += 18;
       }
       if (['nurse', 'principal', 'counsel', 'psych'].includes(r.type)) { text(c, t('I kö: {0}', sim.queueLen(r)), inner.x, yy); yy += 9; }
-      para(c, t(def.desc), inner.x, yy, inner.w, { color: C.ink2 });
+      if (r.type !== 'class') para(c, t(def.desc), inner.x, yy, inner.w, { color: C.ink2 });
       button(c, inner.x, inner.y + inner.h - 35, inner.w, 16, t('Vrid (flytta dörren)'), () => {
         if (turnRoom(w, r)) { play('build'); sim.afterBuild(); G.persist(); }
         else { play('fel'); toast(t('Dörren får inte plats på någon annan vägg här')); }
