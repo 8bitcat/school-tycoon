@@ -950,5 +950,12 @@ export default {
     "Skolkassan": "Okul kasası",
     "Fattas {0} kr": "{0} kr eksik",
     "Det fattas {0} kr": "{0} kr eksik",
+    "Nästa stjärna: {0} A på en termin – du fick {1}": "Sonraki yıldız: bir dönemde {0} A – sende {1}",
+    "Nästa stjärna:": "Sonraki yıldız:",
+    "Förslag: anställ en lärare till {0} {1}": "İpucu: {0} {1} için öğretmen al",
+    "Förslag: byt till en lärare med fler stjärnor": "İpucu: daha çok yıldızlı bir öğretmen al",
+    "Förslag: glada elever lär sig mer – bygg en lekplats": "İpucu: mutlu öğrenciler daha çok öğrenir – oyun alanı yap",
+    "Förslag: ställ bokhyllor och jordglober i klassrummen": "İpucu: sınıflara kitaplık ve küre koy",
+    "Förslag: bygg ett klassrum till – fler elever ger fler A": "İpucu: bir sınıf daha yap – daha çok öğrenci, daha çok A",
   },
 };

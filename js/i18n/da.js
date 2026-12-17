@@ -950,5 +950,12 @@ export default {
     "Skolkassan": "Skolekassen",
     "Fattas {0} kr": "Mangler {0} kr",
     "Det fattas {0} kr": "Der mangler {0} kr",
+    "Nästa stjärna: {0} A på en termin – du fick {1}": "Næste stjerne: {0} A på et semester – du fik {1}",
+    "Nästa stjärna:": "Næste stjerne:",
+    "Förslag: anställ en lärare till {0} {1}": "Tip: ansæt en lærer til {0} {1}",
+    "Förslag: byt till en lärare med fler stjärnor": "Tip: skift til en lærer med flere stjerner",
+    "Förslag: glada elever lär sig mer – bygg en lekplats": "Tip: glade elever lærer mere – byg en legeplads",
+    "Förslag: ställ bokhyllor och jordglober i klassrummen": "Tip: stil bogreoler og globusser i klasselokalerne",
+    "Förslag: bygg ett klassrum till – fler elever ger fler A": "Tip: byg et klasselokale mere – flere elever giver flere A",
   },
 };

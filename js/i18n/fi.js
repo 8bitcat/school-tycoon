@@ -950,5 +950,12 @@ export default {
     "Skolkassan": "Koulun kassa",
     "Fattas {0} kr": "Puuttuu {0} kr",
     "Det fattas {0} kr": "Puuttuu {0} kr",
+    "Nästa stjärna: {0} A på en termin – du fick {1}": "Seuraava tähti: {0} A yhdellä lukukaudella – sait {1}",
+    "Nästa stjärna:": "Seuraava tähti:",
+    "Förslag: anställ en lärare till {0} {1}": "Vinkki: palkkaa opettaja: {0} {1}",
+    "Förslag: byt till en lärare med fler stjärnor": "Vinkki: vaihda opettajaan, jolla on enemmän tähtiä",
+    "Förslag: glada elever lär sig mer – bygg en lekplats": "Vinkki: iloiset oppilaat oppivat enemmän – rakenna leikkipaikka",
+    "Förslag: ställ bokhyllor och jordglober i klassrummen": "Vinkki: laita kirjahyllyjä ja karttapalloja luokkiin",
+    "Förslag: bygg ett klassrum till – fler elever ger fler A": "Vinkki: rakenna toinen luokka – enemmän oppilaita, enemmän A:ita",
   },
 };

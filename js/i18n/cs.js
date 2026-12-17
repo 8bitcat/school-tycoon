@@ -950,5 +950,12 @@ export default {
     "Skolkassan": "Pokladna",
     "Fattas {0} kr": "Chybí {0} kr",
     "Det fattas {0} kr": "Chybí {0} kr",
+    "Nästa stjärna: {0} A på en termin – du fick {1}": "Další hvězda: {0} A za pololetí – máš {1}",
+    "Nästa stjärna:": "Další hvězda:",
+    "Förslag: anställ en lärare till {0} {1}": "Tip: najmi učitele do: {0} {1}",
+    "Förslag: byt till en lärare med fler stjärnor": "Tip: vezmi učitele s více hvězdami",
+    "Förslag: glada elever lär sig mer – bygg en lekplats": "Tip: šťastní žáci se učí víc – postav hřiště",
+    "Förslag: ställ bokhyllor och jordglober i klassrummen": "Tip: dej do tříd knihovny a glóby",
+    "Förslag: bygg ett klassrum till – fler elever ger fler A": "Tip: postav další třídu – víc žáků, víc A",
   },
 };

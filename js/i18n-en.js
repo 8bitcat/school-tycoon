@@ -917,4 +917,11 @@ export const EN = {
   "Skolkassan": "School funds",
   "Fattas {0} kr": "Need {0} kr",
   "Det fattas {0} kr": "You need {0} kr more",
+  "Nästa stjärna: {0} A på en termin – du fick {1}": "Next star: {0} A in one term – you got {1}",
+  "Nästa stjärna:": "Next star:",
+  "Förslag: anställ en lärare till {0} {1}": "Tip: hire a teacher for {0} {1}",
+  "Förslag: byt till en lärare med fler stjärnor": "Tip: switch to a teacher with more stars",
+  "Förslag: glada elever lär sig mer – bygg en lekplats": "Tip: happy students learn more – build a playground",
+  "Förslag: ställ bokhyllor och jordglober i klassrummen": "Tip: put bookshelves and globes in the classrooms",
+  "Förslag: bygg ett klassrum till – fler elever ger fler A": "Tip: build another classroom – more students, more A",
 };

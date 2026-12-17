@@ -1045,6 +1045,17 @@ export function makeGame(G) {
   }
 
   // ---- betygsrapporten (terminens slut) ----
+  // ett konkret förslag på vad som höjer betygen, utifrån hur skolan ser ut just nu
+  function forslagBetyg() {
+    const sak = lacking('teacher');
+    if (sak.length) return t('Förslag: anställ en lärare till {0} {1}', t(ROOMS[ROLES.teacher.room].name), sak[0].n);
+    const lar = S.staff.filter((p) => p.role === 'teacher');
+    if (lar.length && lar.reduce((s, p) => s + p.skill, 0) / lar.length < 2.5) return t('Förslag: byt till en lärare med fler stjärnor');
+    if ((S.lastDay?.avgHappy ?? 70) < 60) return t('Förslag: glada elever lär sig mer – bygg en lekplats');
+    const deko = [...w.objs.values()].filter((o) => o.deco === 'bookshelf_tall' || o.deco === 'globe').length;
+    if (deko < [...w.rooms.values()].filter((q) => q.type === 'class').length * 2) return t('Förslag: ställ bokhyllor och jordglober i klassrummen');
+    return t('Förslag: bygg ett klassrum till – fler elever ger fler A');
+  }
   function drawReport(c) {
     const rep = st.report, W = ui.W, H = ui.H;
     ui.block();
@@ -1069,7 +1080,18 @@ export function makeGame(G) {
     const best = rep.perClass.slice().sort((a, b) => b.grades.A - a.grades.A)[0];
     if (best && best.teacher) { text(c, t('Bästa klassen: {0} ({1} A)', best.teacher, best.grades.A), r.x, y, { color: C.ink2 }); y += 9; }
     if (best && best.top) { text(c, t('Terminens stjärnelev: {0}', best.top), r.x, y, { color: C.ink2 }); y += 9; }
-    text(c, t('Rekord: {0} A på en termin', S.stats.aBest), r.x, y, { color: C.ink2 });
+    text(c, t('Rekord: {0} A på en termin', S.stats.aBest), r.x, y, { color: C.ink2 }); y += 11;
+    // nästa steg (apprapporten 17 dec, p4): vad som fattas till nästa stjärna och ett förslag
+    const gi = L.goals.findIndex((g, i) => !S.stars[i]), mal = gi >= 0 ? L.goals[gi] : null;
+    if (mal && y < r.y + r.h - 40) {
+      c.fillStyle = '#fff3a8'; c.fillRect(r.x - 2, y - 2, r.w + 4, 26);
+      icon(c, 'star', r.x, y + 4);
+      const rad1 = mal.t === 'aTerm' ? t('Nästa stjärna: {0} A på en termin – du fick {1}', mal.n, rep.count.A) : t('Nästa stjärna:') + ' ' + t(GOAL_TEXT[mal.t], fmt(mal.n)) + ' (' + fmt(sim.goalValue(mal)) + ')';
+      text(c, fit(rad1, r.w - 22), r.x + 18, y + 2, { big: true, color: C.ink });
+      text(c, fit(forslagBetyg(), r.w - 22), r.x + 18, y + 15, { color: C.ink2 });
+    }
+    const kort = S.cash < 1500;   // kassan räcker inte till ett klassrum
+    if (kort) button(c, r.x, r.y + r.h - 22, 110, 22, t('Skolkassan'), () => { st.report = null; G.openShop('kassa1', 'betyg'); }, { color: 'yellow', icon: 'coin' });
     button(c, r.x + r.w - 100, r.y + r.h - 22, 100, 22, t('Ny termin'), () => { st.report = null; }, { color: 'green', icon: 'check' });
   }
   function drawStar(c) {
