@@ -320,7 +320,7 @@ export function makeGame(G) {
 
   // ---------- ritning ----------
   game.draw = (ctx, dt, layers) => {
-    sim.update(dt);
+    sim.update(st.report || st.star ? 0 : dt);   // tiden står still medan betygen och stjärnan visas (apprapporten 17 dec, a19)
     const scen = miljoScen(); if (scen !== st.miljo) { st.miljo = scen; miljo(scen); }
     if (!S.rastSedd && S.phase === 'day') { const k = periodAt(S.min).kind; if (k === 'break' && S.students.length) st.iRast = true; else if (st.iRast) S.rastSedd = true; }
     if (st.toast) { st.toast.life -= dt; if (st.toast.life <= 0) st.toast = null; }
@@ -1039,10 +1039,14 @@ export function makeGame(G) {
     // staplar
     const max = Math.max(1, ...GRADES.map((g) => rep.count[g]));
     const bw = Math.floor((r.w - 10) / 6) - 4, baseY = r.y + 70;
+    // staplarna fylls en i taget (A först), med ett litet ljud när varje stapel är full
+    const now = performance.now() / 1000; rep.t0 ||= now; const el = now - rep.t0;
     GRADES.forEach((g, i) => {
-      const n = rep.count[g], h = Math.round(56 * n / max), x = r.x + 4 + i * (bw + 4);
+      const k = Math.max(0, Math.min(1, (el - i * 0.3) / 0.35)), e = 1 - (1 - k) * (1 - k);
+      if (k >= 1 && !(rep.ljud ||= {})[g] && rep.count[g]) { rep.ljud[g] = true; play('tap'); }
+      const n = Math.round(rep.count[g] * e), h = Math.round(56 * rep.count[g] / max * e), x = r.x + 4 + i * (bw + 4);
       c.fillStyle = C.ink; c.fillRect(x - 1, baseY - h - 1, bw + 2, h + 2); c.fillStyle = GRADE_COLOR[g]; c.fillRect(x, baseY - h, bw, h);
-      text(c, String(n), x + (bw >> 1), baseY - h - 9, { big: true, align: 'center' });
+      if (k > 0) text(c, String(n), x + (bw >> 1), baseY - h - 9, { big: true, align: 'center' });
       icon(c, 'grade_' + g, x + ((bw - 16) >> 1), baseY + 2);
     });
     let y = baseY + 22;
