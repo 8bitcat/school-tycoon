@@ -906,4 +906,7 @@ export const EN = {
   "Bussen är här!": "The bus is here!",
   "Höjs av: skicklig lärare, glada elever, inredning": "Raised by: skilled teacher, happy students, decor",
   "Bygg en lekplats – eleverna leker på rasten": "Build a playground – students play at break",
+  "Betyg i morgon: ca {0} kr i bonus": "Grades tomorrow: about {0} kr bonus",
+  "Betyg om {0} dagar: ca {1} kr i bonus": "Grades in {0} days: about {1} kr bonus",
+  "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Grades in {0} days: A gives 400 kr, B 200 kr",
 };

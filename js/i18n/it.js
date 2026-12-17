@@ -939,5 +939,8 @@ export default {
     "Bussen är här!": "È arrivato lo scuolabus!",
     "Höjs av: skicklig lärare, glada elever, inredning": "Sale con: bravo prof, studenti felici, arredi",
     "Bygg en lekplats – eleverna leker på rasten": "Costruisci un'area giochi per la ricreazione",
+    "Betyg i morgon: ca {0} kr i bonus": "Voti domani: circa {0} kr di bonus",
+    "Betyg om {0} dagar: ca {1} kr i bonus": "Voti tra {0} giorni: circa {1} kr di bonus",
+    "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Voti tra {0} giorni: A vale 400 kr, B 200 kr",
   },
 };

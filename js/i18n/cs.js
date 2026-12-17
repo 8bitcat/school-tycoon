@@ -939,5 +939,8 @@ export default {
     "Bussen är här!": "Autobus je tady!",
     "Höjs av: skicklig lärare, glada elever, inredning": "Zvýší: dobrý učitel, veselí žáci, vybavení",
     "Bygg en lekplats – eleverna leker på rasten": "Postav hřiště – žáci si hrají o přestávce",
+    "Betyg i morgon: ca {0} kr i bonus": "Známky zítra: asi {0} kr bonus",
+    "Betyg om {0} dagar: ca {1} kr i bonus": "Známky za {0} dní: asi {1} kr bonus",
+    "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Známky za {0} dní: A dá 400 kr, B 200 kr",
   },
 };

@@ -76,3 +76,4 @@
 - 2026-12-17 Del 10/46 Första bussen (m10): när den första morgonbussen med elever kör in åker kameran till hållplatsen (om ingen ruta är öppen), och när den stannar säger lappen «Bussen är här!». En gång per sparfil (S.busVisad).
 - 2026-12-17 Del 11/46 Synligt lärande (m11): ett grönt «+1» stiger från bänken för varje 1,5 kunskapspoäng en elev lär sig under lektionen, och klassrummets kort visar lärtakten som stapel med «Höjs av: skicklig lärare, glada elever, inredning».
 - 2026-12-17 Del 12/46 Lekplatsen (m12): efter första rasten med elever säger lappen «Bygg en lekplats – eleverna leker på rasten» (om skolan saknar lek och har minst 150 kr) och öppnar Bygg på fliken Skolgården.
+- 2026-12-17 Del 13/46 Dagens summering (m13): rutan efter varje dag har en andra rad med betygsbonusen som väntar och dagarna kvar («Betyg om 7 dagar: ca 1 200 kr i bonus», eller «A ger 400 kr, B 200 kr» när prognosen är noll). Rutan ligger nu under lappen och klarar radbrytning.

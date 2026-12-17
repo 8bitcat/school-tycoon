@@ -939,5 +939,8 @@ export default {
     "Bussen är här!": "O ônibus chegou!",
     "Höjs av: skicklig lärare, glada elever, inredning": "Sobe com: bom professor, alunos felizes, decoração",
     "Bygg en lekplats – eleverna leker på rasten": "Construa um parquinho para o recreio",
+    "Betyg i morgon: ca {0} kr i bonus": "Notas amanhã: cerca de {0} kr de bônus",
+    "Betyg om {0} dagar: ca {1} kr i bonus": "Notas em {0} dias: cerca de {1} kr de bônus",
+    "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Notas em {0} dias: A dá 400 kr, B 200 kr",
   },
 };

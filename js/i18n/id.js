@@ -939,5 +939,8 @@ export default {
     "Bussen är här!": "Busnya datang!",
     "Höjs av: skicklig lärare, glada elever, inredning": "Naik karena: guru hebat, murid senang, dekorasi",
     "Bygg en lekplats – eleverna leker på rasten": "Bangun taman bermain untuk jam istirahat",
+    "Betyg i morgon: ca {0} kr i bonus": "Nilai besok: sekitar {0} kr bonus",
+    "Betyg om {0} dagar: ca {1} kr i bonus": "Nilai dalam {0} hari: sekitar {1} kr bonus",
+    "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Nilai dalam {0} hari: A dapat 400 kr, B 200 kr",
   },
 };

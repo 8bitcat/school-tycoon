@@ -299,7 +299,11 @@ export function makeGame(G) {
 
   // dagens slut / terminens slut / stjärnor (från sim)
   sim.hooks.onDayEnd = (sum, report) => {
-    toast(t('Dag {0}: +{1} kr skolpeng, -{2} kr löner', sum.day, fmt(sum.income), fmt(sum.salaries)), 3.5);
+    // dagens summering visar också betygsbonusen som väntar och dagarna kvar (apprapporten 17 dec, m13)
+    const kvar = TERM_DAYS - S.termDay + 1;
+    const vantar = S.students.reduce((a, q) => { const g = sim.forecast(q) || gradeOf(q.know); return a + (ECON.gradeBonus[g] || 0); }, 0);
+    const s1 = t('Dag {0}: +{1} kr skolpeng, -{2} kr löner', sum.day, fmt(sum.income), fmt(sum.salaries));
+    toast(report || !S.students.length ? s1 : s1 + '\n' + (!vantar ? t('Betyg om {0} dagar: A ger 400 kr, B 200 kr', Math.max(1, kvar)) : kvar <= 1 ? t('Betyg i morgon: ca {0} kr i bonus', fmt(vantar)) : t('Betyg om {0} dagar: ca {1} kr i bonus', kvar, fmt(vantar))), report ? 3.5 : 4.8);
     play('coin');
     if (report) { st.report = report; st.panel = null; st.mode = null; play('report'); if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
     G.dayDone?.({ profit: sum.income - sum.salaries });
@@ -436,10 +440,11 @@ export function makeGame(G) {
     if (st.sel && !st.panel && !st.mode) drawSelCard(c);
     if (st.panel) drawPanel(c);
     if (st.toast) {
-      const s = st.toast.txt, mw = Math.min(W - 60, tw(s, true) + 16);
-      const lines = wrap(s, mw - 12, true).slice(0, 3), th = 8 + lines.length * 10;
-      chalkPanel(c, (W - mw) >> 1, 46, mw, th);
-      lines.forEach((l, i) => text(c, l, W >> 1, 52 + i * 10, { big: true, align: 'center', color: C.chalk }));
+      // under lappen (som är 26 hög sedan 1.6); \n ger en ny rad
+      const parts = st.toast.txt.split('\n'), mw = Math.min(W - 60, Math.max(...parts.map((p) => tw(p, true))) + 16);
+      const lines = parts.flatMap((p) => wrap(p, mw - 12, true)).slice(0, 3), th = 8 + lines.length * 10, ty = HUD_TOP + 30;
+      chalkPanel(c, (W - mw) >> 1, ty, mw, th);
+      lines.forEach((l, i) => text(c, l, W >> 1, ty + 6 + i * 10, { big: true, align: 'center', color: C.chalk }));
     }
     if (st.report) drawReport(c);
     else if (st.star) drawStar(c);
