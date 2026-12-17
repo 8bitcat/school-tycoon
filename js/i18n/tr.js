@@ -977,5 +977,10 @@ export default {
     "Alla klara! Nya uppdrag i morgon.": "Hepsi tamam! Yarın yeni görevler.",
     "Uppdragen räknas i skolan du spelar.": "Görevler oynadığın okulda sayılır.",
     "Rektorn har tre nya uppdrag åt dig i dag!": "Müdürün bugün sana üç yeni görevi var!",
+    "Fritt bygge": "Serbest inşa",
+    "Bygg fritt": "İnşa et",
+    "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Serbest inşa: hedef yok, kasada {0} kr. Hayalindeki okulu kur!",
+    "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Hayalindeki okulu hedefsiz ve stressiz kur: kasada {0} kr. Normal okulun ve yıldızların etkilenmez.",
+    "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Serbest inşa: burada hedef yok. İstediğin her şeyi kur, döşe ve dene – normal okulun etkilenmez.",
   },
 };

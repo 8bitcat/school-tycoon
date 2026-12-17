@@ -944,4 +944,9 @@ export const EN = {
   "Alla klara! Nya uppdrag i morgon.": "All done! New missions tomorrow.",
   "Uppdragen räknas i skolan du spelar.": "Missions count in the school you're playing.",
   "Rektorn har tre nya uppdrag åt dig i dag!": "The principal has three new missions for you today!",
+  "Fritt bygge": "Free build",
+  "Bygg fritt": "Build freely",
+  "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Free build: no goals, {0} kr in the bank. Build your dream school!",
+  "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Build your dream school with no goals and no stress: {0} kr in the bank. Your normal school and your stars are not affected.",
+  "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Free build: there are no goals here. Build, decorate and try anything you like – your normal school is not affected.",
 };

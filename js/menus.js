@@ -361,8 +361,10 @@ export function makeMap(G) {
       c2.fillStyle = '#2f4a3a'; for (let y = 0; y < H; y += 2) c2.fillRect(0, y, W, 1);
       const r0 = paperPanel(c2, ui.safeL + 8, 18, W - ui.safeL - ui.safeR - 16, H - 26, t('Skolorna'), () => G.goto(G.prevScene || 'start'));
       // världarna (1.4): Skolstaden och Kunskapsön som flikar
-      const tabW = Math.min(150, Math.floor((r0.w + 8) / WORLDS.length) - 2);
-      WORLDS.forEach((Wd, i) => {
+      // fritt bygge (apprapporten 17 dec, s3): en egen flik när första stjärnan är tagen
+      const flikar = G.frittOpen() ? [...WORLDS, { id: 'fritt', name: 'Fritt bygge', icon: 'hammer', isNew: true }] : WORLDS;
+      const tabW = Math.min(150, Math.floor((r0.w + 8) / flikar.length) - 2);
+      flikar.forEach((Wd, i) => {
         const x = r0.x - 4 + i * (tabW + 2), on = sc.world === Wd.id;
         nine(c2, on ? 'tab_on' : 'tab', x, r0.y, tabW, 16, (cc, X, Y, Ww, Hh) => box(cc, X, Y, Ww, Hh, on ? C.gold : C.paper2, C.ink));
         icon(c2, Wd.icon, x + 2, r0.y);
@@ -371,6 +373,7 @@ export function makeMap(G) {
         ui.hit(x, r0.y, tabW, 16, () => { sc.world = Wd.id; if (Wd.isNew) seen('varld_' + Wd.id); play('tap'); });
       });
       const r = { x: r0.x, y: r0.y + 18, w: r0.w, h: r0.h - 18 };
+      if (sc.world === 'fritt' && G.frittOpen()) { ritaFritt(c2, r); return; }
       const world = WORLDS.find((x) => x.id === sc.world) || WORLDS[0];
       const idxs = world.levels;
       const n = Math.max(idxs.length, 3), cw = Math.floor((r.w - (n - 1) * 4) / n);
@@ -396,5 +399,19 @@ export function makeMap(G) {
       });
     });
   };
+  // fritt bygge: varje öppen skola som en rad, med en miljon i kassan och utan mål
+  function ritaFritt(c2, r) {
+    para(c2, t('Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.', fmt(1000000)), r.x + 4, r.y + 6, r.w - 8, { color: C.ink2, lh: 7 });
+    const oppna = LEVELS.map((L, i) => i).filter((i) => G.levelOpen(i));
+    const kol = oppna.length > 4 ? 2 : 1, rw = Math.floor((r.w - 8 - (kol - 1) * 6) / kol), rh = 24;
+    oppna.forEach((i, k) => {
+      const x = r.x + 4 + (k % kol) * (rw + 6), y = r.y + 30 + Math.floor(k / kol) * (rh + 4);
+      const har = G.hasFritt(i);
+      nine(c2, 'panel_note', x, y, rw, rh, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, C.note, C.ink));
+      const bw = Math.min(90, Math.floor(rw * 0.42));
+      para(c2, t(LEVELS[i].name), x + 5, y + 5, rw - bw - 12, { color: C.ink, lh: 7 });
+      button(c2, x + rw - bw - 3, y + 3, bw, rh - 6, har ? t('Fortsätt') : t('Bygg fritt'), () => G.playLevel(i, false, true), { color: har ? 'green' : 'blue', icon: 'hammer' });
+    });
+  }
   return sc;
 }

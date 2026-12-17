@@ -46,7 +46,7 @@ export function totals(G) {
   LEVELS.forEach((L, i) => {
     const st = G.levelStars(i).filter(Boolean).length;
     T.stars += st; if (L.world === 'on') T.onStars += st;
-    const s = G.sim?.S?.level === i ? G.sim.S : G.readSave(i);
+    const s = G.sim?.S?.level === i && !G.sim.S.fritt ? G.sim.S : G.readSave(i);   // fritt bygge räknas inte
     if (!s) return;
     for (const term of s.stats?.terms || []) T.a += term.count?.A || 0;
     T.cured += s.stats?.cured || 0;

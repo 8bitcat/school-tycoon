@@ -977,5 +977,10 @@ export default {
     "Alla klara! Nya uppdrag i morgon.": "Wszystko zrobione! Nowe zadania jutro.",
     "Uppdragen räknas i skolan du spelar.": "Zadania liczą się w szkole, w którą grasz.",
     "Rektorn har tre nya uppdrag åt dig i dag!": "Dyrektor ma dziś dla ciebie trzy nowe zadania!",
+    "Fritt bygge": "Wolne budowanie",
+    "Bygg fritt": "Buduj",
+    "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Wolne budowanie: bez celów, {0} kr w kasie. Zbuduj szkołę marzeń!",
+    "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Zbuduj szkołę marzeń bez celów i bez stresu: {0} kr w kasie. Twoja zwykła szkoła i gwiazdki się nie zmienią.",
+    "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Wolne budowanie: tu nie ma celów. Buduj, urządzaj i próbuj wszystkiego – twoja zwykła szkoła się nie zmieni.",
   },
 };

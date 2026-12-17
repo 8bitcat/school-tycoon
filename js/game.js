@@ -142,7 +142,7 @@ export function makeGame(G) {
     (sim.bygg ||= []).push({ x: g.x, y: g.y, w: g.w, h: g.h, t0: performance.now(), ute: true });
     play('build');
     try { window.stats8?.h('gard_' + g.yard); } catch { /* ingen statistik */ }
-    meta.yards = (meta.yards || 0) + 1; saveMeta();
+    if (!S.fritt) { meta.yards = (meta.yards || 0) + 1; saveMeta(); }
     sim.afterBuild(); G.persist();
     st.mode = null; st.ghost = null;
     toast(t('{0} är klar! Eleverna leker här på rasterna.', t(YARD[o.yard].name)));
@@ -217,7 +217,7 @@ export function makeGame(G) {
     sim.afterBuild(); G.persist();
     if (d.iap || d.reward) st.mode = null;
     // samlingarna: en ny sak i en samling
-    if (d.set && collect(st.decor)) {
+    if (d.set && !S.fritt && collect(st.decor)) {
       const pr = setProgress(d.set);
       toast(pr.have >= pr.of && !meta.sets[d.set] ? t('{0} är komplett! Hämta belöningen under Mål → Samlingar.', t(SETS[d.set].name)) : t('{0}: {1} av {2}', t(SETS[d.set].name), pr.have, pr.of), 3.4);
       if (pr.have >= pr.of) { play('star'); st.mode = null; }
@@ -959,6 +959,7 @@ export function makeGame(G) {
     if (st.tab === 'prest') { panelPrest(c, r); return; }
     if (st.tab === 'rektor') { panelRektor(c, r); return; }
     if (st.tab === 'saml') { panelSaml(c, r); return; }
+    if (S.fritt) { icon(c, 'hammer', r.x, r.y + 2); para(c, t('Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.'), r.x + 20, r.y + 4, r.w - 20, { big: true, color: C.ink2 }); return; }
     para(c, t(L.intro), r.x, r.y + 2, r.w, { color: C.ink2 });
     let y = r.y + 26;
     L.goals.forEach((g, i) => {
@@ -1118,7 +1119,7 @@ export function makeGame(G) {
     if (best && best.top) { text(c, t('Terminens stjärnelev: {0}', best.top), r.x, y, { color: C.ink2 }); y += 9; }
     text(c, t('Rekord: {0} A på en termin', S.stats.aBest), r.x, y, { color: C.ink2 }); y += 11;
     // nästa steg (apprapporten 17 dec, p4): vad som fattas till nästa stjärna och ett förslag
-    const gi = L.goals.findIndex((g, i) => !S.stars[i]), mal = gi >= 0 ? L.goals[gi] : null;
+    const gi = S.fritt ? -1 : L.goals.findIndex((g, i) => !S.stars[i]), mal = gi >= 0 ? L.goals[gi] : null;
     if (mal && y < r.y + r.h - 40) {
       c.fillStyle = '#fff3a8'; c.fillRect(r.x - 2, y - 2, r.w + 4, 26);
       icon(c, 'star', r.x, y + 4);

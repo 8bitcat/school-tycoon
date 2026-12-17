@@ -1,7 +1,7 @@
 // School Tycoon – start. En canvas i enhetens egna pixlar. Gränssnittet ritas i UI-pixlar med en HELTALSSKALA
 // (aldrig bråkskala, aldrig suddigt) så att UI-höjden blir ca 225–250 pixlar och bredden minst ~470 (iPad: annars blir knappraden för trång); skolan ritas med samma skala × zoom.
 // Scenerna: start → skolkartan → spelet. Ovanpå ligger rutorna i menus.js.
-import { ui, text as uiText, tw } from './ui.js';
+import { ui, text as uiText, tw, fmt } from './ui.js';
 import { loadAssets } from './assets.js';
 import { unlockAudio, play } from './sound.js';
 import { t, LANG } from './i18n.js';
@@ -69,6 +69,9 @@ setInterval(() => { if (safeInset() + ':' + safeBottom() !== lastSafe) resize();
 // ---------- sparningar ----------
 const PROG = 'schooltycoon.prog';
 const saveKey = (i) => 'schooltycoon.save.' + LEVELS[i].id;
+// fritt bygge (apprapporten 17 dec, s3): en egen sparfil per skola, utan mål och stjärnor
+const frittKey = (i) => 'schooltycoon.save.fritt.' + LEVELS[i].id;
+export const FRITT_KASSA = 1000000;
 const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
 const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full eller privat */ } };
 const prog = readJSON(PROG, { stars: {}, last: null, days: [] });
@@ -82,11 +85,15 @@ const G = {
   levelOpen: (i) => i === 0 || G.levelStars(i - 1).some(Boolean) || (LEVELS[i].world && WORLDS.find((x) => x.id === LEVELS[i].world)?.iap && owns(WORLDS.find((x) => x.id === LEVELS[i].world).iap)),
   readSave: (i) => readJSON(saveKey(i), null),
   hasSave: (i) => !!localStorage.getItem(saveKey(i)),
-  activeSave: () => G.sim?.S || (prog.last !== null ? readJSON(saveKey(prog.last), null) : null),
+  hasFritt: (i) => !!localStorage.getItem(frittKey(i)),
+  frittOpen: () => LEVELS.some((L, i) => G.levelStars(i).some(Boolean)),
+  // köpt kassa under fritt bygge läggs undan och hamnar i den vanliga skolan (claimPendingCash i playLevel)
+  activeSave: () => G.sim?.S?.fritt ? null : G.sim?.S || (prog.last !== null ? readJSON(saveKey(prog.last), null) : null),
   persist() {
     if (!G.sim) return;
     const s = G.sim.serialize();
     s.sparad = Date.now();
+    if (s.fritt) { writeJSON(frittKey(s.level), s); return; }   // fritt bygge rör inte stjärnorna eller senaste skolan
     writeJSON(saveKey(s.level), s);
     prog.stars[LEVELS[s.level].id] = s.stars.slice();
     prog.last = s.level;
@@ -94,20 +101,23 @@ const G = {
   },
   // spelaren vill spela: senaste skolan, annars den första
   play() { G.playLevel(prog.last ?? 0); },
-  playLevel(i, fresh = false) {
+  playLevel(i, fresh = false, fritt = false) {
     if (!G.levelOpen(i)) return;
     if (G.sim) G.persist();
-    let s = fresh ? null : readJSON(saveKey(i), null);
+    let s = fresh ? null : readJSON(fritt ? frittKey(i) : saveKey(i), null);
     const sparad = s?.sparad || 0;
+    if (fritt && (!s || s.v !== 1)) { s = newSave(i); s.fritt = true; s.cash = FRITT_KASSA; s.introShown = true; G.st8('fritt_start'); }
     if (!s || s.v !== 1) { s = newSave(i); claimPendingCash(s); if (i === 0 && !prog.started) { prog.started = true; G.st8('spel_start'); } }
+    else if (!s.fritt) claimPendingCash(s);
     if (s.min === undefined) s.min = 0;
     G.sim = makeSim(s, { sound: play, researchBoost: () => (owns('research') ? 1.5 : 1), pets: () => petList() });
     G.sim.T = t;
     G.sim.resume();
     G.sim.assignStaff();
-    prog.last = i; writeJSON(PROG, prog);
+    if (!s.fritt) { prog.last = i; writeJSON(PROG, prog); }
     G.persist();
     G.goto('game');
+    if (s.fritt) { G.game.toast(t('Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!', fmt(FRITT_KASSA)), 5); return; }
     // guiden första gången (js/guide.js); annars skolans egen introduktion som en skylt
     const tom = ![...G.sim.w.rooms.values()].some((r) => r.type === 'class');
     if (i === 0 && tom && !G.guide.seen()) { s.introShown = true; G.guide.start(); }
@@ -165,7 +175,7 @@ window.__st = { G, scene: null, prog };
 // ---------- Kunskapsön (1.4): samlingar, skoldjur, prestationer och Game Center efter varje skoldag ----------
 G.metaCheck = () => {
   try {
-    if (G.sim) meta.cashMax = Math.max(meta.cashMax || 0, Math.floor(G.sim.S.cash));
+    if (G.sim && !G.sim.S.fritt) meta.cashMax = Math.max(meta.cashMax || 0, Math.floor(G.sim.S.cash));
     const T = totals(G);
     const nya = checkPets(G, T);
     for (const id of nya) { G.toast(t('Nytt skoldjur: {0}!', t(PETS[id].name))); G.sim?.spawnPets(); G.st8('djur_' + id); }
@@ -179,7 +189,7 @@ G.metaCheck = () => {
 // medan du var borta (apprapporten 17 dec, p7): halva gårdagens vinst per 8 timmar borta, högst 8 timmar, minst 15 minuter
 G.bortaKoll = (sedan) => {
   const S = G.sim?.S, g = G.game;
-  if (!sedan || !S || !g || G.sceneName !== 'game' || g.st.borta) return;
+  if (!sedan || !S || S.fritt || !g || G.sceneName !== 'game' || g.st.borta) return;
   const h = Math.min(8, (Date.now() - sedan) / 3600e3), dag = S.lastDay;
   if (h < 0.25 || !dag) return;
   const kr = Math.round(Math.max(0, dag.income - dag.salaries) * 0.5 * h / 8 / 10) * 10;

@@ -977,5 +977,10 @@ export default {
     "Alla klara! Nya uppdrag i morgon.": "Alt klart! Nye oppdrag i morgen.",
     "Uppdragen räknas i skolan du spelar.": "Oppdragene telles i skolen du spiller.",
     "Rektorn har tre nya uppdrag åt dig i dag!": "Rektor har tre nye oppdrag til deg i dag!",
+    "Fritt bygge": "Fri bygging",
+    "Bygg fritt": "Bygg fritt",
+    "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Fri bygging: ingen mål, {0} kr i kassen. Bygg drømmeskolen!",
+    "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Bygg drømmeskolen uten mål og uten stress: {0} kr i kassen. Den vanlige skolen og stjernene dine påvirkes ikke.",
+    "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Fri bygging: her finnes ingen mål. Bygg, innred og prøv alt du vil – den vanlige skolen påvirkes ikke.",
   },
 };

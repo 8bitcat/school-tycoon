@@ -977,5 +977,10 @@ export default {
     "Alla klara! Nya uppdrag i morgon.": "Hotovo! Nové úkoly zítra.",
     "Uppdragen räknas i skolan du spelar.": "Úkoly se počítají ve škole, kterou hraješ.",
     "Rektorn har tre nya uppdrag åt dig i dag!": "Ředitel pro tebe má dnes tři nové úkoly!",
+    "Fritt bygge": "Volné stavění",
+    "Bygg fritt": "Stavět",
+    "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Volné stavění: žádné cíle, {0} kr v pokladně. Postav školu snů!",
+    "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Postav školu snů bez cílů a bez stresu: {0} kr v pokladně. Tvoje běžná škola a hvězdy se nemění.",
+    "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Volné stavění: tady nejsou žádné cíle. Stav, zařizuj a zkoušej, co chceš – tvoje běžná škola se nemění.",
   },
 };

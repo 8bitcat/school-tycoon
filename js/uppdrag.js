@@ -40,7 +40,7 @@ function dagens(S, k, now) {
 
 // → [{ u, have, n, klar, tagen, kr }]
 export function rektorUppdrag(S, k, now = Date.now()) {
-  if (!S) return [];
+  if (!S || S.fritt) return [];
   const R = dagens(S, k, now);
   let andrat = false;
   const ut = R.lista.map((x, i) => {

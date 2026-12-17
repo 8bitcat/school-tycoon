@@ -977,5 +977,10 @@ export default {
     "Alla klara! Nya uppdrag i morgon.": "Kaikki tehty! Uudet tehtävät huomenna.",
     "Uppdragen räknas i skolan du spelar.": "Tehtävät lasketaan koulussa, jota pelaat.",
     "Rektorn har tre nya uppdrag åt dig i dag!": "Rehtorilla on sinulle tänään kolme uutta tehtävää!",
+    "Fritt bygge": "Vapaa rakentaminen",
+    "Bygg fritt": "Rakenna",
+    "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Vapaa rakentaminen: ei tavoitteita, {0} kr kassassa. Rakenna unelmakoulu!",
+    "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Rakenna unelmakoulu ilman tavoitteita ja stressiä: {0} kr kassassa. Tavallinen koulusi ja tähtesi eivät muutu.",
+    "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Vapaa rakentaminen: täällä ei ole tavoitteita. Rakenna, sisusta ja kokeile mitä haluat – tavallinen koulusi ei muutu.",
   },
 };

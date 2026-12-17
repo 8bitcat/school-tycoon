@@ -811,6 +811,7 @@ export function makeSim(S, hooks = {}) {
     }
   };
   function checkGoals() {
+    if (S.fritt) return;   // fritt bygge: inga mål och inga stjärnor
     L.goals.forEach((g, i) => {
       if (S.stars[i]) return;
       if (sim.goalValue(g) >= g.n) { S.stars[i] = true; sim.hooks.onStar?.(i, g); }
