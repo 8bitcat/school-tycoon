@@ -179,6 +179,8 @@ function uniformBild(im, sprite) {
 
 // hudfärgen ur figurens ansikte (framifrån): den vanligaste färgen mitt i ansiktet
 const HUD = new Map();
+// elevens bild som på skolan, med Lyxpaketets uniform (terminsavslutningen)
+export function elevBild(sprite) { const im = charImg(sprite); return im && owns('lyx') && meta.uniform !== false ? uniformBild(im, sprite) : im; }
 function hudfarg(im, sprite, CH) {
   if (HUD.has(sprite)) return HUD.get(sprite);
   let f = '#f6c9a3';

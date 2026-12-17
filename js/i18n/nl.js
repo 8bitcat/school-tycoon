@@ -982,5 +982,10 @@ export default {
     "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Vrij bouwen: geen doelen, {0} kr in kas. Bouw je droomschool!",
     "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Bouw je droomschool zonder doelen en zonder stress: {0} kr in kas. Je gewone school en je sterren veranderen niet.",
     "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Vrij bouwen: hier zijn geen doelen. Bouw, richt in en probeer alles – je gewone school verandert niet.",
+    "Terminsavslutning": "Einde van het semester",
+    "Termin {0}": "Semester {0}",
+    "Se betyget": "Bekijk cijfers",
+    "{0} elever fick diplom för A!": "{0} leerlingen kregen een diploma voor een A!",
+    "Alla elever samlas på gården för att avsluta terminen.": "Alle leerlingen verzamelen op het plein om het semester af te sluiten.",
   },
 };

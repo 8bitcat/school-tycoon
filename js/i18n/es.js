@@ -982,5 +982,10 @@ export default {
     "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Construcción libre: sin metas, {0} kr en caja. ¡Construye la escuela de tus sueños!",
     "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Construye la escuela de tus sueños sin metas ni estrés: {0} kr en caja. Tu escuela normal y tus estrellas no cambian.",
     "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Construcción libre: aquí no hay metas. Construye, decora y prueba lo que quieras: tu escuela normal no cambia.",
+    "Terminsavslutning": "Fin del trimestre",
+    "Termin {0}": "Trimestre {0}",
+    "Se betyget": "Ver notas",
+    "{0} elever fick diplom för A!": "¡{0} alumnos recibieron un diploma por su A!",
+    "Alla elever samlas på gården för att avsluta terminen.": "Todos los alumnos se reúnen en el patio para terminar el trimestre.",
   },
 };

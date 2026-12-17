@@ -982,5 +982,10 @@ export default {
     "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Volné stavění: žádné cíle, {0} kr v pokladně. Postav školu snů!",
     "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Postav školu snů bez cílů a bez stresu: {0} kr v pokladně. Tvoje běžná škola a hvězdy se nemění.",
     "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Volné stavění: tady nejsou žádné cíle. Stav, zařizuj a zkoušej, co chceš – tvoje běžná škola se nemění.",
+    "Terminsavslutning": "Konec pololetí",
+    "Termin {0}": "Pololetí {0}",
+    "Se betyget": "Zobrazit známky",
+    "{0} elever fick diplom för A!": "{0} žáků dostalo diplom za jedničku!",
+    "Alla elever samlas på gården för att avsluta terminen.": "Všichni žáci se scházejí na dvoře, aby zakončili pololetí.",
   },
 };

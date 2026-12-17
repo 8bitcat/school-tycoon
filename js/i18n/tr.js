@@ -982,5 +982,10 @@ export default {
     "Fritt bygge: inga mål, {0} kr i kassan. Bygg drömskolan!": "Serbest inşa: hedef yok, kasada {0} kr. Hayalindeki okulu kur!",
     "Bygg drömskolan utan mål och utan stress: {0} kr i kassan. Din vanliga skola och dina stjärnor påverkas inte.": "Hayalindeki okulu hedefsiz ve stressiz kur: kasada {0} kr. Normal okulun ve yıldızların etkilenmez.",
     "Fritt bygge: här finns inga mål. Bygg, inred och prova allt du vill – din vanliga skola påverkas inte.": "Serbest inşa: burada hedef yok. İstediğin her şeyi kur, döşe ve dene – normal okulun etkilenmez.",
+    "Terminsavslutning": "Dönem sonu",
+    "Termin {0}": "Dönem {0}",
+    "Se betyget": "Notları gör",
+    "{0} elever fick diplom för A!": "{0} öğrenci A için diploma aldı!",
+    "Alla elever samlas på gården för att avsluta terminen.": "Tüm öğrenciler dönemi bitirmek için bahçede toplanıyor.",
   },
 };
