@@ -6,7 +6,7 @@
 //  - Guiden bjuder på pengar om de inte räcker, så att ett steg aldrig fastnar.
 //  - Den visas första gången man startar Ekbacka, och kan öppnas igen från Inställningar («Visa guiden»).
 // game.js skriver var knapparna ligger i game.rects (bar:<id>, build:<typ>, buildok, hire:<roll>, note) varje bildruta.
-import { ui, text, para, wrap, button, chalkPanel, C } from './ui.js';
+import { ui, text, tw, para, wrap, button, chalkPanel, C } from './ui.js';
 import { t } from './i18n.js';
 import { play } from './sound.js';
 
@@ -80,16 +80,20 @@ export function makeGuide(G) {
     }
     // tavlan med texten: på motsatt halva mot knappen; när man bygger står den till vänster, bredvid rutan man drar
     const bw = s.fri ? 150 :Math.min(250, W - 40), lines = wrap(t(s.txt), bw - 12, true);
-    const bh = 10 + lines.length * 10 + 22;
+    const bh = 10 + lines.length * 10 + 30;
     const bx = s.fri ? ui.safeL + 3 : (W - bw) >> 1;
     const by = s.fri ? 60 : r ? (below ? Math.min(H - bh - 30, r[1] + r[3] + 22) : Math.max(24, r[1] - bh - 22)) : (H - bh) >> 1;
     chalkPanel(c, bx, by, bw, bh);
     ui.block(bx, by, bw, bh);
     para(c, t(s.txt), bx + 6, by + 6, bw - 12, { big: true, color: C.chalk });
-    text(c, `${g.i + 1}/${STEPS.length}`, bx + 6, by + bh - 13, { color: C.chalkDim });
-    button(c, bx + bw - (s.next ? 132 : 64) - 6, by + bh - 20, 64, 16, t('Hoppa över'), g.skip, { color: 'yellow', big: false });
-    g.rects = { skip: [bx + bw - (s.next ? 132 : 64) - 6, by + bh - 20, 64, 16], next: s.next ? [bx + bw - 66, by + bh - 20, 60, 16] : null, mal: r };
-    if (s.next) button(c, bx + bw - 66, by + bh - 20, 60, 16, g.i + 1 >= STEPS.length ? t('Klar') : t('Nästa'), next, { color: 'green', big: false, sound: false });
+    // apprapporten 17 dec (u7): Nästa är stor och grön, Hoppa över en liten textlänk
+    text(c, `${g.i + 1}/${STEPS.length}`, bx + 6, by + bh - 14, { color: C.chalkDim });
+    const sl = t('Hoppa över'), sx = bx + 24, sw = tw(sl), sy = by + bh - 14;
+    text(c, sl, sx, sy, { color: C.chalkDim }); c.fillStyle = C.chalkDim; c.fillRect(sx, sy + 6, sw, 1);
+    ui.hit(sx - 4, by + bh - 24, sw + 8, 22, g.skip, { sound: 'click' });
+    const nw = 86, nx = bx + bw - nw - 6, ny = by + bh - 28;
+    g.rects = { skip: [sx - 4, by + bh - 24, sw + 8, 22], next: s.next ? [nx, ny, nw, 24] : null, mal: r };
+    if (s.next) button(c, nx, ny, nw, 24, g.i + 1 >= STEPS.length ? t('Klar') : t('Nästa'), next, { color: 'green', icon: g.i + 1 >= STEPS.length ? 'check' : 'play', sound: false });
   };
   return g;
 }
