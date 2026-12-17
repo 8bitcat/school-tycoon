@@ -61,6 +61,7 @@ lehrer,schüler,klassenzimmer,klasse,simulation,aufbauspiel,wirtschaftsspiel,ret
 **What's New**
 ```
 Neue Welt: Wissensinsel! Zwei neue Schulen – Kunstschule Farbklecks und Weltraumakademie Polarstern – mit Musikraum, Kunstraum und Sternwarte.
+• Neue Welt: Sportinsel! Sportgymnasium Startschuss und Olympia-Akademie, mit Turnhalle, Schwimmhalle und Sporttag mit Siegerpodest
 • Vier Schultiere zum Sammeln: Katze, Kaninchen, Hund und Schildkröte
 • Sammlungen mit goldenen Statuen als Belohnung
 • Erfolge und Bestenlisten in Game Center

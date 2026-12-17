@@ -61,6 +61,7 @@ prof,professeur,élèves,classe,gestion,simulation,construction,pixel,rétro,not
 **What's New**
 ```
 Nouveau monde: l'île du Savoir! Deux nouvelles écoles – l'École d'art Coup de Pinceau et l'Académie spatiale Étoile Polaire – avec une Salle de musique, une Salle d'art et un Observatoire.
+• Nouveau monde : l'île du Sport ! Le Lycée sportif Coup d'envoi et l'Académie Olympia, avec Gymnase, Piscine et journée sportive avec podium
 • Quatre animaux de l'école à collectionner: chat, lapin, chien et tortue
 • Des collections avec des statues dorées en récompense
 • Succès et classements dans Game Center

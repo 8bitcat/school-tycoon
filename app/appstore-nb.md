@@ -61,6 +61,7 @@ skolespill,lærer,elever,klasserom,klasse,simulator,bygge,piksel,retro,karaktere
 **What's New**
 ```
 Ny verden: Kunnskapsøya! To nye skoler – Kunstskolen Fargeklatt og Romakademiet Nordstjernen – med musikkrom, kunstrom og observatorium.
+• Ny verden: Idrettsøya! Idrettsgymnaset Startskuddet og Olympiaakademiet, med Gymsalen, Svømmehallen og idrettsdag med pall
 • Fire skoledyr å samle: katt, kanin, hund og skilpadde
 • Samlinger med gullstatuer som belønning
 • Prestasjoner og ledertavler i Game Center

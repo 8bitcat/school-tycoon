@@ -61,6 +61,7 @@ opettaja,oppilaat,luokka,simulaattori,rakennuspeli,pikseli,retro,arvosanat,johta
 **What's New**
 ```
 Uusi maailma: Tietosaari! Kaksi uutta koulua – Väriläiskän taidekoulu ja Pohjantähden avaruusakatemia – sekä musiikkiluokka, taideluokka ja observatorio.
+• Uusi maailma: Urheilusaari! Urheilulukio Lähtölaukaus ja Olympia-akatemia, sekä Liikuntasali, Uimahalli ja urheilupäivä palkintokorokkeineen
 • Neljä koulueläintä kerättäväksi: kissa, kani, koira ja kilpikonna
 • Kokoelmia, joiden palkintona on kultapatsaita
 • Saavutuksia ja tulostauluja Game Centerissä

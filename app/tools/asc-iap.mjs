@@ -171,6 +171,9 @@ if (cmd === 'allt') {
     for (const [locale, [name, description]] of Object.entries(P.loc)) {
       const fin = har.find((x) => x.attributes.locale === locale);
       if (!fin) { await call('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale, name, description }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id } } } } }); console.log(`  + ${locale}: ${name} – ${description}`); }
+      // IAP_UPPDATERA=idrottson,lyx: skriv över språket på ett köp som inte är granskat än
+      else if ((fin.attributes.name !== name || fin.attributes.description !== description) && (process.env.IAP_UPPDATERA || '').split(',').includes(P.sku.replace(PFX, ''))) {
+        await call('PATCH', `/v1/inAppPurchaseLocalizations/${fin.id}`, { data: { type: 'inAppPurchaseLocalizations', id: fin.id, attributes: { name, description } } }); console.log(`  ~ ${locale}: ${name} – ${description}`); }
       else if (fin.attributes.name !== name || fin.attributes.description !== description) console.log(`  (${locale} finns redan: "${fin.attributes.name}" / "${fin.attributes.description}" – lämnas)`);
     }
     // priset: USA som basland, exakt Apple-prispunkt i USD

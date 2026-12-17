@@ -61,6 +61,7 @@ guru,murid,siswa,kelas,simulasi,simulator,manajemen,pixel,retro,kampus,game,meng
 **What's New**
 ```
 Dunia baru: Pulau Ilmu! Dua sekolah baru – Sekolah Seni Percik Warna dan Akademi Antariksa Bintang Utara – dengan Ruang Musik, Ruang Seni, dan Observatorium.
+• Dunia baru: Pulau Olahraga! SMA Olahraga Start dan Akademi Olimpia, dengan Aula olahraga, Kolam renang, dan hari olahraga berpodium
 • Empat hewan sekolah untuk dikoleksi: kucing, kelinci, anjing, dan kura-kura
 • Koleksi dengan hadiah patung emas
 • Pencapaian dan papan peringkat di Game Center

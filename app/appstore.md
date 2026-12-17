@@ -61,6 +61,7 @@ lärare,elever,klassrum,klass,rektor,simulator,pixel,retro,management,spel,gymna
 **What's New**
 ```
 Ny värld: Kunskapsön! Två nya skolor – Konstskolan Färgklick och Rymdakademin Polstjärnan – med Musiksalen, Bildsalen och Observatoriet.
+• Ny värld: Idrottsön! Idrottsgymnasiet Startskottet och Olympiaakademin, med Gympasalen, Simhallen och idrottsdag med prispall
 • Fyra skoldjur att samla: katt, kanin, hund och sköldpadda
 • Samlingar med guldstatyer som belöning
 • Prestationer och topplistor i Game Center

@@ -61,6 +61,7 @@ leraar,leerlingen,klas,juf,meester,simulatie,bouwen,management,pixel,retro,cijfe
 **What's New**
 ```
 Nieuwe wereld: Kenniseiland! Twee nieuwe scholen – Kunstschool Kleurspat en Ruimteacademie Poolster – met een muzieklokaal, tekenlokaal en sterrenwacht.
+• Nieuwe wereld: Sporteiland! Sportcollege Startschot en Olympia Academie, met Gymzaal, Zwembad en sportdag met podium
 • Vier schooldieren om te verzamelen: kat, konijn, hond en schildpad
 • Collecties met gouden beelden als beloning
 • Prestaties en ranglijsten in Game Center

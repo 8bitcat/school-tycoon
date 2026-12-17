@@ -61,6 +61,7 @@ skole,lærer,elever,klasse,karakterer,simulator,bygge,pixel,retro,spil,manager,c
 **What's New**
 ```
 Ny verden: Videnøen! To nye skoler – Kunstskolen Farveklat og Rumakademiet Nordstjernen – med musiklokale, kunstlokale og observatorium.
+• Ny verden: Idrætsøen! Idrætsgymnasiet Startskuddet og Olympiaakademiet, med Gymnastiksalen, Svømmehallen og idrætsdag med podium
 • Fire skoledyr at samle: kat, kanin, hund og skildpadde
 • Samlinger med guldstatuer som belønning
 • Præstationer og ranglister i Game Center

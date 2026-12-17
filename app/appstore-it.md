@@ -61,6 +61,7 @@ insegnante,professore,alunni,studenti,classe,aula,gestionale,simulatore,retro,vo
 **What's New**
 ```
 Nuovo mondo: l'Isola del Sapere! Due nuove scuole – la Scuola d'Arte Pennellata e l'Accademia Spaziale Stella Polare – con Aula di musica, Aula d'arte e Osservatorio.
+• Nuovo mondo: l'Isola dello Sport! Il Liceo sportivo Via! e l'Accademia Olimpia, con Palestra, Piscina e giornata sportiva con podio
 • Quattro animali della scuola da collezionare: gatto, coniglio, cane e tartaruga
 • Collezioni con statue d'oro in premio
 • Traguardi e classifiche in Game Center

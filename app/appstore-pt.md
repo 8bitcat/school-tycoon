@@ -61,6 +61,7 @@ professor,aluno,sala de aula,classe,simulador,gerenciar,construir,pixel,retro,co
 **What's New**
 ```
 Mundo novo: a Ilha do Saber! Duas escolas novas – a Escola de Arte Pincelada e a Academia Espacial Estrela Polar – com Sala de Música, Sala de Arte e Observatório.
+• Mundo novo: a Ilha do Esporte! O Colégio esportivo Largada e a Academia Olímpia, com Ginásio, Piscina e dia esportivo com pódio
 • Quatro mascotes para colecionar: gato, coelho, cachorro e tartaruga
 • Coleções com estátuas de ouro como prêmio
 • Conquistas e rankings no Game Center

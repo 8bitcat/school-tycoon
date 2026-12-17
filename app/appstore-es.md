@@ -61,6 +61,7 @@ colegio,profesor,alumnos,aula,clase,simulador,gestión,retro,notas,instituto,dir
 **What's New**
 ```
 Nuevo mundo: ¡la Isla del Saber! Dos escuelas nuevas – la Escuela de Arte Pincelada y la Academia Espacial Estrella Polar – con Sala de Música, Sala de Arte y Observatorio.
+• Nuevo mundo: ¡Isla Deporte! El Instituto deportivo Pistoletazo y la Academia Olimpia, con Gimnasio, Piscina y día del deporte con podio
 • Cuatro mascotas para coleccionar: gato, conejo, perro y tortuga
 • Colecciones con estatuas de oro como premio
 • Logros y clasificaciones en Game Center

@@ -61,6 +61,7 @@ Hesap yok, reklam yok. İsteğe bağlı tek seferlik satın almalar – her şey
 **What's New**
 ```
 Yeni dünya: Bilgi Adası! İki yeni okul – Rengarenk Sanat Okulu ve Kutup Yıldızı Uzay Akademisi – Müzik Odası, Resim Odası ve Gözlemevi ile.
+• Yeni dünya: Spor Adası! Başlangıç Spor Lisesi ve Olimpiya Akademisi; Spor salonu, Yüzme havuzu ve kürsülü spor günü ile
 • Toplanacak dört okul hayvanı: kedi, tavşan, köpek ve kaplumbağa
 • Ödül olarak altın heykeller veren koleksiyonlar
 • Game Center'da başarımlar ve liderlik tabloları

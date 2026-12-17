@@ -61,6 +61,7 @@ szkoła,nauczyciel,uczniowie,klasa,symulator,zarządzanie,budowanie,pikselowa,re
 **What's New**
 ```
 Nowy świat: Wyspa Wiedzy! Dwie nowe szkoły – Szkoła Plastyczna Kleks i Akademia Kosmiczna Gwiazda Polarna – z Salą Muzyczną, Pracownią Plastyczną i Obserwatorium.
+• Nowy świat: Wyspa Sportu! Liceum sportowe Start i Akademia Olimpia, z Salą gimnastyczną, Basenem i dniem sportu z podium
 • Cztery szkolne zwierzaki do zebrania: kot, królik, pies i żółw
 • Kolekcje ze złotymi posągami w nagrodę
 • Osiągnięcia i tablice wyników w Game Center

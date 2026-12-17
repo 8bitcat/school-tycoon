@@ -61,6 +61,7 @@ Vytvořilo 8bitcat.
 **What's New**
 ```
 Nový svět: Ostrov vědění! Dvě nové školy – Výtvarná škola Kaňka a Vesmírná akademie Polárka – s hudebnou, ateliérem a observatoří.
+• Nový svět: Sportovní ostrov! Sportovní gymnázium Start a Akademie Olympia, s Tělocvičnou, Bazénem a sportovním dnem se stupni vítězů
 • Čtyři školní mazlíčci ke sbírání: kočka, králík, pes a želva
 • Sbírky se zlatými sochami jako odměnou
 • Úspěchy a žebříčky v Game Center
