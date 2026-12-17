@@ -879,5 +879,9 @@ export default {
     "{0}: {1} av {2}": "{0}: {1}/{2}",
     "Öns rektor": "Saaren rehtori",
     "Öppna Kunskapsöns två skolor direkt + 10 000 kr i skolkassan": "Avaa Tietosaaren kaksi koulua heti + 10 000 kr koulullesi",
+    "Meny": "Valikko",
+    "Butik": "Kauppa",
+    "Fart": "Nopeus",
+    "Ön": "Saari",
   },
 };

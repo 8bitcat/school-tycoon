@@ -879,5 +879,9 @@ export default {
     "{0}: {1} av {2}": "{0}: {1} z {2}",
     "Öns rektor": "Ředitel ostrova",
     "Öppna Kunskapsöns två skolor direkt + 10 000 kr i skolkassan": "Hned otevři obě školy Ostrova vědění + 10 000 kr pro tvou školu",
+    "Meny": "Menu",
+    "Butik": "Obchod",
+    "Fart": "Rychl.",
+    "Ön": "Ostrov",
   },
 };

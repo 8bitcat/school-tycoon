@@ -879,5 +879,9 @@ export default {
     "{0}: {1} av {2}": "{0}: {1} dari {2}",
     "Öns rektor": "Kepsek Pulau",
     "Öppna Kunskapsöns två skolor direkt + 10 000 kr i skolkassan": "Buka dua sekolah Pulau Ilmu langsung + 10.000 kr untuk sekolahmu",
+    "Meny": "Menu",
+    "Butik": "Toko",
+    "Fart": "Cepat",
+    "Ön": "Pulau",
   },
 };

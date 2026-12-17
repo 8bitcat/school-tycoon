@@ -96,7 +96,7 @@ export function icon(ctx, name, x, y, size = 0) {
 // ---------- träffytor ----------
 let regions = [], down = null, scrolls = new Map(), clipStack = [];
 export const ui = {
-  W: 480, H: 240, S: 4, safeL: 0, safeR: 0,
+  W: 480, H: 240, S: 4, safeL: 0, safeR: 0, safeB: 0,
   begin() { regions = []; clipStack = []; },
   // f(x,y) anropas vid tryck. opt: { sound, block }
   hit(x, y, w, h, f, opt = {}) {

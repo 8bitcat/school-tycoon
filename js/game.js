@@ -325,45 +325,56 @@ export function makeGame(G) {
     const W = ui.W, H = ui.H, L0 = ui.safeL + 3, R0 = W - ui.safeR - 3;
     game.rects = {};   // var guidens knappar ligger i den här bildrutan (js/guide.js)
     // ---- översta raden ----
-    chip(c, L0, 3, 'coin', fmt(S.cash) + ' kr', S.cash < 0 ? C.red : C.ink);
-    chip(c, L0 + 78, 3, 'star', t('Rykte') + ' ' + Math.floor(S.rep));
+    // kassan: hela rutan är en knapp med «+» som öppnar butiken på kassapåsarna (apprapporten 17 dec, u1)
+    const cs = fmt(S.cash) + ' kr', cw0 = tw(cs) + 24 + 12;
+    chip(c, L0, 3, 'coin', cs, S.cash < 0 ? C.red : C.ink, cw0);
+    { const px = L0 + cw0 - 13, pr = isDown(L0, 0, cw0, HUD_TOP) ? 1 : 0; c.fillStyle = C.ink; c.fillRect(px - 1, 5 + pr, 12, 14); c.fillStyle = C.green2; c.fillRect(px, 6 + pr, 10, 12); c.fillStyle = C.white; c.fillRect(px + 4, 8 + pr, 2, 8); c.fillRect(px + 1, 11 + pr, 8, 2); }
+    ui.hit(L0, 0, cw0, HUD_TOP, () => G.openShop('kassa1'));
+    game.rects.cash = [L0, 0, cw0, HUD_TOP];
+    chip(c, L0 + cw0 + 3, 3, 'star', t('Rykte') + ' ' + Math.floor(S.rep));
     const per = periodAt(S.min);
     const perName = { arrive: t('Morgon'), lesson: t('Lektion'), break: t('Rast'), lunch: t('Lunch'), home: t('Hemgång') }[per.kind];
-    chip(c, L0 + 150, 3, 'calendar', `${t('T{0} D{1}', S.term, Math.min(S.termDay, TERM_DAYS))} ${hhmm(S.min)} ${perName}`, C.ink, 120);
-    // höger: fart, butik, meny
-    iconButton(c, R0 - 20, 2, 20, 'gear', () => G.openPause());
-    iconButton(c, R0 - 42, 2, 20, 'bag', () => G.openShop());
-    iconButton(c, R0 - 70, 2, 20, sim.paused ? 'play' : 'pause', () => { sim.paused = !sim.paused; });
-    iconButton(c, R0 - 92, 2, 20, 'fast', () => { sim.speed = sim.speed >= 3 ? 1 : sim.speed + 1; sim.paused = false; }, { badge: sim.speed + 'x' });
+    const calX = L0 + cw0 + 3 + tw(t('Rykte') + ' 100') + 27;
+    // höger: meny, butik, paus, fart och ön – med text under, och träffytan 28×28 (≈ 44 pt på iPhone)
+    let hx = R0 - 24;
+    hudBtn(c, hx, 'gear', t('Meny'), () => G.openPause()); hx -= HUD_STEP;
+    hudBtn(c, hx, 'bag', t('Butik'), () => G.openShop()); hx -= HUD_STEP;
+    hudBtn(c, hx, sim.paused ? 'play' : 'pause', sim.paused ? t('Spela') : t('Paus'), () => { sim.paused = !sim.paused; }); hx -= HUD_STEP;
+    hudBtn(c, hx, 'fast', t('Fart'), () => { sim.speed = sim.speed >= 3 ? 1 : sim.speed + 1; sim.paused = false; }, { badge: sim.speed + 'x' }); hx -= HUD_STEP;
     // händelsen «Kunskapsön öppnar» (1.4): ön-knappen med prick när dagens gåva väntar
-    if (eventActive()) { iconButton(c, R0 - 118, 2, 20, 'island', () => G.menus.show('event'), { dot: giftOpen() || G.missionReady?.() }); if (isNew('event')) nyBadge(c, R0 - 120, 18); }
+    if (eventActive()) { hudBtn(c, hx, 'island', t('Ön'), () => G.menus.show('event'), { dot: giftOpen() || G.missionReady?.() }); if (isNew('event')) nyBadge(c, hx - 8, 0); hx -= HUD_STEP; }
+    chip(c, calX, 3, 'calendar', `${t('T{0} D{1}', S.term, Math.min(S.termDay, TERM_DAYS))} ${hhmm(S.min)} ${perName}`, C.ink, Math.max(60, Math.min(120, hx + 20 - calX)));
     if (!st.T || sim.t - (st.Tt || 0) > 3) { st.T = totals(G); st.Tt = sim.t; }
-    // ---- nästa mål (post-it) ----
+    // ---- nästa mål (post-it): en knapp med stor text, 26 px hög (≈ 44 pt) ----
     if (!st.mode) {
       const ns = nextStep();
-      const nw = Math.min(170, tw(ns.txt) + 14);
-      notePanel(c, L0, 24, nw, 16);
-      text(c, fit(ns.txt, nw - 10), L0 + 6, 30, { color: C.ink });
-      ui.hit(L0, 24, nw, 16, () => { game.noteTapped = true; ns.go(); });
-      game.rects.note = [L0, 24, nw, 16];
-      // stjärnorna i den här skolan
-      stars(c, L0 + nw + 4, 24, S.stars.filter(Boolean).length, 3, 12);
-      ui.hit(L0 + nw + 4, 24, 40, 14, () => openPanel('goals'));
+      const ny = HUD_TOP + 1, nh = 24;
+      const nw = Math.min(Math.max(120, Math.floor((R0 - L0) * 0.5)), tw(ns.txt, true) + 24);
+      const nd = isDown(L0, ny, nw, nh + 2) ? 1 : 0;
+      notePanel(c, L0, ny + nd, nw, nh);
+      text(c, fit(ns.txt, nw - 22, true), L0 + 6, ny + 9 + nd, { big: true, color: C.ink });
+      // en liten pil till höger visar att lappen går att trycka på
+      { const ax = L0 + nw - 11, ay = ny + 8 + nd; c.fillStyle = C.ink; c.fillRect(ax, ay, 2, 9); c.fillRect(ax + 2, ay + 1, 2, 7); c.fillRect(ax + 4, ay + 2, 2, 5); c.fillRect(ax + 6, ay + 3, 1, 3); }
+      ui.hit(L0, ny, nw, nh + 2, () => { game.noteTapped = true; ns.go(); });
+      game.rects.note = [L0, ny, nw, nh + 2];
+      // stjärnorna i den här skolan – träffytan lika hög som lappen
+      stars(c, L0 + nw + 4, ny + 6, S.stars.filter(Boolean).length, 3, 12);
+      ui.hit(L0 + nw + 2, ny, 44, nh + 2, () => openPanel('goals'));
       // önskemålet: en rosa lapp med hur många dagar som är kvar
       const wt = sim.events?.wishText();
       if (wt) {
         const d = sim.events.wishDays(), s = `${wt} (${d === 1 ? t('sista dagen') : t('{0} dagar', d)})`;
-        const ww = Math.min(220, tw(s) + 22);
-        c.fillStyle = C.ink; c.fillRect(L0 - 1, 41, ww + 2, 16); c.fillStyle = d === 1 ? '#ffb3a8' : '#f9c8dc'; c.fillRect(L0, 42, ww, 14);
-        icon(c, 'heart', L0 + 1, 41);
-        text(c, fit(s, ww - 20), L0 + 17, 47, { color: C.ink });
-        ui.hit(L0, 41, ww, 16, () => openPanel(S.wish.go));
+        const ww = Math.min(220, tw(s) + 22), wy = ny + nh + 4;
+        c.fillStyle = C.ink; c.fillRect(L0 - 1, wy, ww + 2, 18); c.fillStyle = d === 1 ? '#ffb3a8' : '#f9c8dc'; c.fillRect(L0, wy + 1, ww, 16);
+        icon(c, 'heart', L0 + 1, wy + 1);
+        text(c, fit(s, ww - 20), L0 + 17, wy + 7, { color: C.ink });
+        ui.hit(L0 - 1, wy - 1, ww + 2, 22, () => openPanel(S.wish.go));
       }
     }
-    // ---- knapparna längst ner ----
+    // ---- knapparna längst ner: 26 px höga (≈ 44 pt), ovanför hemlinjen ----
     if (!st.mode) {
       const items = [['build', 'hammer', t('Bygg')], ['decor', 'plant', t('Inred')], ['staff', 'teacher', t('Personal')], ['research', 'flask', t('Forska')], ['students', 'student', t('Elever')], ['goals', 'trophy', t('Mål')]];
-      const bw = Math.min(78, Math.floor((R0 - L0 - 5 * 2) / items.length)), bh = 20, y = H - bh - 3;
+      const bw = Math.min(78, Math.floor((R0 - L0 - 5 * 2) / items.length)), bh = BAR_H, y = barY();
       const total = items.length * bw + (items.length - 1) * 2;
       let x = L0 + Math.floor((R0 - L0 - total) / 2);
       for (const [id, ic, label] of items) {
@@ -374,8 +385,8 @@ export function makeGame(G) {
         // blyertspennan: suddet till vänster (~6 px) och spetsen till höger (~6 px) – ikon och text på en rad mellan dem
         const inner = bw - 14, lw = tw(label), showL = 18 + lw <= inner;
         const cx0 = x + 7 + ((inner - (showL ? 18 + lw : 16)) >> 1), pr = isDown(x, y, bw, bh) ? 1 : 0;
-        icon(c, id === 'decor' ? 'heart' : ic, cx0, y + 1 + pr);
-        if (showL) text(c, label, cx0 + 18, y + 7 + pr, { color: active ? C.white : C.ink, shadow: active ? '#00000055' : null });
+        icon(c, id === 'decor' ? 'heart' : ic, cx0, y + ((bh - 16) >> 1) + pr);
+        if (showL) text(c, label, cx0 + 18, y + ((bh - 5) >> 1) + pr, { color: active ? C.white : C.ink, shadow: active ? '#00000055' : null });
         if (dot) { c.fillStyle = C.ink; c.fillRect(x + bw - 7, y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + bw - 6, y, 5, 5); }
         else if ((id === 'goals' && (isNew('tab_prest') || isNew('tab_saml'))) || (id === 'build' && L.rooms.some((k) => ROOMS[k].isNew && isNew('rum_' + k)))) nyBadge(c, x + bw - 16, y - 5);
         x += bw + 2;
@@ -383,7 +394,7 @@ export function makeGame(G) {
     }
     // ---- meddelanden ----
     if (!st.panel && !st.report) {
-      let y = H - 30 - 11 * st.ticker.length;
+      let y = barY() - 7 - 11 * st.ticker.length;
       for (const m of st.ticker.slice().reverse()) {
         const col = m.kind === 'good' ? C.green : m.kind === 'bad' ? C.red : m.kind === 'warn' ? '#a8323a' : C.ink;
         const s = fit(m.txt, Math.min(260, R0 - L0 - 10));
@@ -410,6 +421,21 @@ export function makeGame(G) {
     else if (st.star) drawStar(c);
     else if (sim.events?.card) drawCard(c);
   }
+  // HUD-måtten (apprapporten 17 dec): övre raden 28 px hög, knapparna längst ner 26 px och ovanför hemlinjen
+  const HUD_TOP = 31, HUD_STEP = 31, BAR_H = 26;
+  const barY = () => ui.H - (ui.safeB || 0) - BAR_H - 2;
+  // ikonknapp i övre raden med text under – hela rutan (ikon + text) är träffytan
+  function hudBtn(c, x, ic, label, f, o = {}) {
+    const hx = x - 4, hw = 28, pr = isDown(hx, 0, hw, HUD_TOP) ? 1 : 0;
+    nine(c, 'btn_yellow' + (pr ? '_down' : ''), x, 2, 20, 20);
+    icon(c, ic, x + 2, 4 + pr);
+    if (o.dot) { c.fillStyle = C.ink; c.fillRect(x + 13, 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + 14, 2, 5, 5); }
+    if (o.badge) { const bw = tw(o.badge) + 4; c.fillStyle = C.ink; c.fillRect(x + 22 - bw, 15, bw, 8); text(c, o.badge, x + 24 - bw, 17, { color: C.gold }); }
+    const lw = tw(label), lx = x + 10 - (lw >> 1);
+    c.fillStyle = '#2b1d2ecc'; c.fillRect(lx - 2, 23, lw + 4, 8);
+    text(c, label, lx, 24, { color: C.white });
+    ui.hit(hx, 0, hw, HUD_TOP, f);
+  }
   function chip(c, x, y, ic, s, color = C.ink, w0 = 0) {
     const w1 = w0 || tw(s) + 24;
     nine(c, 'panel_paper', x, y, w1, 18);
@@ -423,27 +449,27 @@ export function makeGame(G) {
   // ---- byggläget: rad längst ner ----
   function drawBuildBar(c) {
     const g = st.ghost, W = ui.W, H = ui.H, def = ROOMS[g.type];
-    const y = H - 26;
+    const y = barY();
     const ok = g.chk.ok, cost = g.chk.cost || 0;
     const msg = g.yard ? (ok ? `${t(YARD[g.yard].name)}  ${fmt(cost)} kr` : t(g.chk.why)) : ok ? `${t(def.name)} ${g.w}x${g.h - 1}  ${fmt(cost)} kr` : t(g.chk.why);
     const mw = Math.min(W - 160, tw(msg, true) + 16);
-    chalkPanel(c, (W - mw) >> 1, 26, mw, 18);
-    text(c, fit(msg, mw - 10, true), W >> 1, 32, { big: true, align: 'center', color: ok ? C.chalk : '#ff9a8a' });
-    { const hs = g.yard ? t('Dra lekplatsen dit du vill ha den.') : t('Dra rummet. Dra i hörnet för storlek. Vrid flyttar dörren.'), hw = tw(hs) + 10; c.fillStyle = '#2b1d2ecc'; c.fillRect((W - hw) >> 1, 45, hw, 11); text(c, hs, W >> 1, 48, { align: 'center', color: C.white }); }
+    chalkPanel(c, (W - mw) >> 1, HUD_TOP + 2, mw, 18);
+    text(c, fit(msg, mw - 10, true), W >> 1, HUD_TOP + 8, { big: true, align: 'center', color: ok ? C.chalk : '#ff9a8a' });
+    { const hs = g.yard ? t('Dra lekplatsen dit du vill ha den.') : t('Dra rummet. Dra i hörnet för storlek. Vrid flyttar dörren.'), hw = tw(hs) + 10; c.fillStyle = '#2b1d2ecc'; c.fillRect((W - hw) >> 1, HUD_TOP + 21, hw, 11); text(c, hs, W >> 1, HUD_TOP + 24, { align: 'center', color: C.white }); }
     const bx0 = g.yard ? (W >> 1) - 92 : (W >> 1) - 138;
-    button(c, bx0, y, 88, 22, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost });
-    game.rects.buildok = [bx0, y, 88, 22];
-    if (!g.yard) button(c, bx0 + 92, y, 88, 22, t('Vrid'), turnGhost, { color: 'blue', sound: false });
-    button(c, bx0 + (g.yard ? 96 : 184), y, 88, 22, t('Avbryt'), () => { st.mode = null; st.ghost = null; }, { color: 'red', icon: 'close' });
+    button(c, bx0, y, 88, BAR_H, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost });
+    game.rects.buildok = [bx0, y, 88, BAR_H];
+    if (!g.yard) button(c, bx0 + 92, y, 88, BAR_H, t('Vrid'), turnGhost, { color: 'blue', sound: false });
+    button(c, bx0 + (g.yard ? 96 : 184), y, 88, BAR_H, t('Avbryt'), () => { st.mode = null; st.ghost = null; }, { color: 'red', icon: 'close' });
   }
   function drawDecorBar(c) {
     const d = DECOR[st.decor], W = ui.W, H = ui.H;
     const msg = `${t(d.name)} ${d.iap ? '' : fmt(d.price) + ' kr'}`;
     const mw = Math.min(W - 160, tw(msg, true) + 16);
-    chalkPanel(c, (W - mw) >> 1, 26, mw, 18);
-    text(c, msg, W >> 1, 32, { big: true, align: 'center', color: C.chalk });
-    text(c, d.wall ? t('Tryck på en vägg för att hänga upp.') : t('Tryck på golvet där den ska stå.'), W >> 1, 48, { align: 'center', color: C.white, shadow: C.ink });
-    button(c, (W >> 1) - 44, H - 26, 88, 22, t('Klar'), () => { st.mode = null; }, { color: 'green', icon: 'check' });
+    chalkPanel(c, (W - mw) >> 1, HUD_TOP + 2, mw, 18);
+    text(c, msg, W >> 1, HUD_TOP + 8, { big: true, align: 'center', color: C.chalk });
+    text(c, d.wall ? t('Tryck på en vägg för att hänga upp.') : t('Tryck på golvet där den ska stå.'), W >> 1, HUD_TOP + 24, { align: 'center', color: C.white, shadow: C.ink });
+    button(c, (W >> 1) - 44, barY(), 88, BAR_H, t('Klar'), () => { st.mode = null; }, { color: 'green', icon: 'check' });
   }
 
   function drawMoveBar(c) {
@@ -451,16 +477,16 @@ export function makeGame(G) {
     if (!o) { st.mode = null; return; }
     const msg = t('Flytta: {0}', t(DECOR[o.deco].name));
     const mw = Math.min(W - 160, tw(msg, true) + 16);
-    chalkPanel(c, (W - mw) >> 1, 26, mw, 18);
-    text(c, fit(msg, mw - 10, true), W >> 1, 32, { big: true, align: 'center', color: C.chalk });
-    text(c, DECOR[o.deco].wall ? t('Tryck på en vägg för att hänga upp.') : t('Tryck på golvet där den ska stå.'), W >> 1, 48, { align: 'center', color: C.white, shadow: C.ink });
-    button(c, (W >> 1) - 44, H - 26, 88, 22, t('Avbryt'), () => { st.mode = null; }, { color: 'red', icon: 'close' });
+    chalkPanel(c, (W - mw) >> 1, HUD_TOP + 2, mw, 18);
+    text(c, fit(msg, mw - 10, true), W >> 1, HUD_TOP + 8, { big: true, align: 'center', color: C.chalk });
+    text(c, DECOR[o.deco].wall ? t('Tryck på en vägg för att hänga upp.') : t('Tryck på golvet där den ska stå.'), W >> 1, HUD_TOP + 24, { align: 'center', color: C.white, shadow: C.ink });
+    button(c, (W >> 1) - 44, barY(), 88, BAR_H, t('Avbryt'), () => { st.mode = null; }, { color: 'red', icon: 'close' });
   }
 
   // ---- rutan för det markerade ----
   function drawSelCard(c) {
     const s = st.sel, W = ui.W;
-    const x = W - ui.safeR - 150, y = 26, w0 = 146;
+    const x = W - ui.safeR - 150, y = HUD_TOP + 2, w0 = 146;
     if (s.kind === 'agent') {
       const a = sim.agents.get(s.id);
       if (!a) { st.sel = null; return; }
@@ -581,8 +607,9 @@ export function makeGame(G) {
   // ---- de stora rutorna ----
   function drawPanel(c) {
     const W = ui.W, H = ui.H;
-    const pw = Math.min(W - ui.safeL - ui.safeR - 12, 320), ph = H - 60;
-    const px = ((W - pw) >> 1), py = 30;
+    // mellan HUD:ens övre rad (med text under ikonerna) och knappraden längst ner
+    const pw = Math.min(W - ui.safeL - ui.safeR - 12, 320), py = HUD_TOP + 1, ph = Math.min(H - 60, barY() - 1 - py);
+    const px = ((W - pw) >> 1);
     const titles = { build: t('Bygg'), decor: t('Inred'), staff: t('Personal'), research: t('Forskning'), students: t('Elever och betyg'), goals: L.name ? t(L.name) : t('Mål') };
     const inner = paperPanel(c, px, py, pw, ph, titles[st.panel], closePanel);
     ({ build: panelBuild, decor: panelDecor, staff: panelStaff, research: panelResearch, students: panelStudents, goals: panelGoals })[st.panel](c, inner);

@@ -879,5 +879,9 @@ export default {
     "{0}: {1} av {2}": "{0}: {1}/{2}",
     "Öns rektor": "Adanın Müdürü",
     "Öppna Kunskapsöns två skolor direkt + 10 000 kr i skolkassan": "Bilgi Adası'nın iki okulunu hemen aç + okulun için 10.000 kr",
+    "Meny": "Menü",
+    "Butik": "Mağaza",
+    "Fart": "Hız",
+    "Ön": "Ada",
   },
 };

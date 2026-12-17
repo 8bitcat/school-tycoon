@@ -846,4 +846,8 @@ export const EN = {
   'Den gula lappen visar alltid nästa steg. Tryck på den.': 'The yellow note always shows the next step. Tap it.',
   'Bra jobbat! Eleverna kommer på morgonen. Guiden finns kvar i Inställningar.': 'Well done! The students arrive in the morning. You can find the guide again in Settings.',
   'Hoppa över': 'Skip', 'Nästa': 'Next', 'Visa guiden': 'Show the guide', 'Guiden bjuder på {0} kr': 'The guide gives you {0} kr',
+  "Meny": "Menu",
+  "Butik": "Shop",
+  "Fart": "Speed",
+  "Ön": "Island",
 };

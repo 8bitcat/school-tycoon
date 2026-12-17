@@ -879,5 +879,9 @@ export default {
     "{0}: {1} av {2}": "{0}: {1} av {2}",
     "Öns rektor": "Øyas rektor",
     "Öppna Kunskapsöns två skolor direkt + 10 000 kr i skolkassan": "Åpne Kunnskapsøyas to skoler med en gang + 10 000 kr til skolen din",
+    "Meny": "Meny",
+    "Butik": "Butikk",
+    "Fart": "Fart",
+    "Ön": "Øya",
   },
 };

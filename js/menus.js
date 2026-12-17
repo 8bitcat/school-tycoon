@@ -78,7 +78,7 @@ function openUrl(u) {
 // ---------- rutorna ovanpå (modal) ----------
 export function makeMenus(G) {
   const M = { open: null, data: null };
-  M.show = (kind, data = null) => { if (kind === 'tavla') { G.tavla.open(); G.st8('tavla'); } M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') { G.st8('fler_spel'); if (!FLER.hamtad) hamtaFler(); } };
+  M.show = (kind, data = null) => { M.shopScrollFor = null; if (kind === 'tavla') { G.tavla.open(); G.st8('tavla'); } M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') { G.st8('fler_spel'); if (!FLER.hamtad) hamtaFler(); } };
   M.hide = () => { M.open = null; M.data = null; M.shopOpened = false; };
 
   M.draw = (c) => {
@@ -164,6 +164,8 @@ export function makeMenus(G) {
     // Välkomstpaketet står alltid i butiken (granskaren ska hitta köpet); rutan och «{0} h kvar» bara i 72 h efter första stjärnan
     const keys = ORDER.filter((k) => owns(k) || forSale(k));
     const s = ui.scroll('m:shop', r.x, r.y, r.w, r.h - 14, keys.length * rowH); ui.liveScroll('m:shop');
+    // öppnad på ett visst köp (kassans «+», ett låst föremål): rulla dit en gång så att det syns
+    if (M.data && M.shopScrollFor !== M.data) { M.shopScrollFor = M.data; const i = keys.indexOf(M.data); if (i > 1) s.y = Math.min(s.max, (i - 1) * rowH); }
     if (!M.shopSeenT) M.shopSeenT = setTimeout(() => { for (const k of keys) if (PRODUCTS[k].isNew) seen('kop_' + k); M.shopSeenT = null; }, 2500);
     if (!M.shopOpened) { M.shopOpened = true; G.st8('butik_oppnad'); }
     ui.clip(c, r.x - 2, r.y, r.w + 4, r.h - 14);

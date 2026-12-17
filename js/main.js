@@ -40,9 +40,10 @@ function resize() {
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
   S = Math.max(1, Math.floor(Math.min(ch / 225, cw / 470)));
   ui.S = S; ui.W = Math.floor(cw / S); ui.H = Math.floor(ch / S);
-  const m = safeInset();
-  lastSafe = m;
+  const m = safeInset(), b = safeBottom();
+  lastSafe = m + ':' + b;
   ui.safeL = ui.safeR = Math.ceil(m * dpr / S);
+  ui.safeB = Math.ceil(b * dpr / S);
   G.scene?.onResize?.();
 }
 // Kameraön/notchen i liggande läge (TestFlight 13 dec: «Menyn ligger under den svarta rutan»). Marginalen läggs på
@@ -57,7 +58,13 @@ function safeInset() {
   if (!m && native && window.innerWidth / window.innerHeight > 1.9) m = 50;
   return m;
 }
-setInterval(() => { if (safeInset() !== lastSafe) resize(); }, 500);
+// hemlinjen längst ner (apprapporten 17 dec: knappraden låg i hemlinjens zon) – 21 pt i liggande läge på iPhone med Face ID
+function safeBottom() {
+  let b = parseFloat(getComputedStyle(probe).paddingBottom) || 0;
+  if (!b && window.Capacitor?.isNativePlatform?.() && window.innerWidth / window.innerHeight > 1.9) b = 21;
+  return b;
+}
+setInterval(() => { if (safeInset() + ':' + safeBottom() !== lastSafe) resize(); }, 500);
 
 // ---------- sparningar ----------
 const PROG = 'schooltycoon.prog';

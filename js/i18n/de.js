@@ -879,5 +879,9 @@ export default {
     "{0}: {1} av {2}": "{0}: {1} von {2}",
     "Öns rektor": "Inselrektor",
     "Öppna Kunskapsöns två skolor direkt + 10 000 kr i skolkassan": "Beide Schulen der Wissensinsel sofort + 10.000 kr für deine Schule",
+    "Meny": "Menü",
+    "Butik": "Shop",
+    "Fart": "Tempo",
+    "Ön": "Insel",
   },
 };
