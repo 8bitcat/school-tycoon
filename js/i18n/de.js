@@ -944,5 +944,6 @@ export default {
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Noten in {0} Tagen: A bringt 400 kr, B 200 kr",
     "Elevbänkar": "Schulbänke",
     "Önskan: {0}": "Wunsch: {0}",
+    "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Noten steigen durch gute Lehrer, frohe und gesunde Schüler, Bücherregale, Globen und Forschung im Labor.",
   },
 };

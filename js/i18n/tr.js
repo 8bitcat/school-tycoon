@@ -944,5 +944,6 @@ export default {
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "{0} gün sonra notlar: A 400 kr, B 200 kr",
     "Elevbänkar": "Sıralar",
     "Önskan: {0}": "Dilek: {0}",
+    "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Notları iyi öğretmenler, mutlu ve sağlıklı öğrenciler, kitaplıklar, küreler ve laboratuvar araştırması yükseltir.",
   },
 };

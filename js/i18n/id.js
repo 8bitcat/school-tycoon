@@ -944,5 +944,6 @@ export default {
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Nilai dalam {0} hari: A dapat 400 kr, B 200 kr",
     "Elevbänkar": "Meja murid",
     "Önskan: {0}": "Keinginan: {0}",
+    "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Nilai naik berkat guru hebat, murid senang dan sehat, rak buku, globe, dan riset lab.",
   },
 };

@@ -944,5 +944,6 @@ export default {
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Arvosanat {0} päivän päästä: A = 400 kr, B = 200 kr",
     "Elevbänkar": "Pulpetit",
     "Önskan: {0}": "Toive: {0}",
+    "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Arvosanat nousevat taitavien opettajien, iloisten ja terveiden oppilaiden, kirjahyllyjen, karttapallojen ja labran tutkimuksen ansiosta.",
   },
 };

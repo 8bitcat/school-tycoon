@@ -888,6 +888,7 @@ export function makeGame(G) {
     const rows = [];
     rows.push({ head: t('Termin {0}, dag {1} av {2}', S.term, Math.min(S.termDay, TERM_DAYS), TERM_DAYS) });
     rows.push({ head: t('Betygsprognos när terminen slutar') });
+    rows.push({ tips: t('Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.') });   // apprapporten 17 dec (m16)
     for (const rm of classes) rows.push({ cls: rm });
     if (sick.length) rows.push({ head: t('Elever som behöver hjälp ({0})', sick.length) });
     for (const s of sick) rows.push({ sick: s });
@@ -896,6 +897,7 @@ export function makeGame(G) {
       const row = rows[i];
       if (row.head) { text(c, row.head, r.x, y + 10, { big: true, color: C.ink2 }); return; }
       if (row.txt) { para(c, row.txt, r.x, y + 6, r.w); return; }
+      if (row.tips) { c.fillStyle = '#fff3a8'; c.fillRect(r.x - 2, y + 1, r.w + 4, 23); icon(c, 'arrow_up', r.x, y + 4); para(c, row.tips, r.x + 18, y + 4, r.w - 20, { color: C.ink }); return; }
       if (row.cls) {
         const rm = row.cls, list0 = S.students.filter((s) => s.cls === rm.id), tch = S.staff.find((p) => p.room === rm.id);
         text(c, tch ? t('Klass hos {0}', tch.name) : t('Klassrum utan lärare'), r.x, y + 2, { big: true, color: tch ? C.ink : C.red });

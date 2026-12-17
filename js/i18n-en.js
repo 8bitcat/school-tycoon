@@ -911,4 +911,5 @@ export const EN = {
   "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Grades in {0} days: A gives 400 kr, B 200 kr",
   "Elevbänkar": "Desks",
   "Önskan: {0}": "Wish: {0}",
+  "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Grades go up with skilled teachers, happy and healthy students, bookshelves and globes, and lab research.",
 };

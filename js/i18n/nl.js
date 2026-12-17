@@ -944,5 +944,6 @@ export default {
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Cijfers over {0} dagen: A geeft 400 kr, B 200 kr",
     "Elevbänkar": "Tafels",
     "Önskan: {0}": "Wens: {0}",
+    "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "Cijfers stijgen door goede leraren, blije en gezonde leerlingen, boekenkasten, globes en onderzoek in het lab.",
   },
 };

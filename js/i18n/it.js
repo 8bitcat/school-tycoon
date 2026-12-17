@@ -944,5 +944,6 @@ export default {
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Voti tra {0} giorni: A vale 400 kr, B 200 kr",
     "Elevbänkar": "Banchi",
     "Önskan: {0}": "Desiderio: {0}",
+    "Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.": "I voti salgono con bravi insegnanti, studenti felici e sani, librerie, mappamondi e la ricerca del laboratorio.",
   },
 };
