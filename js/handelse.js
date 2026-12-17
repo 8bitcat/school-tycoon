@@ -24,6 +24,7 @@ export function startEvent(now = Date.now()) {
   // servern kan flytta händelsen (G4): event.json på webben
   try {
     fetch(WEB + 'event.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (j && 'jul' in j) { meta.jul = j.jul; saveMeta(); }   // julavslutningen (js/jul.js): false = av, { fran, till }
       if (!j?.id || !j.start) return;
       const s = dagNr(Date.parse(j.start + 'T12:00:00'));
       if (j.id !== meta.ev.id) { meta.ev = { id: j.id, start: s, tog: {}, upp: null, namn: j.namn || null }; }

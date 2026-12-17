@@ -6,6 +6,7 @@
 // Allt som ska sparas ligger i S (wish, ev, insp, snow, sub, sanit). Texterna är svenska nycklar som översätts vid visning.
 import { YARD, DECOR, ROOMS, ROLES, DAY_START } from './data.js';
 import { roomsOf } from './world.js';
+import { julAktiv } from './jul.js';
 
 const rnd = Math.random;
 const pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -122,11 +123,28 @@ export function makeEvents(sim) {
     sports: { ok: () => sim.yards().length >= 2 && S.cash >= 200, make() { return { title: 'Idrottsdag', text: 'Idrottsdag på skolgården! Bjuda in föräldrarna med saft och bullar för 200 kr?', v: [], opts: [
       { label: 'Ja!', sub: '-200 kr · +3 rykte · +trivsel', run() { cash(-200); rep(3); happyAll(6); return null; } },
       { label: 'Bara eleverna', sub: '+trivsel', run() { happyAll(3); return null; } }] }; } },
+    // julavslutningen (js/jul.js): två kort per sparfil och jul, luciatåget först
+    lucia: { ok: () => false, make() { return { title: 'Luciatåg', text: 'Eleverna har övat på luciatåget. Bjuda in föräldrarna på lussekatter och pepparkakor för 300 kr?', v: [], opts: [
+      { label: 'Ja, bjud in alla', sub: '-300 kr · +3 rykte · +trivsel', run() { cash(-300); rep(3); happyAll(8); return T('Sankta Lucia!'); } },
+      { label: 'Bara eleverna', sub: '+trivsel', run() { happyAll(4); return null; } }] }; } },
+    julavslutning: { ok: () => false, make() { return { title: 'Julavslutning', text: 'Sista dagen före jullovet. Ge personalen en julklapp och dansa kring granen för 400 kr?', v: [], opts: [
+      { label: 'God jul!', sub: '-400 kr · +2 rykte · personalen piggnar till', run() { cash(-400); rep(2); happyAll(6); for (const p of S.staff) p.energy = 1; return T('God jul och gott nytt år!'); } },
+      { label: 'Bara en julsång', sub: '+trivsel', run() { happyAll(3); return null; } }] }; } },
     dog: { ok: () => true, make() { return { title: 'En hund!', text: 'En glad hund har sprungit in på skolgården.', v: [], opts: [
       { label: 'Ring ägaren', sub: '+1 rykte', run() { rep(1); return null; } },
       { label: 'Låt eleverna klappa den', sub: '+trivsel', run() { happyAll(5); return T('Voff!'); } }] }; } },
   };
+  function julKort() {
+    if (!julAktiv()) return null;
+    const d = new Date(), ar = d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+    if (!S.julKort || S.julKort.ar !== ar) S.julKort = { ar, sett: [] };
+    const id = ['lucia', 'julavslutning'].find((k) => !S.julKort.sett.includes(k));
+    if (id) S.julKort.sett.push(id);
+    return id || null;
+  }
   function showEvent() {
+    const jid = julKort();
+    if (jid) { const c = EVENTS[jid].make(); E.card = { id: jid, ...c, wasPaused: sim.paused }; sim.paused = true; sim.hooks.sound?.('open'); return; }
     const ids = Object.keys(EVENTS).filter((k) => !(S.evSeen || []).includes(k) && EVENTS[k].ok());
     if (!ids.length) { S.evSeen = []; return; }
     const id = pick(ids);

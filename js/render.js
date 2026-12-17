@@ -3,6 +3,7 @@ import { T, floorAt, roomAt, isBuildingWall, inBuilding, idx } from './world.js'
 import { ROOMS, CONDITIONS, DAY_END, GRADE_COLOR, gradeOf } from './data.js';
 import { floorImg, wallImg, objImg, objDef, charImg, iconImg, uiDef, streetImg, cellH } from './assets.js';
 import { text, C } from './ui.js';
+import { julAktiv, snoHar, snoRuta, ritaGran, granPlats, ritaLuva, ritaSnofallVarld } from './jul.js';
 
 const FLOOR_FALL = { corridor: '#e6e0d4', wood: '#d9a066', carpet_blue: '#3b6fc2', carpet_green: '#6cc05a', carpet_red: '#d9493d', tile_white: '#fbf7ef', tile_blue: '#5fa8e0', checker: '#3aa89a', lab: '#c4bdb0', staff: '#ee7b3a', grass: '#6cc05a', paving: '#c4bdb0' };
 const ROW = { down: 0, up: 1, right: 2, left: 2 };
@@ -28,6 +29,8 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   const x1 = Math.min(w.W - 1, Math.ceil((cam.x + view.w) / T)), y1 = Math.min(w.H - 1, Math.ceil((cam.y + view.h) / T) + 1);
   // 1. golv
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawFloor(ctx, w, x, y);
+  // julen (js/jul.js): snö på gården
+  if (snoHar(sim)) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) snoRuta(ctx, floorAt(w, x, y), x, y);
   // skräp
   for (const [k, v] of w.litter) {
     const x = k % w.W, y = (k / w.W) | 0;
@@ -100,6 +103,7 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
     if (a.x < x0 - 1 || a.x > x1 + 1 || a.y < y0 - 1 || a.y > y1 + 2) continue;
     list.push({ k: (a.y + 1) * T + 0.5, a });
   }
+  if (julAktiv()) { const g = granPlats(w); if (g.x >= x0 - 1 && g.x <= x1 + 1 && g.y >= y0 - 1 && g.y <= y1 + 3) list.push({ k: (g.y + 1) * T, f: (c) => ritaGran(c, w, t) }); }
   sim.life?.depth(list);
   list.sort((p, q) => p.k - q.k);
   for (const it of list) {
@@ -129,6 +133,7 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
     }
   }
   for (const f of sim.floats) text(ctx, f.text, Math.round(f.x * T + 8), Math.round(f.y * T), { align: 'center', color: f.color, shadow: C.ink });
+  if (snoHar(sim)) ritaSnofallVarld(ctx, w, cam, view, (x, y) => inBuilding(w, x, y));
   // kvällsdunkel
   const S = sim.S;
   let dark = 0;
@@ -202,6 +207,7 @@ function drawAgent(ctx, a, sim, opt) {
   if (im) {
     if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * CH, 16, CH, 0, 0, 16, CH); ctx.restore(); }
     else ctx.drawImage(im, col * 16, row * CH, 16, CH, x, y, 16, CH);
+    if (a.kind === 's' && julAktiv()) ritaLuva(ctx, x, y, CH, face);
   } else {
     ctx.fillStyle = C.ink; ctx.fillRect(x + 4, y + 4, 8, 19);
     ctx.fillStyle = a.kind === 's' ? '#5fa8e0' : '#d9493d'; ctx.fillRect(x + 5, y + 12, 6, 10);
