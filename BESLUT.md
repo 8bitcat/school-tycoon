@@ -78,3 +78,4 @@
 - 2026-12-17 Del 12/46 Lekplatsen (m12): efter första rasten med elever säger lappen «Bygg en lekplats – eleverna leker på rasten» (om skolan saknar lek och har minst 150 kr) och öppnar Bygg på fliken Skolgården.
 - 2026-12-17 Del 13/46 Dagens summering (m13): rutan efter varje dag har en andra rad med betygsbonusen som väntar och dagarna kvar («Betyg om 7 dagar: ca 1 200 kr i bonus», eller «A ger 400 kr, B 200 kr» när prognosen är noll). Rutan ligger nu under lappen och klarar radbrytning.
 - 2026-12-17 Del 14/46 Önskan (m14): den rosa lappen är kort, «Önskan: Hopprep · 2 dagar», med en ikon för vad som önskas (lek, rum, klassrum, bänkar, inredning). Trycket öppnar rätt ruta (lekar på fliken Skolgården) och visar hela önskan med belöningen.
+- 2026-12-17 Del 15/46 Händelsekorten (m15): ett kort varannan dag (dag 3, 5, 7 …) i stället för nästan varje dag, och samma kort kommer inte två gånger under samma termin (listan nollas vid ny termin). Julkorten går före.

@@ -153,9 +153,9 @@ export function makeEvents(sim) {
     const jid = julKort();
     if (jid) { const c = EVENTS[jid].make(); E.card = { id: jid, ...c, wasPaused: sim.paused }; sim.paused = true; sim.hooks.sound?.('open'); return; }
     const ids = Object.keys(EVENTS).filter((k) => !(S.evSeen || []).includes(k) && EVENTS[k].ok());
-    if (!ids.length) { S.evSeen = []; return; }
+    if (!ids.length) return;
     const id = pick(ids);
-    (S.evSeen ||= []).push(id); if (S.evSeen.length > 7) S.evSeen.shift();
+    (S.evSeen ||= []).push(id);
     const c = EVENTS[id].make();
     E.card = { id, ...c, wasPaused: sim.paused };
     sim.paused = true;
@@ -188,7 +188,9 @@ export function makeEvents(sim) {
     if (S.wish && S.day > S.wish.until) { sim.say(T('Önskan hann inte uppfyllas: {0}', E.wishText()), 'bad'); S.wish = null; rep(-1); happyAll(-2); }
     if (!S.wish && S.day >= 3 && rnd() < 0.6) newWish();
     // en händelse om dagen (inte de första dagarna, då spelaren lär sig bygga)
-    S.evAt = S.day >= 3 && classes().length && rnd() < 0.9 ? DAY_START + 60 + Math.floor(rnd() * 300) : 0;
+    // apprapporten 17 dec (m15): 21 kort på 24 dagar var för många – nu varannan dag, och samma kort kommer inte två gånger samma termin
+    if (S.evTerm !== S.term) { S.evTerm = S.term; S.evSeen = []; }
+    S.evAt = S.day >= 3 && (S.day - 3) % 2 === 0 && classes().length ? DAY_START + 60 + Math.floor(rnd() * 300) : 0;
   };
   // påverkan på simuleringen
   E.learnMul = (r) => (S.sub && S.sub.day === S.day && S.sub.room === r.id ? 0.5 : 1);
