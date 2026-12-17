@@ -20,7 +20,7 @@ export function makeStreet(sim) {
   const w = sim.w, S = sim.S;
   const ride = (st) => rideOf(st, !!sim.stage?.noBus);
   const Y = w.street;                        // trottoaren
-  const stopX = w.ex + 4;                    // hållplatsen (rutan där man väntar och kliver av)
+  const stopX = w.ex + 7;                    // hållplatsen: så långt till höger att bussen står bredvid övergångsstället, inte på det (apprapporten 17 dec, a22)
   const rackX = w.ex - 6;                    // cykelstället står på gräset bakom trottoaren
   const doorMid = BUS.door[0] + BUS.door[2] / 2;
   const stopPx = stopX * T + 8 - doorMid;    // bussens vänsterkant när dörren står vid hållplatsen

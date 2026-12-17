@@ -39,7 +39,8 @@ export function makeGame(G) {
   function clampCam() {
     const v = view(), mw = w.W * T, mh = w.H * T;
     cam.x = mw <= v.w ? (mw - v.w) / 2 : Math.max(-20, Math.min(mw - v.w + 20, cam.x));
-    cam.y = mh <= v.h ? (mh - v.h) / 2 : Math.max(-24, Math.min(mh - v.h + 34 + 46 / cam.z, cam.y));   // nedtill: plats för knappraden, så att bussen syns hel
+    // upptill: plats för HUD:en och lappen (59 bildpunkter); nedtill: knappraden ovanför hemlinjen, så att bussen och trottoaren syns hela (apprapporten 17 dec, a22)
+    cam.y = mh <= v.h ? (mh - v.h) / 2 : Math.max(-59 / cam.z, Math.min(mh - v.h + 34 + (40 + (ui.safeB || 0)) / cam.z, cam.y));
   }
   function centerOn(tx, ty) { const v = view(); cam.x = tx * T + 8 - v.w / 2; cam.y = ty * T + 8 - v.h / 2; clampCam(); }
   centerOn(w.bx + w.bw / 2 - 0.5, w.by + w.bh / 2 - 1.6);
