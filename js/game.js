@@ -3,7 +3,7 @@
 import { ROOMS, ROOM_ORDER, DECOR, DECOR_ORDER, YARD, YARD_ORDER, ROLES, ROLE_ORDER, TRAITS, CONDITIONS, RESEARCH, LEVELS, GOAL_TEXT, GRADES, GRADE_COLOR, gradeOf, TERM_DAYS, DAY_START, periodAt, ECON } from './data.js';
 import { T, canPlaceRoom, buildRoom, demolishRoom, placeDecor, roomAt, inMap, idx, removeObj, inBuilding, isRoomWall, isBuildingWall, canPlaceYard, placeYard, findYardSpot, doorSide, turnRoom, moveObj, rotateObj } from './world.js';
 import { drawWorld, drawGhost, drawTileCursor } from './render.js';
-import { ui, text, tw, para, wrap, fit, button, iconButton, paperPanel, chalkPanel, notePanel, bar, stars, icon, fmt, C, nine, box, isDown } from './ui.js';
+import { ui, text, tw, para, wrap, fit, button, iconButton, paperPanel, chalkPanel, notePanel, bar, stars, icon, fmt, C, nine, box, isDown, popIn } from './ui.js';
 import { t } from './i18n.js';
 import { play, miljo } from './sound.js';
 import { owns } from './kop.js';
@@ -440,7 +440,7 @@ export function makeGame(G) {
     if (st.mode === 'decor') drawDecorBar(c);
     if (st.mode === 'move') drawMoveBar(c);
     if (st.sel && !st.panel && !st.mode) drawSelCard(c);
-    if (st.panel) drawPanel(c);
+    if (st.panel) { if (st.popFor !== st.panel) { st.popFor = st.panel; st.popT = performance.now(); } const pp = popIn(c, st.popT, ui.W / 2, ui.H / 2); drawPanel(c); if (pp) c.restore(); } else st.popFor = null;
     if (st.toast) {
       // under lappen (som är 26 hög sedan 1.6); \n ger en ny rad
       const parts = st.toast.txt.split('\n'), mw = Math.min(W - 60, Math.max(...parts.map((p) => tw(p, true))) + 16);
@@ -448,10 +448,14 @@ export function makeGame(G) {
       chalkPanel(c, (W - mw) >> 1, ty, mw, th);
       lines.forEach((l, i) => text(c, l, W >> 1, ty + 6 + i * 10, { big: true, align: 'center', color: C.chalk }));
     }
+    const modal = st.report || st.star || sim.events?.card || null;
+    if (modal) { modal.popT ||= performance.now(); }
+    const pm = modal ? popIn(c, modal.popT) : false;
     if (st.report) drawReport(c);
     else if (st.star) drawStar(c);
     else if (sim.events?.card) drawCard(c);
-    if (st.confirm) drawConfirm(c);
+    if (pm) c.restore();
+    if (st.confirm) { st.confirm.popT ||= performance.now(); const pc = popIn(c, st.confirm.popT); drawConfirm(c); if (pc) c.restore(); }
   }
   // Riv och Avskeda frågar först (apprapporten 17 dec, u5)
   function ask(title, body, yes, onYes) { st.confirm = { title, body, yes, onYes }; play('open'); }

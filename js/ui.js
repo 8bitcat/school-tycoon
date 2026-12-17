@@ -133,6 +133,16 @@ export const ui = {
   unclip(ctx) { ctx.restore(); clipStack.pop(); },
 };
 
+// rutor och kort växer in på 0,15 s med en liten studs (apprapporten 17 dec, a23). t0 = performance.now() när rutan öppnades.
+// → true om ctx har sparats och ska återställas med ctx.restore() efteråt
+export function popIn(ctx, t0, cx = ui.W / 2, cy = ui.H / 2) {
+  const k = (performance.now() - t0) / 150;
+  if (!(k >= 0 && k < 1)) return false;
+  const q = k - 1, s = 0.82 + 0.18 * (1 + 2.70158 * q * q * q + 1.70158 * q * q);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.translate(-cx, -cy);
+  return true;
+}
+
 // ---------- knappar och rutor ----------
 const BTN = { yellow: 'btn_yellow', green: 'btn_green', red: 'btn_red', blue: 'btn_blue' };
 const BTN_FALL = { yellow: ['#ffd95c', '#b8774f'], green: ['#6cc05a', '#2a6142'], red: ['#ee7b3a', '#a8323a'], blue: ['#5fa8e0', '#2c4a8a'] };

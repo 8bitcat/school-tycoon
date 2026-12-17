@@ -1,6 +1,6 @@
 // Startskärmen, skolkartan (progressionen) och rutorna ovanpå: paus, inställningar, dagens belöning, butiken,
 // «Fler spel från 8bitcat», skolans egen notisfråga och belöningsrutan. Allt i skolmaterialets formspråk.
-import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box, bar, isDown, wrap } from './ui.js';
+import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box, bar, isDown, wrap, popIn } from './ui.js';
 import { t, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, miljo, isMuted, setMuted, isMusicOff, setMusicOff, harMiljo, isMiljoOff, setMiljoOff } from './sound.js';
 import { LEVELS, GOAL_TEXT, WORLDS } from './data.js';
@@ -80,13 +80,16 @@ function openUrl(u) {
 export function makeMenus(G) {
   const M = { open: null, data: null };
   M.show = (kind, data = null) => { M.shopScrollFor = null; if (kind === 'tavla') { G.tavla.open(); G.st8('tavla'); } M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') { G.st8('fler_spel'); if (!FLER.hamtad) hamtaFler(); } };
-  M.hide = () => { M.open = null; M.data = null; M.shopOpened = false; };
+  M.hide = () => { M.t0Kind = null; M.open = null; M.data = null; M.shopOpened = false; };
 
   M.draw = (c) => {
     if (!M.open) return;
     ui.block(0, 0, ui.W, ui.H, M.open === 'reward' ? M.hide : null);
     c.fillStyle = 'rgba(29,21,32,0.6)'; c.fillRect(0, 0, ui.W, ui.H);
+    if (M.t0Kind !== M.open) { M.t0Kind = M.open; M.t0 = performance.now(); }
+    const pp = popIn(c, M.t0);
     ({ pause: drawPause, settings: drawSettings, gift: drawGift, shop: drawShop, more: drawMore, notis: drawNotis, reward: drawReward, event: drawEvent, offer: drawOffer, langs: drawLangs, tavla: (cc) => G.tavla.draw(cc, panel) })[M.open]?.(c);
+    if (pp) c.restore();
   };
   const panel = (w, h, title, close = true) => { const W = ui.W, H = ui.H; w = Math.min(w, W - ui.safeL - ui.safeR - 8); h = Math.min(h, H - 20); return paperPanel(ui.ctx, (W - w) >> 1, Math.max(12, (H - h) >> 1), w, h, title, close ? M.hide : null); };
 
