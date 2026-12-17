@@ -42,7 +42,7 @@ export function plan(save, now = Date.now()) {
   const ss = streak(now);
   if (ss.today && ss.n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 18, 30), body: t('Håll sviten vid liv: {0} dagar i rad. Öppna skolan i kväll!', ss.n) });
   const sick = (save.students || []).filter((s) => s.cond).length;
-  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: sick ? t('{0} elever väntar på hjälp. Skolklockan ringer snart!', sick) : t('Skolklockan ringer! Dag {0} väntar på dina elever.', save.day) });
+  out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: sick ? t('{0} elever väntar på hjälp. Skolklockan ringer snart!', sick) : (new Date().getDate() % 2 ? t('Rektorn har tre nya uppdrag åt dig i dag!') : t('Skolklockan ringer! Dag {0} väntar på dina elever.', save.day)) });   // rektorns uppdrag (s1)
   if (save.termDay >= 6) out.push({ id: IDS.upgrade, prio: 2, t: now + 20 * H, body: t('Terminen är snart slut. Hur många A blir det?') });
   out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: t('Dagens belöning väntar på skolan!') });
   for (const n of out) { n.t = allowed(n.t); n.title = 'School Tycoon'; }

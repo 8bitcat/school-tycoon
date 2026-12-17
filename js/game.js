@@ -10,6 +10,7 @@ import { owns } from './kop.js';
 import { objImg, charImg, emoteImg, yardImg, iconImg } from './assets.js';
 import { SETS, SET_ORDER, PETS, PET_ORDER, PET_HOW, WORLDS } from './data.js';
 import { meta, saveMeta, isNew, seen, setProgress, setComplete, collect, statueOpen, petOwned, totals, PREST, STEG, prestLage, prestHamta, prestAttHamta } from './meta.js';
+import { rektorUppdrag, rektorAttHamta, hamtaRektor } from './uppdrag.js';
 import { gcState, gcShow } from './gamecenter.js';
 import { eventActive, giftOpen } from './handelse.js';
 
@@ -417,7 +418,7 @@ export function makeGame(G) {
       let x = L0 + Math.floor((R0 - L0 - total) / 2);
       for (const [id, ic, label] of items) {
         const active = st.panel === id;
-        const dot = id === 'research' ? needsResearchDot() : id === 'staff' ? needsStaffDot() : id === 'goals' ? (prestAttHamta(st.T) > 0 || SET_ORDER.some((k) => setComplete(k) && !meta.sets[k])) : false;
+        const dot = id === 'research' ? needsResearchDot() : id === 'staff' ? needsStaffDot() : id === 'goals' ? (prestAttHamta(st.T) > 0 || SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) || rektorAttHamta(S, rektorLage()) > 0) : false;
         button(c, x, y, bw, bh, '', () => (st.panel === id ? closePanel() : openPanel(id, id === 'staff' ? firstRole() : null)), { color: active ? 'green' : 'yellow' });
         game.rects['bar:' + id] = [x, y, bw, bh];
         // blyertspennan: suddet till vänster (~6 px) och spetsen till höger (~6 px) – ikon och text på en rad mellan dem
@@ -940,7 +941,7 @@ export function makeGame(G) {
   }
   function panelGoals(c, r0) {
     // flikar: Mål · Prestationer · Samlingar (1.4)
-    const tabs = [[null, t('Mål'), 'trophy'], ['prest', t('Prestationer'), 'medal'], ['saml', t('Samlingar'), 'album']];
+    const tabs = [[null, t('Mål'), 'trophy'], ['rektor', t('Uppdrag'), 'calendar'], ['prest', t('Prestationer'), 'medal'], ['saml', t('Samlingar'), 'album']];
     const tabW = Math.floor((r0.w + 8) / tabs.length) - 2;
     if (!st.T || sim.t - st.Tt > 2) { st.T = totals(G); st.Tt = sim.t; }
     tabs.forEach(([id, label, ic], i) => {
@@ -949,13 +950,14 @@ export function makeGame(G) {
       icon(c, ic, x + 2, r0.y);
       const ny = id && isNew('tab_' + id);
       text(c, fit(label, tabW - (ny ? 42 : 22)), x + 19, r0.y + 5, { color: C.ink });
-      const dot = id === 'prest' ? prestAttHamta(st.T) > 0 : id === 'saml' ? SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) : false;
+      const dot = id === 'prest' ? prestAttHamta(st.T) > 0 : id === 'saml' ? SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) : id === 'rektor' ? rektorAttHamta(S, rektorLage()) > 0 : false;
       if (dot) { c.fillStyle = C.ink; c.fillRect(x + tabW - 7, r0.y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + tabW - 6, r0.y, 5, 5); }
       if (ny) nyBadge(c, x + tabW - (dot ? 28 : 20), r0.y + 4);
       ui.hit(x, r0.y, tabW, 16, () => { st.tab = id; ui.resetScroll('goals'); if (id) seen('tab_' + id); });
     });
     const r = { x: r0.x, y: r0.y + 20, w: r0.w, h: r0.h - 20 };
     if (st.tab === 'prest') { panelPrest(c, r); return; }
+    if (st.tab === 'rektor') { panelRektor(c, r); return; }
     if (st.tab === 'saml') { panelSaml(c, r); return; }
     para(c, t(L.intro), r.x, r.y + 2, r.w, { color: C.ink2 });
     let y = r.y + 26;
@@ -971,6 +973,39 @@ export function makeGame(G) {
     const prog = S.stats.terms.length ? S.stats.terms[S.stats.terms.length - 1] : null;
     if (prog) text(c, t('Förra terminen: {0} A, {1} B, {2} C', prog.count.A, prog.count.B, prog.count.C), r.x, y + 12, { color: C.ink2 });
     button(c, r.x, r.y + r.h - 20, 110, 20, t('Alla skolor'), () => G.goto('map'), { color: 'blue', icon: 'trophy' });
+  }
+  // ---- rektorns dagliga uppdrag (apprapporten 17 dec, s1): tre om dagen, nya varje morgon ----
+  function rektorLage() {
+    const rum = [...w.rooms.values()];
+    return {
+      deco: [...w.objs.values()].filter((o) => o.deco).length, rooms: rum.length, staff: S.staff.length,
+      vending: [...w.objs.values()].some((o) => o.deco === 'vending'), pets: [...sim.agents.values()].some((a) => a.kind === 'd'),
+      culture: rum.some((q) => q.type === 'music' || q.type === 'art'), lab: rum.some((q) => q.type === 'lab'),
+    };
+  }
+  game.rektorLage = rektorLage;
+  function panelRektor(c, r) {
+    const lista = rektorUppdrag(S, rektorLage());
+    para(c, t('Rektorn: «Här är dagens tre uppdrag. Nya uppdrag varje morgon!»'), r.x, r.y + 1, r.w, { color: C.ink2 });
+    let y = r.y + 22;
+    lista.forEach((x, i) => {
+      if (x.klar && !x.tagen) { c.fillStyle = '#fff3a8'; c.fillRect(r.x - 2, y - 1, r.w + 4, 26); }
+      icon(c, x.u.icon, r.x, y + 3);
+      text(c, fit(t(x.u.txt, fmt(x.n)), r.w - 100), r.x + 18, y + 2, { big: true, color: x.tagen ? C.green : C.ink });
+      bar(c, r.x + 18, y + 14, Math.min(140, r.w - 110), x.n ? x.have / x.n : 1, x.klar ? C.green2 : C.gold, 5);
+      text(c, `${fmt(x.have)}/${fmt(x.n)}`, r.x + 22 + Math.min(140, r.w - 110), y + 14, { color: C.ink2 });
+      if (x.klar && !x.tagen) {
+        button(c, r.x + r.w - 82, y + 2, 80, 20, t('Hämta {0} kr', fmt(x.kr)), () => {
+          const kr = hamtaRektor(i, S); if (!kr) return;
+          S.cash += kr; play('coin'); G.persist(); G.happy('uppdrag');
+          G.menus.show('reward', { title: t('Rektorns uppdrag'), lines: [t(x.u.txt, fmt(x.n)), t('+{0} kr', fmt(kr))], icon: 'calendar' });
+          try { window.stats8?.h('rektor_' + x.u.id); if (lista.filter((q) => q.tagen).length === 2) window.stats8?.h('rektor_alla'); } catch { /* ingen statistik */ }
+        }, { color: 'green', big: false, sound: false });
+        if (!game.rects['rektor:' + i]) game.rects['rektor:' + i] = [r.x + r.w - 82, y + 2, 80, 20];
+      } else text(c, x.tagen ? t('Klar!') : '+' + fmt(x.kr) + ' kr', r.x + r.w - 4, y + 8, { align: 'right', color: x.tagen ? C.green : C.ink2 });
+      y += 28;
+    });
+    text(c, lista.every((x) => x.tagen) ? t('Alla klara! Nya uppdrag i morgon.') : t('Uppdragen räknas i skolan du spelar.'), r.x, y + 4, { color: C.ink2 });
   }
   // ---- prestationerna (E5): 12 grupper × brons/silver/guld, belöning i kr ----
   function panelPrest(c, r) {
