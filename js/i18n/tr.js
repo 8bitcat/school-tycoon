@@ -942,5 +942,7 @@ export default {
     "Betyg i morgon: ca {0} kr i bonus": "Notlar yarın: yaklaşık {0} kr bonus",
     "Betyg om {0} dagar: ca {1} kr i bonus": "{0} gün sonra notlar: yaklaşık {1} kr bonus",
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "{0} gün sonra notlar: A 400 kr, B 200 kr",
+    "Elevbänkar": "Sıralar",
+    "Önskan: {0}": "Dilek: {0}",
   },
 };

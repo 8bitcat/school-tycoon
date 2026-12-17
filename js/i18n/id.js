@@ -942,5 +942,7 @@ export default {
     "Betyg i morgon: ca {0} kr i bonus": "Nilai besok: sekitar {0} kr bonus",
     "Betyg om {0} dagar: ca {1} kr i bonus": "Nilai dalam {0} hari: sekitar {1} kr bonus",
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Nilai dalam {0} hari: A dapat 400 kr, B 200 kr",
+    "Elevbänkar": "Meja murid",
+    "Önskan: {0}": "Keinginan: {0}",
   },
 };

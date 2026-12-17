@@ -942,5 +942,7 @@ export default {
     "Betyg i morgon: ca {0} kr i bonus": "Arvosanat huomenna: n. {0} kr bonusta",
     "Betyg om {0} dagar: ca {1} kr i bonus": "Arvosanat {0} päivän päästä: n. {1} kr bonusta",
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Arvosanat {0} päivän päästä: A = 400 kr, B = 200 kr",
+    "Elevbänkar": "Pulpetit",
+    "Önskan: {0}": "Toive: {0}",
   },
 };

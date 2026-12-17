@@ -942,5 +942,7 @@ export default {
     "Betyg i morgon: ca {0} kr i bonus": "Známky zítra: asi {0} kr bonus",
     "Betyg om {0} dagar: ca {1} kr i bonus": "Známky za {0} dní: asi {1} kr bonus",
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Známky za {0} dní: A dá 400 kr, B 200 kr",
+    "Elevbänkar": "Lavice",
+    "Önskan: {0}": "Přání: {0}",
   },
 };

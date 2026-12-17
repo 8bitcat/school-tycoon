@@ -942,5 +942,7 @@ export default {
     "Betyg i morgon: ca {0} kr i bonus": "Karakterer i morgen: ca. {0} kr i bonus",
     "Betyg om {0} dagar: ca {1} kr i bonus": "Karakterer om {0} dage: ca. {1} kr i bonus",
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Karakterer om {0} dage: A giver 400 kr, B 200 kr",
+    "Elevbänkar": "Pulte",
+    "Önskan: {0}": "Ønske: {0}",
   },
 };

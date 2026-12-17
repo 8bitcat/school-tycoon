@@ -72,6 +72,13 @@ export function makeEvents(sim) {
     }
   }
   E.wishText = () => (S.wish ? T(S.wish.t, ...S.wish.v.map((x) => T(x))) : null);
+  // kort form till HUD:ens rosa lapp (apprapporten 17 dec, m14): «Önskan: Hopprep» + ikon
+  E.wishShort = () => {
+    const wi = S.wish; if (!wi) return null;
+    const name = wi.kind === 'desks' ? T('Elevbänkar') : wi.kind === 'class' ? T('Klassrum') : T(wi.v[wi.v.length - 1]);
+    const ic = wi.kind === 'yard' ? 'smile' : wi.kind === 'room' ? (ROOMS[wi.key]?.icon || 'hammer') : wi.kind === 'class' ? 'room_class' : wi.kind === 'desks' ? 'student' : 'heart';
+    return { txt: T('Önskan: {0}', name), icon: ic };
+  };
   E.wishDays = () => (S.wish ? Math.max(0, S.wish.until - S.day) + 1 : 0);
 
   // ---------- händelser med val ----------

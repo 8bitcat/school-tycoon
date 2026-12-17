@@ -942,5 +942,7 @@ export default {
     "Betyg i morgon: ca {0} kr i bonus": "Morgen cijfers: ca. {0} kr bonus",
     "Betyg om {0} dagar: ca {1} kr i bonus": "Cijfers over {0} dagen: ca. {1} kr bonus",
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Cijfers over {0} dagen: A geeft 400 kr, B 200 kr",
+    "Elevbänkar": "Tafels",
+    "Önskan: {0}": "Wens: {0}",
   },
 };

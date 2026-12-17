@@ -942,5 +942,7 @@ export default {
     "Betyg i morgon: ca {0} kr i bonus": "Oceny jutro: ok. {0} kr premii",
     "Betyg om {0} dagar: ca {1} kr i bonus": "Oceny za {0} dni: ok. {1} kr premii",
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Oceny za {0} dni: A daje 400 kr, B 200 kr",
+    "Elevbänkar": "Ławki",
+    "Önskan: {0}": "Życzenie: {0}",
   },
 };

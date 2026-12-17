@@ -942,5 +942,7 @@ export default {
     "Betyg i morgon: ca {0} kr i bonus": "Voti domani: circa {0} kr di bonus",
     "Betyg om {0} dagar: ca {1} kr i bonus": "Voti tra {0} giorni: circa {1} kr di bonus",
     "Betyg om {0} dagar: A ger 400 kr, B 200 kr": "Voti tra {0} giorni: A vale 400 kr, B 200 kr",
+    "Elevbänkar": "Banchi",
+    "Önskan: {0}": "Desiderio: {0}",
   },
 };

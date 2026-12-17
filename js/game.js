@@ -379,14 +379,15 @@ export function makeGame(G) {
       stars(c, L0 + nw + 4, ny + 6, S.stars.filter(Boolean).length, 3, 12);
       ui.hit(L0 + nw + 2, ny, 44, nh + 2, () => openPanel('goals'));
       // önskemålet: en rosa lapp med hur många dagar som är kvar
-      const wt = sim.events?.wishText();
-      if (wt) {
-        const d = sim.events.wishDays(), s = `${wt} (${d === 1 ? t('sista dagen') : t('{0} dagar', d)})`;
+      const ws = sim.events?.wishShort?.();
+      if (ws) {
+        // kort: «Önskan: Hopprep · 2 dagar» med en ikon för vad som önskas; trycket visar hela önskan och öppnar rätt ruta
+        const d = sim.events.wishDays(), s = `${ws.txt} · ${d === 1 ? t('sista dagen') : t('{0} dagar', d)}`;
         const ww = Math.min(220, tw(s) + 22), wy = ny + nh + 4;
         c.fillStyle = C.ink; c.fillRect(L0 - 1, wy, ww + 2, 18); c.fillStyle = d === 1 ? '#ffb3a8' : '#f9c8dc'; c.fillRect(L0, wy + 1, ww, 16);
-        icon(c, 'heart', L0 + 1, wy + 1);
+        icon(c, ws.icon, L0 + 1, wy + 1);
         text(c, fit(s, ww - 20), L0 + 17, wy + 7, { color: C.ink });
-        ui.hit(L0 - 1, wy - 1, ww + 2, 22, () => openPanel(S.wish.go, S.wish.kind === 'yard' ? 'yard' : null));
+        ui.hit(L0 - 1, wy - 1, ww + 2, 22, () => { openPanel(S.wish.go, S.wish.kind === 'yard' ? 'yard' : null); toast(sim.events.wishText() + ' (+' + fmt(S.wish.pay) + ' kr)', 3.5); });
       }
     }
     // rum som saknar personal får en röd lapp mitt i rummet («Ingen lärare»)
