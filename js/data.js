@@ -168,6 +168,16 @@ export const TRAITS = [
   { id: 'nyfiken', name: 'Nyfiken', desc: '+forskning och lärande', fx: { research: 0.2, learn: 0.04 } },
   { id: 'sovig', name: 'Sömnig', desc: 'tröttnar fort', fx: { energy: -0.4 } },
 ];
+// lärare som utvecklas (apprapporten 17 dec, s7): ett ämne efter första terminen, erfarenhet varje termin, kurser
+export const AMNEN = [
+  { id: 'matte', name: 'Matte', desc: '+lärande', icon: 'flask', fx: { learn: 0.07 } },
+  { id: 'sprak', name: 'Språk', desc: '+lärande och trivsel', icon: 'book', fx: { learn: 0.03, happy: 0.04 } },
+  { id: 'idrott', name: 'Idrott', desc: '+trivsel och ork', icon: 'medal', fx: { happy: 0.03, energy: 0.3 } },
+  { id: 'musik', name: 'Musik', desc: '+trivsel', icon: 'music', fx: { happy: 0.08 } },
+];
+export const ERF_STEG = (erf) => (erf >= 4 ? 'Veteran' : erf >= 2 ? 'Erfaren' : 'Ny');
+export const erfBonus = (erf) => Math.min(0.09, (erf || 0) * 0.015);   // på lärande, fart och forskning
+export const kursPris = (skill, level) => Math.round(500 * skill * (1 + level * 0.3) / 50) * 50;
 export const FIRST = ['Alva', 'Bo', 'Cecilia', 'David', 'Elin', 'Farid', 'Greta', 'Hugo', 'Ines', 'Jonas', 'Karin', 'Leo', 'Maja', 'Nils', 'Olivia', 'Per', 'Rut', 'Sami', 'Tove', 'Ulf', 'Vera', 'Yusuf', 'Åsa', 'Ebba', 'Anton', 'Linnea', 'Omar', 'Signe', 'Viktor', 'Wilma', 'Amir', 'Klara', 'Theo', 'Nora', 'Emil', 'Saga', 'Ali', 'Freja', 'Milo', 'Stina'];
 export const LAST = ['Ek', 'Lind', 'Berg', 'Strand', 'Holm', 'Dahl', 'Sjö', 'Ström', 'Lund', 'Björk', 'Nord', 'Ås', 'Vik', 'Hed', 'Mark', 'Kvist', 'Falk', 'Gran', 'Rönn', 'Alm'];
 export const STUDENT_SPRITES = ['student_01', 'student_02', 'student_03', 'student_04', 'student_05', 'student_06', 'student_07', 'student_08', 'student_09', 'student_10', 'student_11', 'student_12'];

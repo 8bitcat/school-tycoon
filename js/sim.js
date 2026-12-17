@@ -1,7 +1,7 @@
 // Simuleringen: klockan, eleverna, personalen, krämporna, forskningen, ekonomin, terminer och mål.
 // Allt som sparas ligger i S (sparfilen). Figurernas positioner (agents) räknas fram igen vid start.
 import {
-  DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, FIRST, LAST, STUDENT_SPRITES, applyStage,
+  DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, AMNEN, erfBonus, FIRST, LAST, STUDENT_SPRITES, applyStage,
   CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD, VISIT, PETS,
 } from './data.js';
 import { makeLife } from './life.js';
@@ -61,7 +61,7 @@ export function makeSim(S, hooks = {}) {
   const researchDone = (id) => S.research.done.includes(id);
   const resVal = (kind) => S.research.done.reduce((a, id) => a + (RESEARCH[id].kind === kind ? RESEARCH[id].val : 0), 0);
   const trait = (p) => TRAITS.find((t) => t.id === p.trait) || TRAITS[0];
-  const fx = (p, k) => trait(p).fx[k] || 0;
+  const fx = (p, k) => (trait(p).fx[k] || 0) + (AMNEN.find((a) => a.id === p.amne)?.fx[k] || 0) + (k === 'learn' || k === 'speed' || k === 'research' ? erfBonus(p.erf) : 0);
   sim.researchDone = researchDone;
 
   // ---------- personal ----------
@@ -789,7 +789,10 @@ export function makeSim(S, hooks = {}) {
     const rep = { term: S.term, count, bonus, perClass, students: S.students.length };
     // terminsavslutningen (apprapporten 17 dec, s4): eleverna på gården, A-eleverna först
     rep.elever = S.students.map((s) => ({ sprite: s.sprite, name: s.name, A: s.last === 'A' })).sort((a, b) => b.A - a.A).slice(0, 24);
-    S.stats.terms.push({ term: S.term, count, bonus, tid: Date.now() });   // tid: veckoligan räknar terminer klara den här veckan
+    S.stats.terms.push({ term: S.term, count, bonus, tid: Date.now() });
+    // personalen: en termin mer erfarenhet, och kursen i personalrummet ger en stjärna till
+    rep.kurser = [];
+    for (const p of S.staff) { p.erf = (p.erf || 0) + 1; if (p.kurs) { p.kurs = false; p.skill = Math.min(5, p.skill + 1); rep.kurser.push({ n: p.name, s: p.skill }); } }   // tid: veckoligan räknar terminer klara den här veckan
     if (S.term === 1) st8('termin1_klar');
     // ny termin: en del elever slutar, alla börjar om på ny kurs
     const kvar = [], slutar = [];

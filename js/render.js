@@ -324,6 +324,8 @@ function drawAgent(ctx, a, sim, opt) {
   } else if (im) {
     if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * CH, 16, CH, 0, 0, 16, CH); ctx.restore(); }
     else ctx.drawImage(im, col * 16, row * CH, 16, CH, x, y, 16, CH);
+    // på kurs (s7): en uppslagen bok över huvudet
+    if (a.kind === 'p' && p.kurs) { const by = y + (CH - 24) - 7 + (Math.floor(sim.t * 2) % 2); ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + 4, by - 1, 9, 6); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x + 5, by, 3, 4); ctx.fillRect(x + 9, by, 3, 4); ctx.fillStyle = '#4a90d9'; ctx.fillRect(x + 8, by, 1, 4); }
     if (a.kind === 's' && julAktiv()) ritaLuva(ctx, x, y, CH, face);
   } else {
     ctx.fillStyle = C.ink; ctx.fillRect(x + 4, y + 4, 8, 19);
