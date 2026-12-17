@@ -261,9 +261,7 @@ export function drawGhost(ctx, g, ok, t) {
   ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h);
   // dörren
   if (ok && g.door) { ctx.fillStyle = '#8f5a32'; ctx.fillRect(g.door.x * T + 4, g.door.y * T + 4, 8, 8); }
-  // handtaget i hörnet (ändra storlek)
-  ctx.fillStyle = C.ink; ctx.fillRect(x + w - 9, y + h - 9, 10, 10); ctx.fillStyle = C.gold; ctx.fillRect(x + w - 8, y + h - 8, 8, 8);
-  ctx.fillStyle = C.ink; ctx.fillRect(x + w - 6, y + h - 4, 5, 1); ctx.fillRect(x + w - 4, y + h - 6, 1, 5);
+  // handtaget i hörnet ritas i HUD:en (js/game.js drawHandle), lika stort oavsett zoom
 }
 export function drawTileCursor(ctx, x, y, fw, ok, t) {
   ctx.fillStyle = ok ? 'rgba(108,192,90,0.45)' : 'rgba(217,73,61,0.45)';

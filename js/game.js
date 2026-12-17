@@ -45,6 +45,8 @@ export function makeGame(G) {
   centerOn(w.bx + w.bw / 2 - 0.5, w.by + w.bh / 2 - 1.6);
   game.centerOn = centerOn;
   const toWorld = (ux, uy) => [ux / cam.z + cam.x, uy / cam.z + cam.y];
+  const toUi = (wx, wy) => [(wx - cam.x) * cam.z, (wy - cam.y) * cam.z];
+  const handleUi = (g) => toUi((g.x + g.w) * T, (g.y + g.h) * T);
   const toTile = (ux, uy) => { const [wx, wy] = toWorld(ux, uy); return [Math.floor(wx / T), Math.floor(wy / T)]; };
 
   // ---------- meddelanden ----------
@@ -244,7 +246,8 @@ export function makeGame(G) {
     if (st.mode === 'build' && st.ghost) {
       const [wx, wy] = toWorld(ux, uy), g = st.ghost;
       const hx = (g.x + g.w) * T, hy = (g.y + g.h) * T;
-      if (!g.yard && Math.abs(wx - hx) < 14 / Math.min(cam.z, 1.5) && Math.abs(wy - hy) < 14 / Math.min(cam.z, 1.5)) drag.what = 'resize';
+      const [hux, huy] = handleUi(g);
+      if (!g.yard && Math.abs(ux - hux) < 15 && Math.abs(uy - huy) < 15) drag.what = 'resize';
       else if (wx >= g.x * T && wx < hx && wy >= g.y * T && wy < hy) drag.what = 'move';
       drag.g = { ...g };
     }
@@ -472,8 +475,33 @@ export function makeGame(G) {
   function needsResearchDot() { return [...w.rooms.values()].some((r) => r.type === 'lab') && !S.research.cur && sim.availableResearch().length > 0; }
 
   // ---- byggläget: rad längst ner ----
+  // byggläget (apprapporten 17 dec, u8): ett stort handtag med pilar i rummets hörn, och en hand som visar dragningen en gång
+  function drawHandle(c, g) {
+    const [hx, hy] = handleUi(g), x = Math.round(hx) - 10, y = Math.round(hy) - 10, p = drag?.what === 'resize' ? 1 : 0;
+    c.fillStyle = C.ink; c.fillRect(x - 1, y - 1, 22, 22);
+    c.fillStyle = p ? C.gold : '#fff8ec'; c.fillRect(x, y, 20, 20);
+    c.fillStyle = p ? '#e0a63a' : C.gold; c.fillRect(x + 1, y + 1, 18, 18);
+    // diagonal dubbelpil ↖↘
+    c.fillStyle = C.ink;
+    for (let i = 0; i < 10; i++) c.fillRect(x + 5 + i, y + 5 + i, 1, 1), c.fillRect(x + 5 + i, y + 6 + i, 1, 1);
+    c.fillRect(x + 4, y + 4, 5, 2); c.fillRect(x + 4, y + 4, 2, 5);
+    c.fillRect(x + 11, y + 14, 5, 2); c.fillRect(x + 14, y + 11, 2, 5);
+  }
+  function hand(c, x, y) {   // pekande hand, 12×14, fingertoppen i (x, y)
+    const rows = ['...##.......', '..#oo#......', '..#oo#......', '..#oo###....', '..#oo#oo##..', '###oo#oo#o#.', '#o#oooooo#o#', '#oooooooooo#', '.#ooooooooo#', '.#ooooooooo#', '..#oooooooo#', '..#ooooooo#.', '...#######..'];
+    rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') { c.fillStyle = r[i] === '#' ? C.ink : '#fff8ec'; c.fillRect(x - 3 + i, y + j, 1, 1); } });
+  }
+  function drawHandHint(c, g) {
+    if (g.yard || !isNew('hand_resize')) return;
+    const now = performance.now() / 1000; st.handT0 ||= now; const ht = now - st.handT0;
+    if (ht > 4.5 || (drag && drag.what === 'resize')) { seen('hand_resize'); return; }
+    const k = (ht % 1.5) / 1.5, e = k < 0.2 ? 0 : k > 0.8 ? 1 : (k - 0.2) / 0.6;
+    const [hx, hy] = handleUi(g);
+    hand(c, Math.round(hx + 2 + e * 22), Math.round(hy + 4 + e * 16));
+  }
   function drawBuildBar(c) {
     const g = st.ghost, W = ui.W, H = ui.H, def = ROOMS[g.type];
+    if (!g.yard) { drawHandle(c, g); drawHandHint(c, g); }
     const y = barY();
     const ok = g.chk.ok, cost = g.chk.cost || 0;
     const msg = g.yard ? (ok ? `${t(YARD[g.yard].name)}  ${fmt(cost)} kr` : t(g.chk.why)) : ok ? `${t(def.name)} ${g.w}x${g.h - 1}  ${fmt(cost)} kr` : t(g.chk.why);
