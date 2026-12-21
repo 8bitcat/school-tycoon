@@ -1093,5 +1093,10 @@ export default {
     "Diplom: {0}": "Diplomy: {0}",
     "och {0} till": "a dalších {0}",
     "Tryck för att hoppa fram": "Klepnutím přeskočíš",
+    "Öppna nu · {0}": "Otevřít · {0}",
+    "Båda skolorna + {0} kr": "Obě školy + {0} kr",
+    "Eller gratis: en stjärna i {0}.": "Nebo zdarma: jedna hvězda v {0}.",
+    "Du har {0} av 1": "Máš {0} z 1",
+    "Den skolan är inte öppen än": "Ta škola ještě není otevřená",
   },
 };

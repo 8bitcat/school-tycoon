@@ -369,7 +369,8 @@ export function makeMap(G) {
         nine(c2, on ? 'tab_on' : 'tab', x, r0.y, tabW, 16, (cc, X, Y, Ww, Hh) => box(cc, X, Y, Ww, Hh, on ? C.gold : C.paper2, C.ink));
         icon(c2, Wd.icon, x + 2, r0.y);
         text(c2, t(Wd.name), x + 20, r0.y + 5, { color: C.ink });
-        if (Wd.isNew && isNew('varld_' + Wd.id)) { const s0 = t('NY'), bw0 = tw(s0) + 5, bx = x + tabW - bw0 - 3; c2.fillStyle = C.ink; c2.fillRect(bx - 1, r0.y - 5, bw0 + 2, 9); c2.fillStyle = C.red; c2.fillRect(bx, r0.y - 4, bw0, 7); text(c2, s0, bx + 3, r0.y - 3, { color: '#fff' }); }
+        // röd prick i stället för «NY», som i Mål-rutan (apprapporten 21 dec, u104)
+        if (Wd.isNew && isNew('varld_' + Wd.id)) { c2.fillStyle = C.ink; c2.fillRect(x + tabW - 8, r0.y - 1, 8, 8); c2.fillStyle = C.red; c2.fillRect(x + tabW - 7, r0.y, 6, 6); }
         ui.hit(x, r0.y, tabW, 16, () => { sc.world = Wd.id; if (Wd.isNew) seen('varld_' + Wd.id); play('tap'); });
       });
       const r = { x: r0.x, y: r0.y + 18, w: r0.w, h: r0.h - 18 };
@@ -380,8 +381,12 @@ export function makeMap(G) {
       // Kunskapsön låst: hur man öppnar den
       if (world.iap && !G.levelOpen(idxs[0])) {
         const ix = r.x + idxs.length * (cw + 4);
-        para(c2, t(world.las), ix, r.y + 8, r.x + r.w - ix, { big: true, color: C.ink2 });
-        button(c2, ix, r.y + 56, Math.min(150, r.x + r.w - ix), 22, t(world.name), () => G.openShop(world.iap, 'varld'), { color: 'blue', icon: world.icon });
+        // u104: köpknappen säger pris och innehåll, och vägen utan köp står med hur långt man har kvar
+        const iw = r.x + r.w - ix, prev = idxs[0] - 1, harSt = G.levelStars(prev).filter(Boolean).length;
+        text(c2, fit(t(world.name), iw), ix, r.y + 6, { big: true, color: C.ink });
+        button(c2, ix, r.y + 20, Math.min(160, iw), 30, t('Öppna nu · {0}', priceText(world.iap)), () => G.openShop(world.iap, 'varld'), { color: 'blue', icon: world.icon, big: true, sub: t('Båda skolorna + {0} kr', fmt(PRODUCTS[world.iap]?.cash || 0)) });
+        para(c2, t('Eller gratis: en stjärna i {0}.', t(LEVELS[prev].name)), ix, r.y + 60, iw, { color: C.ink2, lh: 7 });
+        text(c2, G.levelOpen(prev) ? t('Du har {0} av 1', harSt) : t('Den skolan är inte öppen än'), ix, r.y + 76 + (tw(t('Eller gratis: en stjärna i {0}.', t(LEVELS[prev].name))) > iw ? 7 : 0), { color: harSt ? C.green : C.red });
       }
       idxs.forEach((i, col) => {
         const L = LEVELS[i];
@@ -409,7 +414,8 @@ export function makeMap(G) {
       const har = G.hasFritt(i);
       nine(c2, 'panel_note', x, y, rw, rh, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, C.note, C.ink));
       const bw = Math.min(90, Math.floor(rw * 0.42));
-      para(c2, t(LEVELS[i].name), x + 5, y + 5, rw - bw - 12, { color: C.ink, lh: 7 });
+      para(c2, t(LEVELS[i].name), x + 5, y + 4, rw - bw - 12, { color: C.ink, lh: 7 });
+      stars(c2, x + 5, y + rh - 10, G.levelStars(i).filter(Boolean).length, 3, 8);   // u104: skolans stjärnor på raden
       button(c2, x + rw - bw - 3, y + 3, bw, rh - 6, har ? t('Fortsätt') : t('Bygg fritt'), () => G.playLevel(i, false, true), { color: har ? 'green' : 'blue', icon: 'hammer' });
     });
   }

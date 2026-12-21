@@ -1060,4 +1060,9 @@ export const EN = {
   "Diplom: {0}": "Diplomas: {0}",
   "och {0} till": "and {0} more",
   "Tryck för att hoppa fram": "Tap to skip ahead",
+  "Öppna nu · {0}": "Open now · {0}",
+  "Båda skolorna + {0} kr": "Both schools + {0} kr",
+  "Eller gratis: en stjärna i {0}.": "Or free: one star in {0}.",
+  "Du har {0} av 1": "You have {0} of 1",
+  "Den skolan är inte öppen än": "That school isn't open yet",
 };

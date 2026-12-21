@@ -1093,5 +1093,10 @@ export default {
     "Diplom: {0}": "Diplomalar: {0}",
     "och {0} till": "ve {0} kişi daha",
     "Tryck för att hoppa fram": "İleri atlamak için dokun",
+    "Öppna nu · {0}": "Hemen aç · {0}",
+    "Båda skolorna + {0} kr": "İki okul + {0} kr",
+    "Eller gratis: en stjärna i {0}.": "Ya da ücretsiz: {0} okulunda bir yıldız.",
+    "Du har {0} av 1": "1 yıldızdan {0} tanesi var",
+    "Den skolan är inte öppen än": "O okul henüz açık değil",
   },
 };
