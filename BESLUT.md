@@ -128,3 +128,4 @@
 - 2026-12-21 Släppt 1.6.8 (självuppdatering) med u101–u106.
 - 2026-12-21 m102: Frågan om påminnelser kommer direkt efter första stjärnan (inte efter första dagen med vinst), visar «I morgon väntar 750 kr» och har «Ja, påminn mig» stort och «Inte nu» som grå länk.
 - 2026-12-21 m104: Betyget visar «Ali och Leo kan välja ämne» med knappen Välj ämne som öppnar lärarkortet (även när läraren gått hem). Personal har röd prick och en Välj ämne-knapp på läraren tills alla valt. Rutan Nästa stjärna blir smalare bredvid Ny termin när platsen inte räcker.
+- 2026-12-21 m105: Första terminen i Ekbacka är 5 skoldagar i stället för 8 (sim.termDays). Inlärningen skalas med 8/5 så att betygen blir desamma: provet gav 4 A och första stjärnan efter dag 5. Kalendern, dagens summering och notisen om terminsslut följer längden.
