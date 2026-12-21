@@ -6,6 +6,7 @@
 //                                                                  (start = dagen 1.1 är ute; slut = start + 14 dagar)
 //   node app/tools/asc-event.mjs bilder kunskapson app/store/event/kunskapson   eventkortet (kort.jpg 1920×1080) och sidan (sida.jpg 1080×1920)
 //   node app/tools/asc-event.mjs skicka kunskapson                    skicka händelsen till App Review (efter att 1.1 är godkänd)
+//   Vintersportveckan har fasta tider: skapa vinter, bilder vinter app/store/event/vinter, skicka vinter
 // Bilderna görs med tools/pix/event_bilder.py (ingen text i bilden, samma på alla språk).
 // I spelet pågår «Kunskapsön öppnar» i sju dagar från första starten av 1.1 (js/handelse.js), så händelsen i App Store får
 // gälla två veckor från släppet: alla som laddar ner eller uppdaterar då hinner få hela veckan.
@@ -68,6 +69,29 @@ export const EVENTS = {
       cs: ["Ostrov vědění se otevírá", "Nový svět: umělecká škola a vesmírná akademie", "Sedm dní dárků a denních úkolů na Ostrově vědění. Postav hudebnu, výtvarnou učebnu a hvězdárnu."],
     },
   },
+  // Vintersportveckan (apprapporten 21 dec, s102): 7–13 januari i spelet (js/vinter.js), syns i App Store från 31 dec.
+  // Fasta tider: start 7 jan 00:00 svensk tid, slut 13 jan 23:59. Bilderna: tools/pix/d/vinter_event.py → app/store/event/vinter/.
+  vinter: {
+    ref: 'Vintersportveckan 2027', lank: 'schooltycoon://vinter', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'NORMAL',
+    publish: '2026-12-31T08:00:00Z', start: '2027-01-06T23:00:00Z', slut: '2027-01-13T22:59:00Z',
+    text: {
+      sv: ["Vintersportveckan", "Skridskor, snöbollar och snöborgar på gården", "Sju dagar med isbana på skolgården, snöbollskrig på rasterna och vinterhändelser. Ta på mössan!"],
+      en: ["Winter Sports Week", "Skating, snowballs and snow forts at school", "Seven days with an ice rink in the schoolyard, snowball fights at break and winter events. Grab a hat!"],
+      de: ["Wintersportwoche", "Eislaufen, Schneebälle und Schneeburgen", "Sieben Tage mit Eisbahn auf dem Schulhof, Schneeballschlachten in der Pause und Winter-Events. Mütze auf!"],
+      fr: ["Semaine des sports d'hiver", "Patin, boules de neige et forts de neige", "Sept jours avec une patinoire dans la cour, des batailles de boules de neige à la récré et des surprises."],
+      es: ["Semana de deportes de invierno", "Patinaje, bolas de nieve y fuertes de nieve", "Siete días con pista de hielo en el patio, guerras de bolas de nieve en el recreo y eventos de invierno."],
+      it: ["Settimana sport invernali", "Pattini, palle di neve e fortini di neve", "Sette giorni con la pista di ghiaccio in cortile, battaglie a palle di neve ed eventi invernali."],
+      pt: ["Semana dos esportes de inverno", "Patinação, bolas de neve e fortes de neve", "Sete dias com pista de gelo no pátio, guerras de bolas de neve no recreio e eventos de inverno."],
+      nl: ["Wintersportweek", "Schaatsen, sneeuwballen en sneeuwforten", "Zeven dagen met een ijsbaan op het schoolplein, sneeuwballengevechten in de pauze en winterevents."],
+      nb: ["Vintersportuke", "Skøyter, snøballer og snøborger i skolegården", "Sju dager med skøytebane i skolegården, snøballkrig i friminuttene og vinterhendelser. På med lua!"],
+      da: ["Vintersportsuge", "Skøjter, snebolde og snefæstninger", "Syv dage med skøjtebane i skolegården, sneboldkampe i frikvarteret og vinterbegivenheder. Hue på!"],
+      fi: ["Talviurheiluviikko", "Luistelua, lumipalloja ja lumilinnoja", "Seitsemän päivää luistinrataa koulun pihalla, lumisotaa välitunneilla ja talvitapahtumia."],
+      pl: ["Tydzień sportów zimowych", "Łyżwy, śnieżki i śnieżne forty", "Siedem dni z lodowiskiem na boisku, bitwami na śnieżki na przerwach i zimowymi wydarzeniami."],
+      tr: ["Kış Sporları Haftası", "Paten, kartopu ve kardan kaleler", "Okul bahçesinde buz pisti, teneffüste kartopu savaşı ve kış etkinlikleriyle yedi gün. Bereni tak!"],
+      id: ["Pekan Olahraga Musim Dingin", "Seluncur es, bola salju, dan benteng salju", "Tujuh hari dengan arena es di halaman sekolah, perang bola salju saat istirahat, dan acara musim dingin."],
+      cs: ["Týden zimních sportů", "Bruslení, koulování a sněhové pevnosti", "Sedm dní s kluzištěm na školním dvoře, koulovačkou o přestávkách a zimními událostmi."],
+    },
+  },
 };
 for (const [id, E] of Object.entries(EVENTS)) for (const [l, [a, b, c]] of Object.entries(E.text)) {
   if ([...a].length > 30 || [...b].length > 50 || [...c].length > 120) throw new Error(`${id} ${l}: för lång text (${[...a].length}/${[...b].length}/${[...c].length})`);
@@ -106,8 +130,8 @@ if (cmd === 'skapa') {
   console.log(`länder: ${terr.length}${terr.includes('CHN') ? ' (MED Kina)' : ' (utan Kina)'}`);
   const har = await finns();
   if (a1 && !EVENTS[a1]) throw new Error(`okänd händelse: ${a1}`);
-  if (!START) throw new Error('ange --start <ISO-tid>, t.ex. --start 2027-01-12T08:00:00Z (dagen 1.1 är ute)');
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
+    if (!E.start) throw new Error(`${id}: ange --start <ISO-tid>, t.ex. --start 2027-01-12T08:00:00Z (dagen 1.1 är ute)`);
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
     const attrs = { referenceName: E.ref, deepLink: E.lank, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };

@@ -4,6 +4,7 @@
 // (läses i js/handelse.js och sparas i meta.jul). ?jul=1 / ?jul=0 tvingar läget (tester, skärmbilder).
 import { meta } from './meta.js';
 import { T } from './world.js';
+import { vinterAktiv, huvud } from './vinter.js';
 
 const C = { ink: '#2a1c1e', g1: '#1f5a36', g2: '#2f7a44', g3: '#4ea35a', bark: '#6b3f26', gold: '#ffd95c', cream: '#fff8ec', red: '#d9493d', red2: '#a8323a' };
 let tvinga = null;
@@ -19,7 +20,7 @@ export function julAktiv(now = Date.now()) {
   return fran <= till ? v >= fran && v <= till : v >= fran || v <= till;
 }
 // snö bara i stadens skolor (inte på Kunskapsön med palmer och strand)
-export const snoHar = (sim) => julAktiv() && sim?.L?.world !== 'on';
+export const snoHar = (sim) => (julAktiv() || vinterAktiv()) && sim?.L?.world !== 'on';   // och Vintersportveckan (js/vinter.js)
 
 // snö på en utomhusruta: vitt täcke med lite blått i skuggan och några glittrande prickar
 const UTE = new Set(['grass', 'paving', 'curb', 'dirt', 'sand', 'gravel']);
@@ -66,8 +67,8 @@ export function ritaGran(ctx, w, t) {
 }
 
 // tomteluvan på en figur: x,y = cellens övre vänstra hörn, ch = cellens höjd, face = riktning
-export function ritaLuva(ctx, x, y, ch, face) {
-  const hy = y + (ch - 24) + 4 - (ch > 24 ? 2 : 0), hx = x + 4;
+export function ritaLuva(ctx, x, y, ch, face, im = null) {
+  const h = huvud(im, ch), hy = y + h.top - 2, hx = x + ((h.l + h.r) >> 1) - 4;   // ovanpå huvudet (js/vinter.js mäter det)
   const tip = face === 'left' ? -1 : 1;
   ctx.fillStyle = C.ink; ctx.fillRect(hx - 1, hy + 2, 10, 4); ctx.fillRect(hx + 1, hy, 6, 3);
   ctx.fillStyle = C.red; ctx.fillRect(hx + 2, hy + 1, 4, 2); ctx.fillRect(hx, hy + 3, 8, 1);

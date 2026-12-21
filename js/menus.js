@@ -15,6 +15,7 @@ import { uiImg } from './assets.js';
 import { drawWorld } from './render.js';
 import { appinfo, vidAppinfo } from './appupdate.js';
 import { julAktiv } from './jul.js';
+import { vinterAktiv } from './vinter.js';
 
 // versionsraden: spelets version, appens bygge och om en uppdatering väntar på omstart
 const APP = { spel: VERSION, app: null, paket: null, vantar: null };
@@ -355,6 +356,7 @@ export function makeStart(G) {
       icon(c2, 'fire', x, y - 4);
       text(c2, fit(sn > 0 ? t('{0} dagar i rad', sn) : t('Ny gåva varje dag'), bw - 20), x + 18, y + 2, { color: C.gold });
       if (julAktiv() && !APP.vantar) text(c2, t('God jul!'), L0 + (pw >> 1), H - 30, { big: true, align: 'center', color: C.gold });
+      else if (vinterAktiv() && !APP.vantar) text(c2, t('Vintersportvecka!'), L0 + (pw >> 1), H - 30, { big: true, align: 'center', color: C.gold });
       text(c2, versionText(), L0 + (pw >> 1), H - 16, { align: 'center', color: C.chalk });
       if (APP.vantar) text(c2, t('Version {0} är hämtad – starta om appen', APP.vantar), L0 + (pw >> 1), H - 26, { align: 'center', color: C.gold });
     });

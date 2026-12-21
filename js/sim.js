@@ -7,6 +7,7 @@ import {
 import { makeLife } from './life.js';
 import { makeEvents } from './events.js';
 import { makeStreet } from './street.js';
+import { vinterHar, banRuta } from './vinter.js';
 import {
   makeWorld, serializeWorld, idx, inBuilding, inMap, findPath, roomsOf, randomCorridor, walkableBase, canStep, roomAt,
 } from './world.js';
@@ -350,6 +351,8 @@ export function makeSim(S, hooks = {}) {
     // Kunskapsön: Musiksalen, Bildsalen och Observatoriet lockar på rasterna (en gång per rast)
     if (!a.visited && rnd() < 0.4 && goVisit(a, per.to - S.min)) { a.visited = true; return; }
     if (per.to - S.min > trip + 2) {
+      // Vintersportveckan (js/vinter.js): skridskor på isbanan
+      if (vinterHar(sim) && rnd() < 0.35) { const t = banRuta(w, rnd); if (t) { releaseSpot(a); if (goTo(a, t[0], t[1], 'out')) { a.run = 2; return; } } }
       const play = allSpots('play').filter((s) => !s.taken);
       if (play.length && rnd() < 0.7 && goPlay(a)) { a.run = 2; return; }
       if (rnd() < 0.3) { const t = yardTile(); if (t) { releaseSpot(a); if (goTo(a, t[0], t[1], 'out')) { a.run = 2; return; } } }

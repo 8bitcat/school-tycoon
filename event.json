@@ -1,4 +1,8 @@
 {
-  "_om": "Läses av js/handelse.js (G4). Utan start gäller händelsen sju dagar från spelarens första start av versionen. Med start (YYYY-MM-DD) flyttas den för alla.",
-  "id": "kunskapson"
+  "_om": "Läses av js/handelse.js (G4). Utan start gäller händelsen sju dagar från spelarens första start av versionen. Med start (YYYY-MM-DD) flyttas den för alla. \"vinter\": false stänger av Vintersportveckan, {\"fran\":\"01-07\",\"till\":\"01-13\"} flyttar den (js/vinter.js).",
+  "id": "kunskapson",
+  "vinter": {
+    "fran": "01-07",
+    "till": "01-13"
+  }
 }

@@ -7,6 +7,7 @@
 import { YARD, DECOR, ROOMS, ROLES, DAY_START } from './data.js';
 import { roomsOf } from './world.js';
 import { julAktiv } from './jul.js';
+import { vinterHar } from './vinter.js';
 
 const rnd = Math.random;
 const pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -137,6 +138,13 @@ export function makeEvents(sim) {
     julavslutning: { ok: () => false, make() { return { title: 'Julavslutning', text: 'Sista dagen före jullovet. Ge personalen en julklapp och dansa kring granen för 400 kr?', v: [], opts: [
       { label: 'God jul!', sub: '-400 kr · +2 rykte · personalen piggnar till', run() { cash(-400); rep(2); happyAll(6); for (const p of S.staff) p.energy = 1; return T('God jul och gott nytt år!'); } },
       { label: 'Bara en julsång', sub: '+trivsel', run() { happyAll(3); return null; } }] }; } },
+    // Vintersportveckan (js/vinter.js): två kort per sparfil och vinter, skridskotävlingen först
+    skridsko: { ok: () => false, make() { return { title: 'Skridskotävling', text: 'Isbanan på skolgården är spolad. Ordna en skridskotävling med medaljer till de snabbaste för 300 kr?', v: [], opts: [
+      { label: 'Ja, på era platser!', sub: '-300 kr · +2 rykte · +trivsel', run() { cash(-300); rep(2); happyAll(8); return T('Guld på isen!'); } },
+      { label: 'Bara fri åkning', sub: '+trivsel', run() { happyAll(3); return null; } }] }; } },
+    snoborg: { ok: () => false, make() { return { title: 'Snöborgar', text: 'Klasserna vill bygga snöborgar på rasten. Bjuda alla på varm choklad efteråt för 200 kr?', v: [], opts: [
+      { label: 'Varm choklad till alla', sub: '-200 kr · +1 rykte · +trivsel', run() { cash(-200); rep(1); happyAll(7); return T('Mmm, varm choklad!'); } },
+      { label: 'Bara snöborgarna', sub: '+trivsel', run() { happyAll(3); return null; } }] }; } },
     dog: { ok: () => true, make() { return { title: 'En hund!', text: 'En glad hund har sprungit in på skolgården.', v: [], opts: [
       { label: 'Ring ägaren', sub: '+1 rykte', run() { rep(1); return null; } },
       { label: 'Låt eleverna klappa den', sub: '+trivsel', run() { happyAll(5); return T('Voff!'); } }] }; } },
@@ -149,8 +157,16 @@ export function makeEvents(sim) {
     if (id) S.julKort.sett.push(id);
     return id || null;
   }
+  function vinterKort() {
+    if (!vinterHar(sim)) return null;
+    const ar = new Date().getFullYear();
+    if (!S.vinterKort || S.vinterKort.ar !== ar) S.vinterKort = { ar, sett: [] };
+    const id = ['skridsko', 'snoborg'].find((k) => !S.vinterKort.sett.includes(k));
+    if (id) S.vinterKort.sett.push(id);
+    return id || null;
+  }
   function showEvent() {
-    const jid = julKort();
+    const jid = julKort() || vinterKort();
     if (jid) { const c = EVENTS[jid].make(); E.card = { id: jid, ...c, wasPaused: sim.paused }; sim.paused = true; sim.hooks.sound?.('open'); return; }
     const ids = Object.keys(EVENTS).filter((k) => !(S.evSeen || []).includes(k) && EVENTS[k].ok());
     if (!ids.length) return;
@@ -198,5 +214,6 @@ export function makeEvents(sim) {
   E.snowy = () => S.snow === S.day;
   E.newWish = newWish; E.show = showEvent;   // för proven
   E.snowFights = () => S.snow === S.day && S.snowCalm !== S.day;
+  E.snobollar = () => E.snowFights() || (vinterHar(sim) && S.snowCalm !== S.day);   // Vintersportveckan: snöbollar på varje rast
   return E;
 }

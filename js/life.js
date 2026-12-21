@@ -490,7 +490,7 @@ export function makeLife(sim) {
       return;
     }
     const outside = !inBuilding(w, Math.round(a.x), Math.round(a.y)) && !inBuilding(w, Math.round(b.x), Math.round(b.y));
-    if (breakTime && outside && sim.events?.snowFights() && r < 0.6) {   // snöbollskrig: kasta och träffa
+    if (breakTime && outside && sim.events?.snobollar() && r < 0.6) {   // snöbollskrig: kasta och träffa
       say(a, pick(['Fånga!', 'Snöboll!', 'Haha!']), { force: true });
       const [x0, y0] = head(a), [x1, y1] = head(b);
       L.parts.push({ kind: 'snow', x: x0, y: y0, x0, y0, x1, y1, k: 0, dur: 0.5, life: 0.5, max: 0.5, vx: 0, vy: 0, g: 0 });

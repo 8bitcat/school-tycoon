@@ -4,6 +4,7 @@ import { ROOMS, CONDITIONS, DAY_END, GRADE_COLOR, gradeOf } from './data.js';
 import { floorImg, wallImg, objImg, objDef, charImg, iconImg, uiDef, streetImg, cellH } from './assets.js';
 import { text, tw, C } from './ui.js';
 import { julAktiv, snoHar, snoRuta, ritaGran, granPlats, ritaLuva, ritaSnofallVarld } from './jul.js';
+import { vinterHar, ritaBana, paBanan, ritaVintermossa, ritaSkridskor } from './vinter.js';
 import { owns } from './kop.js';
 import { meta } from './meta.js';
 
@@ -33,6 +34,8 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawFloor(ctx, w, x, y);
   // julen (js/jul.js): snö på gården
   if (snoHar(sim)) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) snoRuta(ctx, floorAt(w, x, y), x, y);
+  // Vintersportveckan (js/vinter.js): skridskobanan på skolgården
+  if (vinterHar(sim)) ritaBana(ctx, w, t);
   // skräp
   for (const [k, v] of w.litter) {
     const x = k % w.W, y = (k / w.W) | 0;
@@ -296,6 +299,14 @@ function drawAgent(ctx, a, sim, opt) {
   // cellens höjd: barnen 24, tonåringar 28, studenter och professorer 30 (Fables ark, 3 eller 4 rader)
   const CH = cellH(sprite);
   let x = Math.round((a.x + (a.ox || 0)) * T) + (a.shake || 0) + ko, y = gy + T - CH - Math.round(a.hop || 0);
+  // Vintersportveckan: eleverna på isen glider fram och tillbaka och har skridskor, och ute har de vintermössa
+  const vinterUte = a.kind === 's' && vinterHar(sim) && !julAktiv() && !inBuilding(sim.w, Math.round(a.x), Math.round(a.y));
+  const skrinner = vinterUte && paBanan(sim.w, a.x, a.y);
+  if (skrinner && !moving) {
+    const ph = sim.t * 1.4 + (p.id || 0) * 1.7;
+    x += Math.round(Math.sin(ph) * 5);
+    if (pose !== 'sit' && pose !== 'lie') { face = Math.cos(ph) > 0 ? 'right' : 'left'; row = ROW[face]; col = Math.floor(ph * 1.2) % 2 ? 1 : 2; }
+  }
   if (pose === 'sit' && !moving) y -= a.spot?.use === 'sitbench' && a.spot.face === 'up' ? 7 : 3;   // bänk bakifrån: huvudet över ryggstödet
   if (pose === 'sit' && !moving && a.spot?.use === 'student' && a.spot.rowX == null) y += CH - 24;   // längre elever sjunker ner i den lilla stolen (annars skymmer de bänken framför)
   if (pose === 'lie' && !moving && a.kind !== 'd') y -= 6;
@@ -335,7 +346,7 @@ function drawAgent(ctx, a, sim, opt) {
     if (vrid < 0) { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, 3 * 16, ROW.right * CH, 16, hh, 0, 0, 16, hh); ctx.restore(); }
     else ctx.drawImage(im, 3 * 16, ROW.right * CH, 16, hh, x, y, 16, hh);
     ctx.drawImage(im, 3 * 16, ROW.up * CH + hh, 16, CH - hh, x, y + hh, 16, CH - hh);
-    if (julAktiv()) ritaLuva(ctx, x, y, CH, vrid < 0 ? 'left' : 'right');
+    if (julAktiv()) ritaLuva(ctx, x, y, CH, vrid < 0 ? 'left' : 'right', im);
   } else if (im) {
     if (face === 'left') { ctx.save(); ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(im, col * 16, row * CH, 16, CH, 0, 0, 16, CH); ctx.restore(); }
     else ctx.drawImage(im, col * 16, row * CH, 16, CH, x, y, 16, CH);
@@ -350,7 +361,9 @@ function drawAgent(ctx, a, sim, opt) {
     }
     // på kurs (s7): en uppslagen bok över huvudet
     if (a.kind === 'p' && p.kurs) { const by = y + (CH - 24) - 7 + (Math.floor(sim.t * 2) % 2); ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + 4, by - 1, 9, 6); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x + 5, by, 3, 4); ctx.fillRect(x + 9, by, 3, 4); ctx.fillStyle = '#4a90d9'; ctx.fillRect(x + 8, by, 1, 4); }
-    if (a.kind === 's' && julAktiv()) ritaLuva(ctx, x, y, CH, face);
+    if (a.kind === 's' && julAktiv()) ritaLuva(ctx, x, y, CH, face, im);
+    else if (vinterUte) ritaVintermossa(ctx, x, y, CH, p.id || 0, im);
+    if (skrinner) ritaSkridskor(ctx, x, gy);
   } else {
     ctx.fillStyle = C.ink; ctx.fillRect(x + 4, y + 4, 8, 19);
     ctx.fillStyle = a.kind === 's' ? '#5fa8e0' : '#d9493d'; ctx.fillRect(x + 5, y + 12, 6, 10);
