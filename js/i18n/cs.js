@@ -1185,5 +1185,12 @@ export default {
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "Žákovská rada chce soutěž, která třída přečte nejvíc knih.",
     "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "V iCloudu je uložená škola z {0}. Chceš ji načíst? Škola v tomto zařízení bude nahrazena.",
     "Din skola hämtades från iCloud": "Tvoje škola byla načtena z iCloudu",
+    "Förslag": "Pro tebe",
+    "Pengar": "Peníze",
+    "Världar": "Světy",
+    "Paket": "Balíčky",
+    "{0} provar Lyxpaketets skoluniform i dag": "{0} dnes zkouší školní uniformu z Luxusního balíčku",
+    "Lyxpaketet: uniformer till alla, {0}": "Luxusní balíček: uniformy pro všechny, {0}",
+    "Öppna {0} nu · {1}": "Otevřít {0} teď · {1}",
   },
 };

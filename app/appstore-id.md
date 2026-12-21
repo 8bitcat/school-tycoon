@@ -14,7 +14,7 @@ Bangun sekolah, raih nilai A
 
 **Promotional Text**
 ```
-Bangun kelas, rekrut guru, dan bantu setiap murid merasa baik – dari hidung meler sampai deg-degan ujian. Temukan obat baru di lab dan penuhi rapor dengan nilai A!
+Baru: sekolahmu tersimpan di iCloud, liga mingguan melawan sepuluh kepala sekolah dunia, lahan tetangga, makan siang dan OSIS. Pekan Olahraga Musim Dingin 7–13 Januari!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ guru,murid,siswa,kelas,simulasi,simulator,manajemen,pixel,retro,kampus,game,meng
 
 **What's New**
 ```
-Dunia baru: Pulau Ilmu! Dua sekolah baru – Sekolah Seni Percik Warna dan Akademi Antariksa Bintang Utara – dengan Ruang Musik, Ruang Seni, dan Observatorium.
-• Dunia baru: Pulau Olahraga! SMA Olahraga Start dan Akademi Olimpia, dengan Aula olahraga, Kolam renang, dan hari olahraga berpodium
-• Empat hewan sekolah untuk dikoleksi: kucing, kelinci, anjing, dan kura-kura
-• Koleksi dengan hadiah patung emas
-• Pencapaian dan papan peringkat di Game Center
-• Acara "Pulau Ilmu Dibuka": tujuh hari penuh hadiah dan misi harian
-• Kini tersedia dalam 15 bahasa, dengan panduan untuk pemain baru
+Baru di 1.2:
+• Sekolahmu tersimpan di iCloud dan ikut pindah ke iPhone atau iPad baru
+• 28 pencapaian baru di Game Center
+• Liga mingguan: bersaing dengan sepuluh kepala sekolah dari seluruh dunia
+• Beli lahan tetangga dan perluas sekolahmu
+• Pilih menu makan siang minggu ini, dan OSIS membawa tiga usulan tiap semester
+• Toko punya tab dengan saran yang cocok untuk sekolahmu
+• Pekan Olahraga Musim Dingin 7–13 Januari dengan arena es dan bola salju
 ```
 
 **Support URL**

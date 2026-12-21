@@ -14,7 +14,7 @@ Byg en pixelskole og få A'er
 
 **Promotional Text**
 ```
-Byg klasselokaler, ansæt lærere og hjælp alle elever med at få det godt – fra snottenæse til prøvenerver. Forsk i nye kure i laboratoriet og fyld karakterbladene med A!
+Nyt: skolen gemmes i iCloud, ugeligaen mod ti skoleledere i verden, naboens grund, skolemad og elevråd. Vintersportsugen 7.–13. januar med skøjtebane og snebolde!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ skole,lærer,elever,klasse,karakterer,simulator,bygge,pixel,retro,spil,manager,c
 
 **What's New**
 ```
-Ny verden: Videnøen! To nye skoler – Kunstskolen Farveklat og Rumakademiet Nordstjernen – med musiklokale, kunstlokale og observatorium.
-• Ny verden: Idrætsøen! Idrætsgymnasiet Startskuddet og Olympiaakademiet, med Gymnastiksalen, Svømmehallen og idrætsdag med podium
-• Fire skoledyr at samle: kat, kanin, hund og skildpadde
-• Samlinger med guldstatuer som belønning
-• Præstationer og ranglister i Game Center
-• Eventet "Videnøen åbner": syv dage med gaver og daglige opgaver
-• Spillet findes nu på 15 sprog, med en guide til nye spillere
+Nyt i 1.2:
+• Din skole gemmes i iCloud og følger med til en ny iPhone eller iPad
+• 28 nye præstationer i Game Center
+• Ugeligaen: dyst mod ti skoleledere fra hele verden
+• Køb naboens grund og byg skolen ud
+• Vælg ugens skolemad, og elevrådet kommer med tre forslag hvert semester
+• Butikken har faner med forslag, der passer til din skole
+• Vintersportsugen 7.–13. januar med skøjtebane og snebolde
 ```
 
 **Support URL**

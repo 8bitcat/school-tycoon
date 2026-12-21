@@ -14,7 +14,7 @@ Bouw een pixelschool, haal A's
 
 **Promotional Text**
 ```
-Bouw klaslokalen, neem leraren aan en help elke leerling – van snotneus tot toetszenuwen. Vind nieuwe middelen uit in het lab en vul de rapporten met A's!
+Nieuw: opslaan in iCloud, weekcompetitie tegen tien directeuren wereldwijd, het buurperceel, schoollunch en leerlingenraad. Wintersportweek 7–13 januari!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ leraar,leerlingen,klas,juf,meester,simulatie,bouwen,management,pixel,retro,cijfe
 
 **What's New**
 ```
-Nieuwe wereld: Kenniseiland! Twee nieuwe scholen – Kunstschool Kleurspat en Ruimteacademie Poolster – met een muzieklokaal, tekenlokaal en sterrenwacht.
-• Nieuwe wereld: Sporteiland! Sportcollege Startschot en Olympia Academie, met Gymzaal, Zwembad en sportdag met podium
-• Vier schooldieren om te verzamelen: kat, konijn, hond en schildpad
-• Collecties met gouden beelden als beloning
-• Prestaties en ranglijsten in Game Center
-• Het evenement "Kenniseiland gaat open": zeven dagen vol cadeaus en dagelijkse opdrachten
-• Nu in 15 talen, met een gids voor nieuwe spelers
+Nieuw in 1.2:
+• Je school wordt bewaard in iCloud en gaat mee naar een nieuwe iPhone of iPad
+• 28 nieuwe prestaties in Game Center
+• Weekcompetitie: neem het op tegen tien directeuren van over de hele wereld
+• Koop het perceel van de buren en breid je school uit
+• Kies de schoollunch van de week, en de leerlingenraad komt elk trimester met drie ideeën
+• De winkel heeft tabbladen met voorstellen die bij je school passen
+• Wintersportweek van 7 tot 13 januari met ijsbaan en sneeuwballen
 ```
 
 **Support URL**

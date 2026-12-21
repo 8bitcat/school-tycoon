@@ -7,6 +7,7 @@ import { ui, text, tw, para, wrap, fit, button, iconButton, paperPanel, chalkPan
 import { t, dec } from './i18n.js';
 import { play, miljo } from './sound.js';
 import { owns } from './kop.js';
+import { priceText, forSale } from './shop.js';
 import { objImg, charImg, emoteImg, yardImg, iconImg, cellH } from './assets.js';
 import { SETS, SET_ORDER, PETS, PET_ORDER, PET_HOW, WORLDS } from './data.js';
 import { meta, saveMeta, isNew, seen, setProgress, setComplete, collect, statueOpen, petOwned, totals, PREST, STEG, prestLage, prestHamta, prestAttHamta } from './meta.js';
@@ -332,7 +333,17 @@ export function makeGame(G) {
     if (fas === 'in' && !S.busVisad) { S.busVisad = 1; if (!st.panel && !st.mode) { st.sel = null; centerOn(x, y + 1); } }
     else if (fas === 'stop' && S.busVisad === 1) { S.busVisad = 2; toast(t('Bussen är här!'), 2.4); }
   };
-  sim.hooks.onStar = (i) => { st.star = { i, life: 0 }; play('star'); G.onStar(i); G.persist(); };
+  sim.hooks.onStar = (i) => { st.star = { i, life: 0 }; play('star'); G.onStar(i); lyxProv(); G.persist(); };
+  // p104 (apprapporten 21 dec): efter skolans tredje stjärna provar en elev Lyxpaketets skoluniform i en dag, en gång per spelare
+  function lyxProv() {
+    if (S.fritt || meta.lyxProv || owns('lyx') || !forSale('lyx') || S.stars.filter(Boolean).length < 3) return;
+    const kand = S.students.filter((p) => !p.absent && !p.cond);
+    if (!kand.length) return;
+    const p = kand[Math.floor(Math.random() * kand.length)];
+    S.lyxProv = { id: p.id, dag: S.day }; meta.lyxProv = 1; saveMeta(); G.st8('lyx_prov');
+    st.lyxToast = p.name.split(' ')[0];
+  }
+  G.lyxProvId = () => (S.lyxProv && S.lyxProv.dag === S.day && !owns('lyx') ? S.lyxProv.id : null);
 
   // ---------- ritning ----------
   game.draw = (ctx, dt, layers) => {
@@ -340,6 +351,7 @@ export function makeGame(G) {
     const scen = miljoScen(); if (scen !== st.miljo) { st.miljo = scen; miljo(scen); }
     if (!S.rastSedd && S.phase === 'day') { const k = periodAt(S.min).kind; if (k === 'break' && S.students.length) st.iRast = true; else if (st.iRast) S.rastSedd = true; }
     if (st.toast) { st.toast.life -= dt; if (st.toast.life <= 0) st.toast = null; }
+    if (st.lyxToast && !st.star && !st.report && !st.panel) { const n = st.lyxToast; st.lyxToast = null; toast(t('{0} provar Lyxpaketets skoluniform i dag', n), 6, { label: t('Lyxpaketet'), fn: () => { st.toast = null; G.openShop('lyx', 'lyx_prov'); } }); }
     for (const m of st.ticker) m.life -= dt;
     st.ticker = st.ticker.filter((m) => m.life > 0);
     if (st.cursor) { st.cursor.life -= dt; if (st.cursor.life <= 0) st.cursor = null; }
@@ -640,7 +652,8 @@ export function makeGame(G) {
         const p = a.ref, r = w.rooms.get(p.cls), teacher = r && S.staff.find((q) => q.room === r.id);
         const mates = (p.friends || []).map((id) => S.students.find((q) => q.id === id)?.name).filter(Boolean);
         const fy = mates.length || p.foe ? 9 : 0;   // en rad för kompisarna
-        const h = (p.cond ? 104 : 72) + fy;
+        const prov = G.lyxProvId() === p.id;   // p104: lappen på eleven som provar uniformen
+        const h = (p.cond ? 104 : 72) + fy + (prov ? 42 : 0);
         const inner = paperPanel(c, x, y, w0, h, null, () => { st.sel = null; });
         text(c, p.name, inner.x, inner.y, { big: true });
         const fg = sim.forecast(p), g = fg || gradeOf(p.know);
@@ -665,6 +678,12 @@ export function makeGame(G) {
             para(c, t(Cd.desc), inner.x, inner.y + 59 + fy, inner.w, { color: C.ink2 });
             text(c, fit(where, inner.w), inner.x, inner.y + 75 + fy, { color: tr.room ? C.green : C.red });
           } else text(c, t('Mår inte bra – läraren undersöker'), inner.x, inner.y + 49 + fy, { color: C.ink2 });
+        }
+        if (prov) {
+          const ly = inner.y + inner.h - 40, kop = () => { st.sel = null; G.openShop('lyx', 'lyx_prov'); };
+          icon(c, 'star', inner.x - 2, ly);
+          para(c, t('Lyxpaketet: uniformer till alla, {0}', priceText('lyx')), inner.x + 15, ly + 1, inner.w - 15, { color: C.ink, lh: 7 });
+          button(c, inner.x, inner.y + inner.h - 21, inner.w, 21, t('Lyxpaketet') + ' · ' + priceText('lyx'), kop, { color: 'blue', big: false });
         }
       } else {
         const p = a.ref, R = ROLES[p.role], tr = TRAITS.find((q) => q.id === p.trait);
@@ -1469,8 +1488,14 @@ export function makeGame(G) {
     s.life += 1 / 60;
     ui.block(0, 0, W, H, () => { st.star = null; });
     c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
-    const pw = 230, ph = 102, px = (W - pw) >> 1, py = (H - ph) >> 1;
+    // p105 (apprapporten 21 dec): skolans tredje stjärna och en ö är låst → köpet av ön på en egen rad
+    const ny = S.stars.filter(Boolean).length === 3 && !S.fritt ? WORLDS.find((Wd) => Wd.iap && !G.levelOpen?.(Wd.levels[0]) && !owns(Wd.iap) && forSale(Wd.iap)) : null;
+    const pw = 230, ph = ny ? 128 : 102, px = (W - pw) >> 1, py = (H - ph) >> 1, by = py + 72;
     chalkPanel(c, px, py, pw, ph);
+    if (ny) {
+      if (!s.oVisad) { s.oVisad = 1; G.st8('o_erbjudande:' + ny.iap); }
+      button(c, (W >> 1) - 108, by + 26, 216, 24, t('Öppna {0} nu · {1}', t(ny.name), priceText(ny.iap)), () => { st.star = null; G.persist(); G.openShop(ny.iap, 'stjarna3'); }, { color: 'blue', icon: ny.icon });
+    }
     text(c, t('Ny stjärna!'), W >> 1, py + 10, { big: true, align: 'center', color: C.gold });
     stars(c, (W >> 1) - 25, py + 24, S.stars.filter(Boolean).length, 3, 16);
     text(c, t(GOAL_TEXT[L.goals[s.i].t], fmt(L.goals[s.i].n)), W >> 1, py + 46, { align: 'center', color: C.chalk });
@@ -1480,9 +1505,9 @@ export function makeGame(G) {
     for (let i = 0; i < 30; i++) { const a = i * 2.4 + s.life * 2, rr = 20 + (s.life * 60 + i * 7) % 80; c.fillStyle = ['#ffd95c', '#d9493d', '#5fa8e0', '#6cc05a', '#f29bb5'][i % 5]; c.fillRect(Math.round((W >> 1) + Math.cos(a) * rr * 1.6), Math.round(py + 40 + Math.sin(a) * rr * 0.7 + s.life * 10), 2, 2); }
     // apprapporten 17 dec (m17): nästa skola är upplåst – en knapp dit direkt
     if (next && G.levelOpen?.(S.level + 1)) {
-      button(c, (W >> 1) - 108, py + ph - 30, 100, 24, t('Stanna kvar'), () => { st.star = null; }, { color: 'yellow' });
-      button(c, (W >> 1) - 4, py + ph - 30, 112, 24, t('Till {0}', ({ ekbacka: 'Ekbacka', strandvik: 'Strandvik', norrberg: 'Norrberg', stadspark: 'Stadsparken', kronhojden: 'Kronhöjden', fargklick: 'Färgklick', polstjarnan: 'Polstjärnan' })[next.id] || t(next.name)), () => { st.star = null; G.persist(); G.playLevel(S.level + 1); }, { color: 'green', icon: 'play' });
-    } else button(c, (W >> 1) - 50, py + ph - 30, 100, 24, t('Härligt!'), () => { st.star = null; }, { color: 'green' });
+      button(c, (W >> 1) - 108, by, 100, 24, t('Stanna kvar'), () => { st.star = null; }, { color: 'yellow' });
+      button(c, (W >> 1) - 4, by, 112, 24, t('Till {0}', ({ ekbacka: 'Ekbacka', strandvik: 'Strandvik', norrberg: 'Norrberg', stadspark: 'Stadsparken', kronhojden: 'Kronhöjden', fargklick: 'Färgklick', polstjarnan: 'Polstjärnan' })[next.id] || t(next.name)), () => { st.star = null; G.persist(); G.playLevel(S.level + 1); }, { color: 'green', icon: 'play' });
+    } else button(c, (W >> 1) - 50, by, 100, 24, t('Härligt!'), () => { st.star = null; }, { color: 'green' });
   }
 
   return game;

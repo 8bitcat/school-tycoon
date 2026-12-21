@@ -157,7 +157,7 @@ const G = {
     window.__st.scene = name;
   },
   openPause() { G.menus.show('pause'); if (G.sim) G.sim.paused = true; },
-  openShop(k = null, fran = 'spel') { setKopFran(fran); G.st8('butik_fran:' + fran); G.menus.show('shop', k); },
+  openShop(k = null, fran = 'spel') { setKopFran(fran); G.shopFran = fran; G.st8('butik_fran:' + fran); G.menus.show('shop', k); },
   toast(s) { if (G.game && G.sceneName === 'game') G.game.toast(s); else G.flash = { s, life: 2.5 }; },
   happy(why) { if (G.sim) happyMoment(why, prog.days.length); },
   onStar(i) {

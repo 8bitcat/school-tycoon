@@ -14,7 +14,7 @@ Postav školu a sbírej áčka
 
 **Promotional Text**
 ```
-Stav třídy, najímej učitele a pomoz každému žákovi, ať je mu dobře – od rýmy po trému z písemky. Vyzkoumej v laboratoři nové léky a naplň vysvědčení áčky!
+Novinky: škola se ukládá na iCloud, týdenní liga s deseti řediteli ze světa, sousední pozemek, školní jídelna a žákovská rada. Týden zimních sportů 7.–13. ledna!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ Vytvořilo 8bitcat.
 
 **What's New**
 ```
-Nový svět: Ostrov vědění! Dvě nové školy – Výtvarná škola Kaňka a Vesmírná akademie Polárka – s hudebnou, ateliérem a observatoří.
-• Nový svět: Sportovní ostrov! Sportovní gymnázium Start a Akademie Olympia, s Tělocvičnou, Bazénem a sportovním dnem se stupni vítězů
-• Čtyři školní mazlíčci ke sbírání: kočka, králík, pes a želva
-• Sbírky se zlatými sochami jako odměnou
-• Úspěchy a žebříčky v Game Center
-• Událost „Ostrov vědění se otvírá“: sedm dní dárků a denních úkolů
-• Hra je teď v 15 jazycích a s průvodcem pro nové hráče
+Novinky ve verzi 1.2:
+• Tvoje škola se ukládá na iCloud a přejde s tebou na nový iPhone nebo iPad
+• 28 nových úspěchů v Game Center
+• Týdenní liga: soupeř s deseti řediteli z celého světa
+• Kup sousední pozemek a rozšiř školu
+• Vyber školní oběd na týden a žákovská rada přinese každé pololetí tři nápady
+• Obchod má karty s návrhy, které sedí tvé škole
+• Týden zimních sportů 7.–13. ledna s kluzištěm a koulovačkou
 ```
 
 **Support URL**

@@ -1185,5 +1185,12 @@ export default {
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "O grêmio quer uma competição para ver qual turma lê mais livros.",
     "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "Há uma escola salva no iCloud de {0}. Quer carregá-la? A escola deste aparelho será substituída.",
     "Din skola hämtades från iCloud": "Sua escola foi carregada do iCloud",
+    "Förslag": "Para você",
+    "Pengar": "Dinheiro",
+    "Världar": "Mundos",
+    "Paket": "Pacotes",
+    "{0} provar Lyxpaketets skoluniform i dag": "{0} está experimentando o uniforme do Pacote de luxo hoje",
+    "Lyxpaketet: uniformer till alla, {0}": "Pacote de luxo: uniformes para todos, {0}",
+    "Öppna {0} nu · {1}": "Abrir {0} agora · {1}",
   },
 };

@@ -14,7 +14,7 @@ Zbuduj pikselową szkołę
 
 **Promotional Text**
 ```
-Buduj klasy, zatrudniaj nauczycieli i pomagaj każdemu uczniowi – od kataru po tremę przed klasówką. Wynajdź nowe leki w laboratorium i zbieraj same A na świadectwach!
+Nowość: szkoła zapisana w iCloud, liga tygodnia z dziesięcioma dyrektorami z całego świata, działka sąsiada, stołówka i samorząd. Tydzień sportów zimowych 7–13 stycznia!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ szkoła,nauczyciel,uczniowie,klasa,symulator,zarządzanie,budowanie,pikselowa,re
 
 **What's New**
 ```
-Nowy świat: Wyspa Wiedzy! Dwie nowe szkoły – Szkoła Plastyczna Kleks i Akademia Kosmiczna Gwiazda Polarna – z Salą Muzyczną, Pracownią Plastyczną i Obserwatorium.
-• Nowy świat: Wyspa Sportu! Liceum sportowe Start i Akademia Olimpia, z Salą gimnastyczną, Basenem i dniem sportu z podium
-• Cztery szkolne zwierzaki do zebrania: kot, królik, pies i żółw
-• Kolekcje ze złotymi posągami w nagrodę
-• Osiągnięcia i tablice wyników w Game Center
-• Wydarzenie „Otwarcie Wyspy Wiedzy”: siedem dni prezentów i codziennych zadań
-• Gra jest teraz dostępna w 15 językach, z przewodnikiem dla nowych graczy
+Nowości w 1.2:
+• Twoja szkoła zapisuje się w iCloud i przechodzi z tobą na nowego iPhone'a lub iPada
+• 28 nowych osiągnięć w Game Center
+• Liga tygodnia: rywalizuj z dziesięcioma dyrektorami z całego świata
+• Kup działkę sąsiada i rozbuduj szkołę
+• Wybierz szkolny obiad tygodnia, a samorząd co semestr przynosi trzy pomysły
+• Sklep ma zakładki z propozycjami dopasowanymi do twojej szkoły
+• Tydzień sportów zimowych 7–13 stycznia z lodowiskiem i śnieżkami
 ```
 
 **Support URL**

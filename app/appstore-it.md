@@ -14,7 +14,7 @@ Costruisci una scuola in pixel
 
 **Promotional Text**
 ```
-Costruisci aule, assumi insegnanti e aiuta ogni alunno a stare bene – dal raffreddore alla tremarella. Inventa cure in laboratorio e riempi le pagelle di A!
+Novità: salvataggio su iCloud, lega settimanale contro dieci presidi del mondo, terreno del vicino, mensa e consiglio studentesco. Sport invernali dal 7 al 13/1!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ insegnante,professore,alunni,studenti,classe,aula,gestionale,simulatore,retro,vo
 
 **What's New**
 ```
-Nuovo mondo: l'Isola del Sapere! Due nuove scuole – la Scuola d'Arte Pennellata e l'Accademia Spaziale Stella Polare – con Aula di musica, Aula d'arte e Osservatorio.
-• Nuovo mondo: l'Isola dello Sport! Il Liceo sportivo Via! e l'Accademia Olimpia, con Palestra, Piscina e giornata sportiva con podio
-• Quattro animali della scuola da collezionare: gatto, coniglio, cane e tartaruga
-• Collezioni con statue d'oro in premio
-• Traguardi e classifiche in Game Center
-• L'evento «Apre l'Isola del Sapere»: sette giorni di regali e missioni giornaliere
-• Il gioco ora è in 15 lingue, con una guida per i nuovi giocatori
+Novità della 1.2:
+• La tua scuola viene salvata su iCloud e ti segue su un nuovo iPhone o iPad
+• 28 nuovi obiettivi Game Center
+• Lega settimanale: sfida dieci presidi da tutto il mondo
+• Compra il terreno del vicino e amplia la scuola
+• Scegli il menù della mensa della settimana, e il consiglio studentesco porta tre idee ogni trimestre
+• Il negozio ha schede con proposte adatte alla tua scuola
+• Settimana degli sport invernali dal 7 al 13 gennaio con pista di pattinaggio e palle di neve
 ```
 
 **Support URL**

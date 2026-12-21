@@ -14,7 +14,7 @@ Construye una escuela pixelada
 
 **Promotional Text**
 ```
-Construye aulas, contrata profesores y ayuda a cada alumno a sentirse bien, de los mocos a los nervios de examen. ¡Inventa curas en el laboratorio y llena las notas de A!
+Novedades: guardado en iCloud, liga semanal contra diez directores del mundo, terreno vecino, comedor y consejo estudiantil. ¡Deportes de invierno del 7 al 13/1!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ colegio,profesor,alumnos,aula,clase,simulador,gestión,retro,notas,instituto,dir
 
 **What's New**
 ```
-Nuevo mundo: ¡la Isla del Saber! Dos escuelas nuevas – la Escuela de Arte Pincelada y la Academia Espacial Estrella Polar – con Sala de Música, Sala de Arte y Observatorio.
-• Nuevo mundo: ¡Isla Deporte! El Instituto deportivo Pistoletazo y la Academia Olimpia, con Gimnasio, Piscina y día del deporte con podio
-• Cuatro mascotas para coleccionar: gato, conejo, perro y tortuga
-• Colecciones con estatuas de oro como premio
-• Logros y clasificaciones en Game Center
-• El evento «Abre la Isla del Saber»: siete días de regalos y misiones diarias
-• Ahora en 15 idiomas, con una guía para nuevos jugadores
+Novedades de la 1.2:
+• Tu escuela se guarda en iCloud y te acompaña a un nuevo iPhone o iPad
+• 28 nuevos logros de Game Center
+• Liga semanal: compite con diez directores de todo el mundo
+• Compra el terreno del vecino y amplía tu escuela
+• Elige el menú escolar de la semana, y el consejo estudiantil trae tres ideas cada trimestre
+• La tienda tiene pestañas con sugerencias para tu escuela
+• Semana de deportes de invierno del 7 al 13 de enero con pista de hielo y bolas de nieve
 ```
 
 **Support URL**

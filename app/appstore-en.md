@@ -14,7 +14,7 @@ Build a pixel school, earn A's
 
 **Promotional Text**
 ```
-Build classrooms, hire teachers and help every student feel good – from sniffles to test jitters. Research new cures in the lab and fill the report cards with A's!
+New: iCloud saves, a weekly league against ten principals worldwide, the neighbor's lot, school lunches and a student council. Winter Sports Week Jan 7–13!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ teacher,student,classroom,class,management,simulator,campus,grades,principal,col
 
 **What's New**
 ```
-New world: Knowledge Island! Two new schools – Splash Art School and North Star Space Academy – with a Music Room, Art Room and Observatory.
-• New world: Sports Island! Starting Gun Sports College and Olympia Academy, with a Gym hall, Swimming pool and sports day with a podium
-• Four school pets to collect: cat, rabbit, dog and turtle
-• Collections with golden statues as rewards
-• Achievements and leaderboards in Game Center
-• The "Knowledge Island Opens" event: seven days of gifts and daily missions
-• Now in 15 languages, with a guide for new players
+New in 1.2:
+• Your school is saved in iCloud and comes with you to a new iPhone or iPad
+• 28 new Game Center achievements
+• Weekly league: compete with ten principals from around the world
+• Buy the neighbor's lot and expand your school
+• Pick the week's school lunch, and the student council brings three ideas every term
+• The shop has tabs with suggestions that fit your school
+• Winter Sports Week January 7–13 with an ice rink and snowballs
 ```
 
 **Support URL**

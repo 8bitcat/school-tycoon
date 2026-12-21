@@ -14,7 +14,7 @@ Bâtis ton école, vise les A
 
 **Promotional Text**
 ```
-Bâtis des classes, engage des profs et aide chaque élève à aller bien – du Nez-Fontaine à la Trouille-Interro. Invente des remèdes au labo et remplis les bulletins de A!
+Nouveau : sauvegarde iCloud, ligue hebdo contre dix directeurs du monde, terrain voisin, cantine et conseil des élèves. Sports d'hiver du 7 au 13 janvier !
 ```
 
 **Description**
@@ -60,13 +60,14 @@ prof,professeur,élèves,classe,gestion,simulation,construction,pixel,rétro,not
 
 **What's New**
 ```
-Nouveau monde: l'île du Savoir! Deux nouvelles écoles – l'École d'art Coup de Pinceau et l'Académie spatiale Étoile Polaire – avec une Salle de musique, une Salle d'art et un Observatoire.
-• Nouveau monde : l'île du Sport ! Le Lycée sportif Coup d'envoi et l'Académie Olympia, avec Gymnase, Piscine et journée sportive avec podium
-• Quatre animaux de l'école à collectionner: chat, lapin, chien et tortue
-• Des collections avec des statues dorées en récompense
-• Succès et classements dans Game Center
-• L'événement «L'île du Savoir ouvre»: sept jours de cadeaux et de missions quotidiennes
-• Le jeu existe maintenant en 15 langues, avec un guide pour les nouveaux joueurs
+Nouveautés de la 1.2 :
+• Ton école est sauvegardée dans iCloud et te suit sur un nouvel iPhone ou iPad
+• 28 nouveaux succès Game Center
+• Ligue de la semaine : affronte dix directeurs du monde entier
+• Achète le terrain du voisin et agrandis ton école
+• Choisis le menu de la cantine, et le conseil des élèves propose trois idées par trimestre
+• La boutique a des onglets avec des suggestions adaptées à ton école
+• Semaine des sports d'hiver du 7 au 13 janvier avec patinoire et boules de neige
 ```
 
 **Support URL**

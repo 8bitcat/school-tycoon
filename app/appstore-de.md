@@ -14,7 +14,7 @@ Baue deine eigene Pixel-Schule
 
 **Promotional Text**
 ```
-Baue Klassenzimmer, stelle Lehrer ein und hilf jedem Schüler – von Schniefnase bis Prüfungsflattern. Erforsche Heilmittel im Labor und sammle lauter A im Zeugnis!
+Neu: Deine Schule wird in iCloud gesichert, Wochenliga gegen zehn Rektoren weltweit, das Nachbargrundstück, Schulessen und Schülerrat. Wintersportwoche 7.–13. Januar!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ lehrer,schüler,klassenzimmer,klasse,simulation,aufbauspiel,wirtschaftsspiel,ret
 
 **What's New**
 ```
-Neue Welt: Wissensinsel! Zwei neue Schulen – Kunstschule Farbklecks und Weltraumakademie Polarstern – mit Musikraum, Kunstraum und Sternwarte.
-• Neue Welt: Sportinsel! Sportgymnasium Startschuss und Olympia-Akademie, mit Turnhalle, Schwimmhalle und Sporttag mit Siegerpodest
-• Vier Schultiere zum Sammeln: Katze, Kaninchen, Hund und Schildkröte
-• Sammlungen mit goldenen Statuen als Belohnung
-• Erfolge und Bestenlisten in Game Center
-• Das Event „Die Wissensinsel öffnet“: sieben Tage mit Geschenken und täglichen Aufgaben
-• Jetzt in 15 Sprachen, mit einer Anleitung für neue Spieler
+Neu in 1.2:
+• Deine Schule wird in iCloud gesichert und kommt mit auf ein neues iPhone oder iPad
+• 28 neue Erfolge im Game Center
+• Wochenliga: Tritt gegen zehn Rektoren aus aller Welt an
+• Kaufe das Nachbargrundstück und baue deine Schule aus
+• Wähle das Schulessen der Woche, und der Schülerrat bringt jedes Halbjahr drei Ideen
+• Der Shop hat Reiter mit Vorschlägen, die zu deiner Schule passen
+• Wintersportwoche vom 7. bis 13. Januar mit Eisbahn und Schneebällen
 ```
 
 **Support URL**

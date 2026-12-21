@@ -280,7 +280,8 @@ function drawAgent(ctx, a, sim, opt) {
   const p = a.ref;
   const sprite = p.sprite;
   const im0 = charImg(sprite);
-  const im = im0 && a.kind === 's' && owns('lyx') && meta.uniform !== false ? uniformBild(im0, sprite) : im0;   // Lyxpaketets skoluniformer
+  const prov = a.kind === 's' && sim.S?.lyxProv && sim.S.lyxProv.id === p.id && sim.S.lyxProv.dag === sim.S.day && !owns('lyx');   // p104: provar uniformen i dag
+  const im = im0 && a.kind === 's' && (prov || owns('lyx') && meta.uniform !== false) ? uniformBild(im0, sprite) : im0;   // Lyxpaketets skoluniformer
   let col = 0;
   const moving = !!a.path || a.amove;
   const pose = moving ? 'stand' : (a.poseT || a.pose);
@@ -361,6 +362,12 @@ function drawAgent(ctx, a, sim, opt) {
     }
     // på kurs (s7): en uppslagen bok över huvudet
     if (a.kind === 'p' && p.kurs) { const by = y + (CH - 24) - 7 + (Math.floor(sim.t * 2) % 2); ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + 4, by - 1, 9, 6); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x + 5, by, 3, 4); ctx.fillRect(x + 9, by, 3, 4); ctx.fillStyle = '#4a90d9'; ctx.fillRect(x + 8, by, 1, 4); }
+    if (prov) {   // p104: en lapp med en guldstjärna över huvudet, så att man hittar eleven som provar uniformen
+      const ly = y + (CH - 24) - 15 + (Math.floor(sim.t * 2) % 2), lx = x + 3;
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(lx, ly, 10, 9); ctx.fillStyle = '#fff8ec'; ctx.fillRect(lx + 1, ly + 1, 8, 7);
+      ctx.fillStyle = '#e0a030'; ctx.fillRect(lx + 4, ly + 2, 2, 1); ctx.fillRect(lx + 3, ly + 3, 4, 1); ctx.fillRect(lx + 2, ly + 4, 6, 1); ctx.fillRect(lx + 3, ly + 5, 4, 1); ctx.fillRect(lx + 3, ly + 6, 1, 1); ctx.fillRect(lx + 6, ly + 6, 1, 1);
+      ctx.fillStyle = '#ffd95c'; ctx.fillRect(lx + 4, ly + 3, 1, 1);
+    }
     if (a.kind === 's' && julAktiv()) ritaLuva(ctx, x, y, CH, face, im);
     else if (vinterUte) ritaVintermossa(ctx, x, y, CH, p.id || 0, im);
     if (skrinner) ritaSkridskor(ctx, x, gy);

@@ -14,7 +14,7 @@ Piksel okul kur, A notu topla
 
 **Promotional Text**
 ```
-Sınıflar kur, öğretmen işe al ve her öğrencinin iyi hissetmesine yardım et. Laboratuvarda yeni çareler bul ve karneleri A notlarıyla doldur!
+Yeni: okulun iCloud'a kaydedilir, dünyadan on müdürle haftalık lig, komşu arsa, okul yemeği ve öğrenci konseyi. 7–13 Ocak Kış Sporları Haftası buz pistiyle!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ Hesap yok, reklam yok. İsteğe bağlı tek seferlik satın almalar – her şey
 
 **What's New**
 ```
-Yeni dünya: Bilgi Adası! İki yeni okul – Rengarenk Sanat Okulu ve Kutup Yıldızı Uzay Akademisi – Müzik Odası, Resim Odası ve Gözlemevi ile.
-• Yeni dünya: Spor Adası! Başlangıç Spor Lisesi ve Olimpiya Akademisi; Spor salonu, Yüzme havuzu ve kürsülü spor günü ile
-• Toplanacak dört okul hayvanı: kedi, tavşan, köpek ve kaplumbağa
-• Ödül olarak altın heykeller veren koleksiyonlar
-• Game Center'da başarımlar ve liderlik tabloları
-• "Bilgi Adası Açılıyor" etkinliği: hediyeler ve günlük görevlerle dolu yedi gün
-• Oyun artık 15 dilde, yeni oyuncular için bir öğreticiyle
+1.2'de yenilikler:
+• Okulun iCloud'a kaydedilir ve yeni iPhone ya da iPad'ine seninle gelir
+• Game Center'da 28 yeni başarı
+• Haftalık lig: dünyanın dört bir yanından on müdürle yarış
+• Komşunun arsasını satın al ve okulunu büyüt
+• Haftanın okul yemeğini seç; öğrenci konseyi her dönem üç öneri getirir
+• Mağazada okuluna uygun önerilerle sekmeler var
+• 7–13 Ocak Kış Sporları Haftası: buz pisti ve kartopları
 ```
 
 **Support URL**

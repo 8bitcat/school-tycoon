@@ -1185,5 +1185,12 @@ export default {
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "Oppilaskunta haluaa kilpailun siitä, mikä luokka lukee eniten kirjoja.",
     "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "iCloudissa on tallennettu koulu ajalta {0}. Haluatko ladata sen? Tämän laitteen koulu korvataan.",
     "Din skola hämtades från iCloud": "Koulusi ladattiin iCloudista",
+    "Förslag": "Sinulle",
+    "Pengar": "Rahat",
+    "Världar": "Maailmat",
+    "Paket": "Paketit",
+    "{0} provar Lyxpaketets skoluniform i dag": "{0} kokeilee tänään Luksuspaketin koulupukua",
+    "Lyxpaketet: uniformer till alla, {0}": "Luksuspaketti: puvut kaikille, {0}",
+    "Öppna {0} nu · {1}": "Avaa {0} nyt · {1}",
   },
 };

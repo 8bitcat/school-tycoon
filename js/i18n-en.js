@@ -1152,4 +1152,11 @@ export const EN = {
   "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "The student council wants a contest to see which class reads the most books.",
   "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "There is a saved school in iCloud from {0}. Do you want to load it? The school on this device will be replaced.",
   "Din skola hämtades från iCloud": "Your school was loaded from iCloud",
+  "Förslag": "For you",
+  "Pengar": "Money",
+  "Världar": "Worlds",
+  "Paket": "Packs",
+  "{0} provar Lyxpaketets skoluniform i dag": "{0} is trying the Deluxe Pack school uniform today",
+  "Lyxpaketet: uniformer till alla, {0}": "Deluxe Pack: uniforms for all, {0}",
+  "Öppna {0} nu · {1}": "Open {0} now · {1}",
 };

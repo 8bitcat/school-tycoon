@@ -14,7 +14,7 @@ Bygg en pikselskole, få A-er
 
 **Promotional Text**
 ```
-Bygg klasserom, ansett lærere og hjelp alle elevene å ha det bra – fra snørrnese til prøvenerver. Forsk fram nye kurer på laben og fyll vitnemålene med A-er!
+Nytt: skolen lagres i iCloud, ukeligaen mot ti rektorer i verden, naboens tomt, skolemat og elevråd. Vintersportuken 7.–13. januar med skøytebane og snøballer!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ skolespill,lærer,elever,klasserom,klasse,simulator,bygge,piksel,retro,karaktere
 
 **What's New**
 ```
-Ny verden: Kunnskapsøya! To nye skoler – Kunstskolen Fargeklatt og Romakademiet Nordstjernen – med musikkrom, kunstrom og observatorium.
-• Ny verden: Idrettsøya! Idrettsgymnaset Startskuddet og Olympiaakademiet, med Gymsalen, Svømmehallen og idrettsdag med pall
-• Fire skoledyr å samle: katt, kanin, hund og skilpadde
-• Samlinger med gullstatuer som belønning
-• Prestasjoner og ledertavler i Game Center
-• Eventet «Kunnskapsøya åpner»: sju dager med gaver og daglige oppdrag
-• Spillet finnes nå på 15 språk, med en guide for nye spillere
+Nytt i 1.2:
+• Skolen din lagres i iCloud og blir med til en ny iPhone eller iPad
+• 28 nye prestasjoner i Game Center
+• Ukeligaen: konkurrer mot ti rektorer fra hele verden
+• Kjøp naboens tomt og bygg ut skolen
+• Velg ukens skolemat, og elevrådet kommer med tre forslag hvert semester
+• Butikken har faner med forslag som passer skolen din
+• Vintersportuken 7.–13. januar med skøytebane og snøballer
 ```
 
 **Support URL**

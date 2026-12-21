@@ -81,7 +81,7 @@ function openUrl(u) {
 export function makeMenus(G) {
   const M = { open: null, data: null };
   M.show = (kind, data = null) => { M.shopScrollFor = null; if (kind === 'tavla') { G.tavla.open(); G.st8('tavla'); } M.open = kind; M.data = data; ui.resetScroll('m:' + kind); play('open'); if (kind === 'more') { G.st8('fler_spel'); if (!FLER.hamtad) hamtaFler(); } };
-  M.hide = () => { M.t0Kind = null; M.open = null; M.data = null; M.shopOpened = false; };
+  M.hide = () => { M.shopFlik = null; M.t0Kind = null; M.open = null; M.data = null; M.shopOpened = false; };
 
   M.draw = (c) => {
     if (!M.open) return;
@@ -168,19 +168,48 @@ export function makeMenus(G) {
       }, { color: 'green', icon: 'gift', sound: false });
     } else text(c, t('Kom tillbaka i morgon för nästa kort!'), r.x + (r.w >> 1), r.y + r.h - 14, { big: true, align: 'center', color: C.ink2 });
   }
+  // p102 (apprapporten 21 dec): butiken i flikar. «Förslag» överst visar det som passar läget just nu.
+  const SHOP_FLIKAR = [
+    { id: 'forslag', name: 'Förslag', icon: 'star' },
+    { id: 'pengar', name: 'Pengar', icon: 'coin', keys: ['kassa1', 'kassa2', 'kassa3', 'kassa4'] },
+    { id: 'varldar', name: 'Världar', icon: 'island', keys: ['kunskapson', 'idrottson'] },
+    { id: 'paket', name: 'Paket', icon: 'gift', keys: ['valkommen', 'allt', 'starter', 'djurpaket', 'lyx', 'research', 'recruit'] },
+  ];
+  function shopForslag() {
+    const ut = [], fran = G.shopFran || '';
+    const add = (k) => { if (k && PRODUCTS[k] && !ut.includes(k) && !(PRODUCTS[k].once && owns(k)) && forSale(k)) ut.push(k); };
+    if (M.data) add(M.data);                                   // öppnad på ett visst köp: det först
+    if (G.offerOn?.()) add('valkommen');                       // välkomstpaketet när det gäller
+    const S = G.activeSave?.();
+    if ((S && S.cash < 2000) || /pengar|kassa|tomt|betyg/.test(fran)) add('kassa1');   // pengarna tar slut
+    for (const w of WORLDS) if (w.iap && !G.levelOpen(w.levels[0])) { add(w.iap); break; }   // första låsta ön
+    ['allt', 'djurpaket', 'lyx', 'kassa1', 'kassa2'].forEach(add);
+    return ut.slice(0, 5);
+  }
   function drawShop(c) {
     const r = panel(330, 210, t('Skolbutiken'));
-    const rowH = 32, lh = r.h - 26;   // apprapporten 17 dec (u6): två rader text per köp och «Återställ köp» längst ner i rutan
+    const tabH = 16, rowH = 32, ly = r.y + tabH + 3, lh = r.h - 26 - tabH - 3;   // apprapporten 17 dec (u6): två rader text per köp och «Återställ köp» längst ner i rutan
+    const flik = M.shopFlik || 'forslag';
+    const tabW = Math.floor((r.w + 4) / SHOP_FLIKAR.length) - 2;
+    SHOP_FLIKAR.forEach((F, i) => {
+      const x = r.x - 2 + i * (tabW + 2), on = flik === F.id;
+      nine(c, on ? 'tab_on' : 'tab', x, r.y, tabW, tabH, (cc, X, Y, Ww, Hh) => box(cc, X, Y, Ww, Hh, on ? C.gold : C.paper2, C.ink));
+      icon(c, F.icon, x + 3, r.y);
+      text(c, fit(t(F.name), tabW - 22), x + 20, r.y + 4, { color: C.ink });
+      ui.hit(x, r.y, tabW, tabH, () => { if (M.shopFlik === F.id) return; M.shopFlik = F.id; ui.resetScroll('m:shop'); play('tap'); G.st8('butik_flik:' + F.id); });
+    });
     // Välkomstpaketet står alltid i butiken (granskaren ska hitta köpet); rutan och «{0} h kvar» bara i 72 h efter första stjärnan
-    const keys = ORDER.filter((k) => owns(k) || forSale(k));
-    const s = ui.scroll('m:shop', r.x, r.y, r.w, lh, keys.length * rowH); ui.liveScroll('m:shop');
+    const F0 = SHOP_FLIKAR.find((F) => F.id === flik) || SHOP_FLIKAR[0];
+    const keys = (F0.keys || shopForslag()).filter((k) => owns(k) || forSale(k));
+    const s = ui.scroll('m:shop', r.x, ly, r.w, lh, keys.length * rowH); ui.liveScroll('m:shop');
     // öppnad på ett visst köp (kassans «+», ett låst föremål): rulla dit en gång så att det syns
     if (M.data && M.shopScrollFor !== M.data) { M.shopScrollFor = M.data; const i = keys.indexOf(M.data); if (i > 1) s.y = Math.min(s.max, (i - 1) * rowH); }
     if (!M.shopSeenT) M.shopSeenT = setTimeout(() => { for (const k of keys) if (PRODUCTS[k].isNew) seen('kop_' + k); M.shopSeenT = null; }, 2500);
-    if (!M.shopOpened) { M.shopOpened = true; G.st8('butik_oppnad'); }
-    ui.clip(c, r.x - 2, r.y, r.w + 4, lh);
+    // p103: platsen följer med butik_oppnad så att tornet ser varifrån spelaren kom
+    if (!M.shopOpened) { M.shopOpened = true; G.st8('butik_oppnad'); G.st8(('butik_oppnad:' + (G.shopFran || 'okand')).slice(0, 40)); }
+    ui.clip(c, r.x - 2, ly, r.w + 4, lh);
     keys.forEach((k, i) => {
-      const p = PRODUCTS[k], y = r.y + i * rowH - s.y;
+      const p = PRODUCTS[k], y = ly + i * rowH - s.y;
       const hl = M.data === k;
       if (k === 'allt' || hl) { c.fillStyle = hl ? '#fff3a8' : '#ffe9a0'; c.fillRect(r.x - 2, y, r.w + 4, rowH - 2); }
       icon(c, p.icon, r.x, y + 6);
@@ -192,6 +221,7 @@ export function makeMenus(G) {
       const own = p.once && owns(k);
       button(c, r.x + r.w - 74, y + 3, 72, 24, own ? '✓ ' + t('Upplåst') : priceText(k), async () => {
         if (own) return;
+        G.st8('butik_tryck:' + k);
         const res = await buy(k);
         if (res === 'ok') { play('buy'); G.persist(); G.sim?.spawnPets(); G.metaCheck?.(); M.show('reward', { title: t('Tack för köpet!'), lines: [t(p.name), t(p.desc)], icon: p.icon }); }
         else if (res === 'web') G.toast(t('Köpen finns i appen'));
@@ -199,9 +229,9 @@ export function makeMenus(G) {
       }, { color: own ? 'yellow' : 'green', disabled: own, big: false, sound: false });
     });
     ui.unclip(c);
-    c.fillStyle = C.line; c.fillRect(r.x, r.y + lh + 1, r.w, 1);
-    { const ls = wrap(t('Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto.'), r.w - 110); ls.slice(0, 2).forEach((l, i) => text(c, l, r.x + 106, r.y + lh + 6 + i * 8, { color: C.ink2 })); }
-    button(c, r.x, r.y + lh + 3, 100, 22, t('Återställ köp'), async () => { const n = await restore(); G.toast(n === 'web' ? t('Köpen finns i appen') : n === 'error' ? t('Gick inte just nu') : t('Återställt: {0}', n)); }, { color: 'blue', big: false });
+    c.fillStyle = C.line; c.fillRect(r.x, ly + lh + 1, r.w, 1);
+    { const ls = wrap(t('Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto.'), r.w - 110); ls.slice(0, 2).forEach((l, i) => text(c, l, r.x + 106, ly + lh + 6 + i * 8, { color: C.ink2 })); }
+    button(c, r.x, ly + lh + 3, 100, 22, t('Återställ köp'), async () => { const n = await restore(); G.toast(n === 'web' ? t('Köpen finns i appen') : n === 'error' ? t('Gick inte just nu') : t('Återställt: {0}', n)); }, { color: 'blue', big: false });
   }
   // ---- händelsen «Kunskapsön öppnar» (1.4): dagens gåva och dagens uppdrag ----
   function drawEvent(c) {

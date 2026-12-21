@@ -14,7 +14,7 @@ Crie uma escola e tire nota A
 
 **Promotional Text**
 ```
-Construa salas, contrate professores e ajude cada aluno a se sentir bem – do nariz escorrendo à tremedeira de prova. Invente curas no laboratório e encha o boletim de A!
+Novidades: salvamento no iCloud, liga semanal contra dez diretores do mundo, terreno vizinho, merenda e grêmio estudantil. Esportes de inverno de 7 a 13/1!
 ```
 
 **Description**
@@ -60,13 +60,14 @@ professor,aluno,sala de aula,classe,simulador,gerenciar,construir,pixel,retro,co
 
 **What's New**
 ```
-Mundo novo: a Ilha do Saber! Duas escolas novas – a Escola de Arte Pincelada e a Academia Espacial Estrela Polar – com Sala de Música, Sala de Arte e Observatório.
-• Mundo novo: a Ilha do Esporte! O Colégio esportivo Largada e a Academia Olímpia, com Ginásio, Piscina e dia esportivo com pódio
-• Quatro mascotes para colecionar: gato, coelho, cachorro e tartaruga
-• Coleções com estátuas de ouro como prêmio
-• Conquistas e rankings no Game Center
-• O evento “Abre a Ilha do Saber”: sete dias de presentes e missões diárias
-• Agora em 15 idiomas, com um guia para novos jogadores
+Novidades da 1.2:
+• Sua escola é salva no iCloud e vai junto para um novo iPhone ou iPad
+• 28 novas conquistas no Game Center
+• Liga semanal: dispute com dez diretores do mundo todo
+• Compre o terreno do vizinho e amplie a escola
+• Escolha a merenda da semana, e o grêmio estudantil traz três ideias a cada período
+• A loja tem abas com sugestões para a sua escola
+• Semana de esportes de inverno de 7 a 13 de janeiro com pista de gelo e bolas de neve
 ```
 
 **Support URL**

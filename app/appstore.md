@@ -14,7 +14,7 @@ Bygg en skola, samla A i betyg
 
 **Promotional Text**
 ```
-Bygg klassrum, anställ lärare och hjälp varje elev att må bra – från snuvnäsa till provnerver. Forska fram nya botemedel i labbet och fyll betygen med A!
+Nytt: skolan sparas i iCloud, veckoligan mot tio rektorer i världen, grannens tomt, skolmat och elevråd. Vintersportveckan 7–13 januari med isbana!
 ```
 
 **Description**
@@ -60,11 +60,12 @@ lärare,elever,klassrum,klass,rektor,simulator,pixel,retro,management,spel,gymna
 
 **What's New**
 ```
-Ny värld: Kunskapsön! Två nya skolor – Konstskolan Färgklick och Rymdakademin Polstjärnan – med Musiksalen, Bildsalen och Observatoriet.
-• Ny värld: Idrottsön! Idrottsgymnasiet Startskottet och Olympiaakademin, med Gympasalen, Simhallen och idrottsdag med prispall
-• Fyra skoldjur att samla: katt, kanin, hund och sköldpadda
-• Samlingar med guldstatyer som belöning
-• Prestationer och topplistor i Game Center
-• Händelsen «Kunskapsön öppnar»: sju dagar med gåvor och dagliga uppdrag
-• Spelet finns nu på 15 språk, med en guide för nya spelare
+Nytt i 1.2:
+• Din skola sparas i iCloud och följer med till en ny iPhone eller iPad
+• 28 nya prestationer i Game Center
+• Veckoligan: tävla mot tio rektorer från hela världen
+• Köp grannens tomt och bygg ut skolan
+• Välj veckans skolmat, och elevrådet kommer med tre förslag varje termin
+• Butiken har flikar med förslag som passar din skola
+• Vintersportveckan 7–13 januari med isbana och snöbollar
 ```

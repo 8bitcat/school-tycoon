@@ -1185,5 +1185,12 @@ export default {
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "Öğrenci meclisi en çok kitap okuyan sınıfın seçileceği bir yarışma istiyor.",
     "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "iCloud’da {0} tarihli kayıtlı bir okul var. Yüklemek ister misin? Bu cihazdaki okulun yerini alır.",
     "Din skola hämtades från iCloud": "Okulun iCloud’dan yüklendi",
+    "Förslag": "Senin için",
+    "Pengar": "Para",
+    "Världar": "Dünyalar",
+    "Paket": "Paketler",
+    "{0} provar Lyxpaketets skoluniform i dag": "{0} bugün Lüks Paket okul üniformasını deniyor",
+    "Lyxpaketet: uniformer till alla, {0}": "Lüks Paket: herkese üniforma, {0}",
+    "Öppna {0} nu · {1}": "{0} şimdi aç · {1}",
   },
 };
