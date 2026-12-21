@@ -1,41 +1,54 @@
-# Överlämning – School Tycoon (2026-12-17, session school-tycoon-f7, uppdrag «Bygg alla 46 rapportval»)
+# Överlämning – School Tycoon (2026-12-21, uppdrag «Bygg alla 28 val i apprapport 2»)
 
 ## Läget nu
-- **Rapportvalen:** alla 46 delar är klara. 45 är byggda och p9 hoppades över i tornet (`framsteg.mjs`: 46/46).
+- **Rapportvalen:** 27 av 28 är klara (`framsteg.mjs`: 27/28). p109 hoppades över. p101 väntar, se nedan.
   Rapporten: https://kingensdator.taildec823.ts.net/rapport/school-tycoon/
-- **Självuppdatering 1.6.7 «Idrottsön» är live** (commit fb75ff8, https://8bitcat.github.io/school-tycoon/version.json).
-- **App Store 1.1:** bygge 4 (alla 46 delar i binären) är VALID och IN_BETA_TESTING, och Carl har det INSTALLED.
-  Det är inskickat till App Review i **inskick 3c36ce61** (WAITING_FOR_REVIEW, AFTER_APPROVAL, skickat 17 dec 12:17 UTC).
-  - Med i inskicket: version 1.1, Game Center (3 topplistor, 24 prestationer med bild på 15 språk) och händelsen
-    «Kunskapsön öppnar» (6847689788, start 19 dec 08:00 UTC, deepLink schooltycoon://kunskapson).
-  - Också 13 köp, bland dem de nya idrottson 6848610006 ($3.99), lyx 6848580092 ($1.99), kunskapson, djurpaket, valkommen och kassa4.
-- **Servern** (veckoligan) är driftsatt som version 22f11e5e. Testerna `node server/test-skolor.mjs` och `node server/test.mjs` gick igenom.
-- Inget arbete pågår. Inga bakgrundsjobb och inga köjobb finns kvar. Byggjobbet job-000212 är klart.
+- **Självuppdatering 1.6.13 är live** (https://8bitcat.github.io/school-tycoon/version.json). Den har allt utom iCloud-delen,
+  som kräver bygge 5:
+  - butiksflikar och butiksmätning (p102–p103),
+  - lyxprovet och öknappen på stjärnrutan (p104–p105),
+  - skolmat och elevråd (s104–s105), sedan 1.6.12,
+  - vintersportveckan, grannens tomt och veckoligan (s101–s103), sedan 1.6.11.
+- **App Store 1.1** (bygge 4) är READY_FOR_SALE.
+- **App Store 1.2** (bygge 5, hemmabygge) är VALID och IN_BETA_TESTING, och Carl har det INSTALLED. 1.2 är inskickad till App Review
+  i **inskick 7ae8f331** (WAITING_FOR_REVIEW, AFTER_APPROVAL, 21 dec 19:23 UTC). Med i inskicket:
+  - iCloud-sparningen (s107),
+  - Game Center på versionen och de 4 nya Idrottsö-prestationerna (s106; 28 totalt),
+  - ny kampanjtext och «Nyheter» på 15 språk (p106).
+- **In-App Event «Vintersportveckan 2027»** (6850345084) ligger i eget inskick 9106cfa5 (WAITING_FOR_REVIEW).
+  Den publiceras 31 dec och pågår 7–13 jan.
+- Inga bakgrundsjobb finns kvar.
 
 ## Väntar på
-- **Apple:** granskningen av 3c36ce61.
-- **Produktsidetestets** eget inskick 5f785b37 (school-tycoon-09). Rör det inte.
+- **Apple:** granskningen av 7ae8f331 (1.2) och 9106cfa5 (vinterhändelsen).
+- **p101 (PPO):** testet «Kompisar och universitet» (7c2e6829) har gått sedan 15 dec, med 1–2 visningar om dagen.
+  - När ASC visar en vinnare: gör Universitet till standardsida och starta ett nytt test med en första bild med text och
+    en full skolgård (`app/tools/asc-ppo.mjs`).
+  - Kolla också om Apple avslutar testet när 1.2 släpps. Starta det i så fall igen.
+  - Bocka sedan av med `framsteg.mjs --rapport school-tycoon --klar p101`.
 
 ## När du väcks
-1. **1.1 godkänd:** versionen går ut av sig själv (AFTER_APPROVAL). Kolla med `node app/tools/asc-app.mjs inskick`.
-   - Skriv en rad i BESLUT.md och skicka klart-notisen (`node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'School Tycoon' --typ slappt --text '…'`).
-   - Apple avslutar produktsidetestet när 1.1 släpps. Starta ett nytt med samma varianter: byt namn på TEST i
-     `app/tools/asc-ppo.mjs`, kör `skapa` och sedan `starta`, eller pinga school-tycoon-09.
-   - Ändra händelsens start om 1.1 kommer ut efter 19 dec: `node app/tools/asc-event.mjs skapa kunskapson --start <ISO>`.
-   - Sätt NY_VARLD i server/wrangler.toml om pushen «En ny värld är öppen!» ska gå ut igen, och driftsätt med `bash tools/server-deploy.sh`.
-2. **1.1 avslagen:** läs Apples skäl, lägg till en rad i D:\GamesProjects\APPLE-FEL.md, rätta och skicka in igen med
-   `asc-app.mjs skicka --version 1.1`. Verktyget återanvänder det gamla inskicket.
-
-## Öppna frågor (inga blockerar)
-- Game Center-prestationer för Idrottsön är inte byggda. De kan läggas till i en senare version.
+1. **1.2 godkänd:** den går ut av sig själv. Skriv en rad i BESLUT.md och skicka klart-notisen. Kolla PPO-testet (se ovan).
+2. **1.2 avslagen:** läs Apples skäl och lägg till en rad i D:\GamesProjects\APPLE-FEL.md. Rätta sedan och skicka in igen med
+   `asc-app.mjs skicka --version 1.2`.
+   - iCloud är nytt. Om Apple frågar: KVS-nyckeln heter «spar», det finns inget konto och ingen server.
+     Se granskningsanteckningen 4b i app/appstore-en.md.
 
 ## Bevis
-- BESLUT.md: en rad per del 1–46 och för varje släpp (1.6.x, 1.1 bygge 4 och inskicket).
-- Byggloggen: `bygg-4.log` i repots rot («KLART: School Tycoon 1.1 (4) är VALID i TestFlight»).
-- Proven för del 46: `PROV_PORT=9877 node tools/prov.mjs --snabb` (inga konsolfel), `node tools/guide-prov.mjs`
-  (GUIDEN GODKÄND) och `node tools/tavla-prov.mjs` (alla kontroller ok).
+- BESLUT.md: en rad per del och för varje släpp.
+- Byggloggen: scratchpad `rap/bygg-12.log` («KLART: School Tycoon 1.2 (5) är VALID i TestFlight»).
+  Signeringssteget visar ICLOUD på App ID:t och en ny profil med `ubiquity-kvstore-identifier`.
+- Prov före 1.6.13 (alla godkända):
+  - `PROV_PORT=9877 node tools/prov.mjs --snabb` gav inga konsolfel.
+  - `node tools/guide-prov.mjs` gav GUIDEN GODKÄND.
+  - `node tools/tavla-prov.mjs` gav «alla kontroller ok».
+  - `node tools/moln-prov.mjs` gav MOLNSPARNINGEN GODKÄND.
+  - `node tools/i18n-sprak.mjs` gav SPRÅKEN GODKÄNDA.
 
 ## Att veta
 - Pusha med en 8bitcat-token i en engångs-credential.helper (`gh auth token -u 8bitcat`). Byt aldrig det globala gh-kontot.
 - Använd mobilfabrikens `asc-testflight.mjs` för TestFlight-kollen. Repots kopia visar inte testarläget.
-- `asc-iap.mjs allt` lämnar språk som redan finns. Med `IAP_UPPDATERA=<sku>` skriver den över ett köp som inte är granskat än.
+- Bygg hemma från Git Bash med `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/school-tycoon/ios-linux/bygg.sh schooltycoon <ver>`.
+  Utan MSYS_NO_PATHCONV skriver Git Bash om sökvägen.
+- Granskningsanteckningen (Notes i appstore-en.md) får vara högst 4 000 tecken och ligger nu på 3 945.
+- Lägg till texter med `node tools/lagg-texter.mjs <json>`. `tools/i18n-koll.mjs` är trasig, så använd i18n-sprak och i18n-lista.
