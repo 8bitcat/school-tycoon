@@ -1106,5 +1106,8 @@ export default {
     "en överraskning": "niespodzianka",
     "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Chcesz przypomnienie, gdy będzie gotowa i gdy uczniowie będą potrzebować pomocy? Najwyżej raz dziennie.",
     "Ja, påminn mig": "Tak, przypomnij mi",
+    "och": "i",
+    "{0} kan välja ämne": "{0} mogą wybrać przedmiot",
+    "Välj ämne": "Wybierz",
   },
 };

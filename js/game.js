@@ -519,7 +519,15 @@ export function makeGame(G) {
     text(c, fit(s, w1 - 22), x + 20, y + 7, { color });
   }
   const firstRole = () => L.roles.find((r) => ROLES[r].room === null || [...w.rooms.values()].some((rm) => rm.type === ROLES[r].room && !S.staff.some((p) => p.room === rm.id && p.role === r)) ) || L.roles[0];
-  function needsStaffDot() { return [...w.rooms.values()].some((r) => ROOMS[r.type].staff && !S.staff.some((p) => p.room === r.id)); }
+  // lärare som har gått en termin och inte valt ämne än (apprapporten 21 dec, m104)
+  const kanValjaAmne = () => S.staff.filter((p) => p.role === 'teacher' && !p.amne && (p.erf || 0) >= 1);
+  function visaAmneskort() {
+    const p = kanValjaAmne()[0]; if (!p) return;
+    const a = sim.agents.get('p' + p.id), rm = w.rooms.get(p.room);
+    st.sel = { kind: 'agent', id: 'p' + p.id }; play('open');
+    if (a) centerOn(a.x, a.y); else if (rm) centerOn(rm.x + rm.w / 2, rm.y + rm.h / 2);
+  }
+  function needsStaffDot() { return kanValjaAmne().length > 0 || [...w.rooms.values()].some((r) => ROOMS[r.type].staff && !S.staff.some((p) => p.room === r.id)); }
   function needsResearchDot() { return [...w.rooms.values()].some((r) => r.type === 'lab') && !S.research.cur && sim.availableResearch().length > 0; }
 
   // ---- byggläget: rad längst ner ----
@@ -589,7 +597,9 @@ export function makeGame(G) {
     const s = st.sel, W = ui.W;
     const x = W - ui.safeR - 150, y = HUD_TOP + 9, w0 = 146;   // krysset hamnar under Meny-knappens text
     if (s.kind === 'agent') {
-      const a = sim.agents.get(s.id);
+      let a = sim.agents.get(s.id);
+      // personalens kort går att öppna även när de har gått hem, t.ex. från betyget (m104)
+      if (!a && s.id[0] === 'p') { const p = S.staff.find((q) => 'p' + q.id === s.id), rm = p && w.rooms.get(p.room); if (p) a = { kind: 'p', ref: p, x: rm ? rm.x + rm.w / 2 : w.bx + 2, y: rm ? rm.y + rm.h / 2 : w.by + 2 }; }
       if (!a) { st.sel = null; return; }
       if (a.kind === 'd') {
         const P = PETS[a.ref.pet];
@@ -929,7 +939,9 @@ export function makeGame(G) {
         if (!game.rects['hire:' + role]) game.rects['hire:' + role] = [r.x + r.w - 70, y + 1, 68, 22];
       } else {
         const rm = w.rooms.get(p.room);
-        text(c, rm ? t(ROOMS[rm.type].name) : (R.room ? t('Saknar rum!') : ''), r.x + r.w - 116, y + 3, { color: rm || !R.room ? C.ink2 : C.red });
+        // läraren som kan välja ämne får en knapp i stället för rummets namn (m104)
+        if (p.role === 'teacher' && !p.amne && (p.erf || 0) >= 1) button(c, r.x + r.w - 116, y + 1, 70, 22, t('Välj ämne'), () => { closePanel(); st.sel = { kind: 'agent', id: 'p' + p.id }; if (rm) centerOn(rm.x + rm.w / 2, rm.y + rm.h / 2); }, { color: 'blue', big: false });
+        else text(c, rm ? t(ROOMS[rm.type].name) : (R.room ? t('Saknar rum!') : ''), r.x + r.w - 116, y + 3, { color: rm || !R.room ? C.ink2 : C.red });
         button(c, r.x + r.w - 44, y + 1, 42, 22, t('Avsked'), () => askFire(p), { color: 'red', big: false });
       }
     });
@@ -1299,14 +1311,26 @@ export function makeGame(G) {
     text(c, t('Rekord: {0} A på en termin', S.stats.aBest), r.x, y, { color: C.ink2 }); y += 11;
     if (rep.kurser?.length) { const k = rep.kurser[0]; text(c, fit(rep.kurser.length > 1 ? t('Kurser klara: {0} och {1} till', k.n, rep.kurser.length - 1) : t('Kurs klar: {0} har nu {1} stjärnor', k.n, k.s), r.w), r.x, y, { color: C.green }); y += 10; }
     if (rep.nyaAlum?.length) { const a = rep.nyaAlum[0]; text(c, fit(t('{0} slutade med A och blev {1}! Alumniväggen {2}/20', a.n, t(a.yrke.namn), alumniAntal()), r.w), r.x, y, { color: C.green }); y += 10; }
+    // lärarna som kan välja ämne, med en knapp som öppnar kortet (apprapporten 21 dec, m104)
+    const valj = kanValjaAmne();
+    if (valj.length && y < r.y + r.h - 50) {
+      const namn = valj.map((p) => p.name.split(' ')[0]), lista = namn.length > 2 ? namn.slice(0, 2).join(', ') + ' ' + t('och {0} till', namn.length - 2) : namn.join(' ' + t('och') + ' ');
+      c.fillStyle = '#dcecfb'; c.fillRect(r.x - 2, y - 2, r.w + 4, 14);
+      text(c, fit(t('{0} kan välja ämne', lista), r.w - 80), r.x, y + 2, { color: C.blue });
+      button(c, r.x + r.w - 70, y - 2, 70, 14, t('Välj ämne'), () => { st.report = null; G.offerCheck?.(); visaAmneskort(); }, { color: 'blue', big: false });
+      y += 15;
+    }
     // nästa steg (apprapporten 17 dec, p4): vad som fattas till nästa stjärna och ett förslag
     const gi = S.fritt ? -1 : L.goals.findIndex((g, i) => !S.stars[i]), mal = gi >= 0 ? L.goals[gi] : null;
-    if (mal && y < r.y + r.h - 40) {
-      c.fillStyle = '#fff3a8'; c.fillRect(r.x - 2, y - 2, r.w + 4, 26);
+    // rutan blir smalare och står bredvid «Ny termin» när raden med ämnena tar plats (m104)
+    const kortRad = y + 24 > r.y + r.h - 24, mw = kortRad ? r.w - 106 : r.w;
+    if (mal && y + 24 <= r.y + r.h && !(kortRad && S.cash < 1500)) {
+      if (kortRad) y = r.y + r.h - 24;
+      c.fillStyle = '#fff3a8'; c.fillRect(r.x - 2, y - 2, mw + 4, 26);
       icon(c, 'star', r.x, y + 4);
       const rad1 = mal.t === 'aTerm' ? t('Nästa stjärna: {0} A på en termin – du fick {1}', mal.n, rep.count.A) : t('Nästa stjärna:') + ' ' + t(GOAL_TEXT[mal.t], fmt(mal.n)) + ' (' + fmt(sim.goalValue(mal)) + ')';
-      text(c, fit(rad1, r.w - 22), r.x + 18, y + 2, { big: true, color: C.ink });
-      text(c, fit(forslagBetyg(), r.w - 22), r.x + 18, y + 15, { color: C.ink2 });
+      text(c, fit(rad1, mw - 22), r.x + 18, y + 2, { big: !kortRad, color: C.ink });
+      text(c, fit(forslagBetyg(), mw - 22), r.x + 18, y + 15, { color: C.ink2 });
     }
     const kort = S.cash < 1500;   // kassan räcker inte till ett klassrum
     if (kort) button(c, r.x, r.y + r.h - 22, 110, 22, t('Skolkassan'), () => { st.report = null; G.openShop('kassa1', 'betyg'); }, { color: 'yellow', icon: 'coin' });

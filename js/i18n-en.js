@@ -1073,4 +1073,7 @@ export const EN = {
   "en överraskning": "a surprise",
   "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Want a reminder when it's ready and when students need help? At most once a day.",
   "Ja, påminn mig": "Yes, remind me",
+  "och": "and",
+  "{0} kan välja ämne": "{0} can pick a subject",
+  "Välj ämne": "Pick subject",
 };

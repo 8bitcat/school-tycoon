@@ -1106,5 +1106,8 @@ export default {
     "en överraskning": "bir sürpriz",
     "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Hazır olduğunda ve öğrencilerin yardıma ihtiyacı olduğunda hatırlatma ister misin? Günde en fazla bir kez.",
     "Ja, påminn mig": "Evet, hatırlat",
+    "och": "ve",
+    "{0} kan välja ämne": "{0} ders seçebilir",
+    "Välj ämne": "Ders seç",
   },
 };

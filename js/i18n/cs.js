@@ -1106,5 +1106,8 @@ export default {
     "en överraskning": "překvapení",
     "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Chceš připomínku, až bude připravená a až žáci budou potřebovat pomoc? Nejvýš jednou denně.",
     "Ja, påminn mig": "Ano, připomeň mi",
+    "och": "a",
+    "{0} kan välja ämne": "{0} si můžou vybrat předmět",
+    "Välj ämne": "Vybrat",
   },
 };

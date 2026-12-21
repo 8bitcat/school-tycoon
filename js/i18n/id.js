@@ -1106,5 +1106,8 @@ export default {
     "en överraskning": "sebuah kejutan",
     "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Mau pengingat saat sudah siap dan saat murid butuh bantuan? Paling banyak sekali sehari.",
     "Ja, påminn mig": "Ya, ingatkan aku",
+    "och": "dan",
+    "{0} kan välja ämne": "{0} bisa memilih mata pelajaran",
+    "Välj ämne": "Pilih",
   },
 };
