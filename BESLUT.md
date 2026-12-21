@@ -122,3 +122,4 @@
 - 2026-12-21 Del u101 (rapport 2): Mål-rutans flikar med ikonen ovanför hela namnet (26 enheter höga), röd prick i stället för «NY», Samlingar/Alumner dolda tills de har något, medaljer i stället för grå rutor. prov.mjs --snabb: inga konsolfel.
 - 2026-12-21 Del u102: lärarkortet – stjärnorna under krysset, «Erfarenhet: 1 termin (Ny) +1,5 %», ämnena 2×2 på 33 pt med vad de ger (kortet 196 brett när ämnet väljs), mer luft mellan Kurs och Avskeda. Ny text på 14 språk.
 - 2026-12-21 Del u103: terminsavslutningen – texten på egen rad över knappen, «Diplom: Karin, Vera, Ebba, Ines och 4 till» bredvid «Se betyget», «Tryck för att hoppa fram» medan scenen pågår. 3 nya texter på 14 språk.
+- 2026-12-21 Del u104: skolkartan – låst ö visar «Öppna nu · <pris>» (priceText) med «Båda skolorna + 10 000 kr», «Eller gratis: en stjärna i <skola>» och «Du har X av 1», röd prick i stället för «NY» på flikarna, stjärnor på raderna i fritt bygge. 5 nya texter på 14 språk.
