@@ -1076,4 +1076,10 @@ export const EN = {
   "och": "and",
   "{0} kan välja ämne": "{0} can pick a subject",
   "Välj ämne": "Pick subject",
+  "På utflykt": "On a trip",
+  "Utflykt": "Field trip",
+  "Det var så kul!": "That was so fun!",
+  "Titta, en vimpel!": "Look, a pennant!",
+  "Vi såg allt!": "We saw everything!",
+  "Jag vill åka igen!": "I want to go again!",
 };

@@ -1109,5 +1109,11 @@ export default {
     "och": "a",
     "{0} kan välja ämne": "{0} si můžou vybrat předmět",
     "Välj ämne": "Vybrat",
+    "På utflykt": "Na výletě",
+    "Utflykt": "Výlet",
+    "Det var så kul!": "To bylo super!",
+    "Titta, en vimpel!": "Koukej, vlaječka!",
+    "Vi såg allt!": "Viděli jsme všechno!",
+    "Jag vill åka igen!": "Chci jet znovu!",
   },
 };

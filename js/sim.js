@@ -164,6 +164,7 @@ export function makeSim(S, hooks = {}) {
   }
   // en elev som kliver av bussen
   sim.spawnAt = (st, x, y) => (sim.agents.has('s' + st.id) ? null : mkAgent('s' + st.id, 's', st, x, y));
+  sim.spawnStaffAt = (p, x, y) => (sim.agents.has('p' + p.id) ? null : mkAgent('p' + p.id, 'p', p, x, y));   // läraren kliver av utflyktsbussen (a103)
   function spawnStaff(p, walking) {
     if (sim.agents.has('p' + p.id)) return;
     const [x, y] = walking ? spawnPoint() : [w.ex, w.ey];

@@ -1109,5 +1109,11 @@ export default {
     "och": "dan",
     "{0} kan välja ämne": "{0} bisa memilih mata pelajaran",
     "Välj ämne": "Pilih",
+    "På utflykt": "Sedang karyawisata",
+    "Utflykt": "Karyawisata",
+    "Det var så kul!": "Seru banget!",
+    "Titta, en vimpel!": "Lihat, panji!",
+    "Vi såg allt!": "Kami lihat semuanya!",
+    "Jag vill åka igen!": "Aku mau pergi lagi!",
   },
 };

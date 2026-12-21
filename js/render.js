@@ -2,7 +2,7 @@
 import { T, floorAt, roomAt, isBuildingWall, inBuilding, idx } from './world.js';
 import { ROOMS, CONDITIONS, DAY_END, GRADE_COLOR, gradeOf } from './data.js';
 import { floorImg, wallImg, objImg, objDef, charImg, iconImg, uiDef, streetImg, cellH } from './assets.js';
-import { text, C } from './ui.js';
+import { text, tw, C } from './ui.js';
 import { julAktiv, snoHar, snoRuta, ritaGran, granPlats, ritaLuva, ritaSnofallVarld } from './jul.js';
 import { owns } from './kop.js';
 import { meta } from './meta.js';
@@ -121,6 +121,15 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
   if (sim.bygg?.length) ritaBygge(ctx, sim);
   sim.street?.top(ctx);
   sim.life?.top(ctx);
+  // skylten «På utflykt» på klassrumsdörren medan klassen är borta (apprapporten 21 dec, a103)
+  for (const u of sim.S.utfl || []) {
+    if (u.day !== sim.S.day || u.klar || u.hemma) continue;
+    const r = w.rooms.get(u.room); if (!r?.door) continue;
+    const s = sim.T('På utflykt'), sw = tw(s) + 6, sx = Math.round(r.door.x * T + 8 - sw / 2), sy = Math.round(r.door.y * T) - 4;
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(sx - 1, sy - 1, sw + 2, 11); ctx.fillStyle = '#ffe680'; ctx.fillRect(sx, sy, sw, 9);
+    ctx.fillStyle = '#8f5a32'; ctx.fillRect(sx + 2, sy - 3, 1, 2); ctx.fillRect(sx + sw - 3, sy - 3, 1, 2);
+    text(ctx, s, sx + 3, sy + 2, { color: '#a8323a' });
+  }
   // 5. bubblor ovanpå allt
   for (const a of sim.agents.values()) {
     if (a.kind !== 's') continue;
@@ -354,6 +363,15 @@ function drawAgent(ctx, a, sim, opt) {
     ctx.fillStyle = 'rgba(43,29,46,0.3)'; ctx.fillRect(ax + 2, top + 2, 1, 1);
   }
   if (a.kind === 'p' && p.role === 'janitor') ritaKvast(ctx, a, x, y, CH, face, moving, sim.t);
+  // hemma från utflykten (apprapporten 21 dec, a103): en vimpel i handen resten av dagen
+  if (a.kind === 's' && p.souv === sim.S.day && !a.bike && !(pose === 'sit' && !moving)) {
+    const vx = face === 'left' ? x + 2 : x + 13, vy = y + (CH - 24) + 6, fl = Math.floor(sim.t * 4 + p.id) % 2, dir = face === 'left' ? -1 : 1;
+    ctx.fillStyle = '#2a1c1e'; ctx.fillRect(vx - 1, vy - 1, 3, 11);
+    ctx.fillStyle = '#8f5a32'; ctx.fillRect(vx, vy, 1, 10);
+    const fc = ['#d9493d', '#3b6fc2', '#3e8f4a', '#ffd95c'][p.id % 4];
+    for (let k = 0; k < 6; k++) { const hh = Math.max(1, 4 - Math.floor(k * 0.7)); ctx.fillStyle = '#2a1c1e'; ctx.fillRect(vx + dir * (k + 1), vy - 1 + (fl && k > 2 ? 1 : 0), 1, hh + 2); }
+    for (let k = 0; k < 6; k++) { const hh = Math.max(1, 4 - Math.floor(k * 0.7)) ; ctx.fillStyle = fc; ctx.fillRect(vx + dir * (k + 1), vy + (fl && k > 2 ? 1 : 0), 1, hh); }
+  }
   // föreläsningssalen: stolsryggarna ritas över den som sitter (Fables lecture_row_back)
   if (a.spot?.rowX != null && pose === 'sit' && !moving && !a.path) {
     const bk = objImg('lecture_row_back', 0);

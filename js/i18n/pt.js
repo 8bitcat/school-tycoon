@@ -1109,5 +1109,11 @@ export default {
     "och": "e",
     "{0} kan välja ämne": "{0} podem escolher uma disciplina",
     "Välj ämne": "Escolher",
+    "På utflykt": "Em visita de estudo",
+    "Utflykt": "Visita de estudo",
+    "Det var så kul!": "Foi tão divertido!",
+    "Titta, en vimpel!": "Olha, uma flâmula!",
+    "Vi såg allt!": "Vimos tudo!",
+    "Jag vill åka igen!": "Quero ir outra vez!",
   },
 };

@@ -6,6 +6,7 @@
 import { T } from './world.js';
 import { streetImg, floorImg } from './assets.js';
 import { DAY_START, DAY_END } from './data.js';
+import { text, tw } from './ui.js';
 
 const BUS = { w: 96, h: 40, windows: [[5, 9, 10, 10], [17, 9, 10, 10], [29, 9, 10, 10], [41, 9, 10, 10], [53, 9, 10, 10]], door: [65, 9, 10, 22], exhaust: [1, 33] };
 const HAIR = ['#3b2a20', '#e8c46a', '#8a4b2a', '#2b1d2e', '#c46a3a', '#f0d890', '#5a3a28'];
@@ -26,9 +27,13 @@ export function makeStreet(sim) {
   const stopPx = stopX * T + 8 - doorMid;    // bussens vänsterkant när dörren står vid hållplatsen
   const busY = (Y + 4) * T - 1 - BUS.h;      // bussens överkant (hjulen på nedre körfältet)
   const B = { phase: 'gone', trip: '', x: -BUS.w - 30, v: 0, t: 0, next: 0, load: [], aboard: [], done: { am: -1, pm: -1 }, honked: false };
+  // utflyktsbussen (apprapporten 21 dec, a103): hämtar klassen och läraren på morgonen och lämnar dem på eftermiddagen
+  const U = { phase: 'gone', trip: '', x: -BUS.w - 30, v: 0, t: 0, next: 0, wait: 0, load: [], aboard: [], u: null, tch: null, done: { am: -1, pm: -1 }, honked: false };
   const puffs = [];
   let puffT = 0;
-  const E = { B, Y, stopX, rackX };
+  const E = { B, U, Y, stopX, rackX };
+  const utflykt = () => (S.utfl || []).find((u) => u.day === S.day && !u.klar);
+  const HEJ = ['Det var så kul!', 'Titta, en vimpel!', 'Vi såg allt!', 'Jag vill åka igen!'];
 
   const kids = () => [...sim.agents.values()].filter((a) => a.kind === 's');
   // bussbarn som är kvar i skolan och ännu inte sitter på bussen
@@ -60,16 +65,64 @@ export function makeStreet(sim) {
     B.aboard.push(a.ref);
   }
 
+  function uStart(trip, u) {
+    U.trip = trip; U.u = u; U.phase = 'in'; U.x = -BUS.w - 10; U.v = 70; U.next = 0.6; U.wait = 0; U.honked = false;
+    const kl = S.students.filter((q) => q.cls === u.room), tch = S.staff.find((p) => p.room === u.room && p.role === 'teacher') || null;
+    if (trip === 'am') {
+      U.load = kl.slice(); U.aboard = []; U.tch = tch;
+      // läraren går ut till hållplatsen och kliver på sist; är läraren inte på skolan än sitter den redan på bussen
+      if (tch) { const a = sim.agents.get('p' + tch.id); if (!a || !(sim.releaseSpot(a), sim.goTo(a, stopX + 2, Y, 'utflykt'))) { if (a) sim.agents.delete(a.id); tch.left = true; U.aboard.push(tch); U.tch = null; } }
+    } else { U.load = []; U.aboard = [...kl, ...(tch && tch.left ? [tch] : [])]; U.tch = null; }
+  }
+  function uUpdate(dm) {
+    if (U.phase === 'gone') {
+      const u = utflykt(); if (!u) return;
+      if (U.done.am !== S.day && B.phase === 'gone' && B.done.am === S.day && S.min < DAY_START + 90) uStart('am', u);
+      else if (U.done.pm !== S.day && S.min >= DAY_END - 60 && S.min < DAY_END - 20) uStart('pm', u);
+      return;
+    }
+    if (U.phase === 'in') {
+      const d = stopPx - U.x;
+      U.x += Math.min(d, Math.max(6, Math.min(70, d * 0.9)) * dm);
+      if (!U.honked && d < 60) { U.honked = true; sim.sfx?.('honk'); }
+      if (d < 0.5) { U.x = stopPx; U.phase = 'stop'; U.next = 0.6; if (U.trip === 'pm') U.u.hemma = true; }
+      return;
+    }
+    if (U.phase === 'stop') {
+      U.wait += dm; U.next -= dm;
+      const tx = Math.max(0, Math.min(w.W - 1, Math.round((U.x + doorMid - 8) / T)));
+      if (U.trip === 'am') {
+        // klassen kliver på en i taget (ansiktena fyller fönstren), läraren sist
+        if (U.next <= 0 && U.load.length) { U.aboard.push(U.load.shift()); U.next = 0.45; }
+        const ta = U.tch && sim.agents.get('p' + U.tch.id);
+        if (U.tch && (!ta || (ta.goal === 'utflykt' && !ta.path) || U.wait > 25)) { if (ta) { sim.releaseSpot(ta); sim.agents.delete(ta.id); } U.tch.left = true; U.aboard.push(U.tch); U.tch = null; }
+        if (!U.load.length && !U.tch && U.next < -1) uDepart();
+      } else {
+        // hemma igen: eleverna kliver av med en vimpel, läraren sist
+        if (U.next <= 0 && U.aboard.length) {
+          const q = U.aboard.shift(); U.next = 0.5;
+          if (q.role) { q.left = false; sim.spawnStaffAt?.(q, tx, Y); }
+          else { q.absent = 0; q.souv = S.day; const a = sim.spawnAt(q, tx, Y); if (a) { a.hop = 0; a.hopT = 0.45; if (Math.random() < 0.5) sim.life.say(a, HEJ[Math.floor(Math.random() * HEJ.length)], { force: true }); } }
+        }
+        if (!U.aboard.length && U.next < -1) uDepart();
+      }
+      return;
+    }
+    if (U.phase === 'out') { U.v = Math.min(90, U.v + 40 * dm); U.x += U.v * dm; if (U.x > w.W * T + 30) { U.phase = 'gone'; U.aboard = []; } }
+  }
+  function uDepart() { U.phase = 'out'; U.v = 4; U.done[U.trip] = S.day; sim.sfx?.('honk'); }
+
   E.update = (dt, dm) => {
     // avgaserna lever i realtid
     for (const p of puffs) { p.t += dt; p.x -= 9 * dt; p.y -= 5 * dt; }
     while (puffs.length && puffs[0].t > 0.9) puffs.shift();
-    if (B.phase !== 'gone' && (puffT -= dt) <= 0) { puffT = B.phase === 'stop' ? 0.28 : 0.12; puffs.push({ x: B.x + BUS.exhaust[0] - 4, y: busY + BUS.exhaust[1] - 4, t: 0 }); }
-    B.t += dt;
-    if (S.phase !== 'day') { if (B.phase !== 'gone') B.phase = 'gone'; return; }
+    if ((puffT -= dt) <= 0) for (const b of [B, U]) if (b.phase !== 'gone') { puffT = b.phase === 'stop' ? 0.28 : 0.12; puffs.push({ x: b.x + BUS.exhaust[0] - 4, y: busY + BUS.exhaust[1] - 4, t: 0 }); }
+    B.t += dt; U.t += dt;
+    if (S.phase !== 'day') { if (B.phase !== 'gone') B.phase = 'gone'; if (U.phase !== 'gone') U.phase = 'gone'; return; }
+    uUpdate(dm);
     if (B.phase === 'gone') {
       if (B.done.am !== S.day && S.min >= DAY_START && S.min < DAY_START + 22) start('am');
-      else if (B.done.pm !== S.day && S.min >= DAY_END + 3 && S.min < DAY_END + 40 && riders().length) start('pm');
+      else if (B.done.pm !== S.day && U.phase === 'gone' && S.min >= DAY_END + 3 && S.min < DAY_END + 40 && riders().length) start('pm');
       return;
     }
     if (B.phase === 'in') {
@@ -124,13 +177,13 @@ export function makeStreet(sim) {
     return false;
   };
   E.arrive = (a) => {
-    if (a.goal === 'busstop') { a.wait = 999; a.face = 'down'; return true; }
+    if (a.goal === 'busstop' || a.goal === 'utflykt') { a.wait = 999; a.face = 'down'; return true; }
     if (a.goal === 'park') { a.bike = null; a.wait = 0.4; a.face = 'up'; return true; }
     if (a.goal === 'unpark') { a.bike = bikeOf(a.ref); const [x, y] = edge(); sim.goTo(a, x, y, 'home'); return true; }
     return false;
   };
   E.edge = edge;
-  E.reset = () => { B.phase = 'gone'; puffs.length = 0; };
+  E.reset = () => { B.phase = 'gone'; U.phase = 'gone'; puffs.length = 0; };
 
   // ----- ritning -----
   // cykelstället och hållplatsskylten står bakom trottoaren (ritas före figurerna)
@@ -154,13 +207,21 @@ export function makeStreet(sim) {
       if (pf) ctx.drawImage(pf, f * 6, 0, 6, 6, Math.round(p.x), Math.round(p.y), 6, 6);
       else { ctx.fillStyle = 'rgba(200,200,200,' + (0.7 - p.t * 0.7) + ')'; ctx.fillRect(Math.round(p.x), Math.round(p.y), 4, 4); }
     }
-    if (B.phase === 'gone') return;
-    const open = B.phase === 'stop' && (B.trip === 'am' ? B.load.length > 0 || B.next > -0.6 : true);
+    if (B.phase !== 'gone') ritaBuss(ctx, B, B.phase === 'stop' && (B.trip === 'am' ? B.load.length > 0 || B.next > -0.6 : true), B.trip === 'am' ? B.load : B.aboard, false);
+    if (U.phase !== 'gone') ritaBuss(ctx, U, U.phase === 'stop' && (U.trip === 'am' ? U.load.length > 0 || !!U.tch || U.next > -0.6 : U.aboard.length > 0 || U.next > -0.6), U.aboard, true);
+  };
+  function ritaBuss(ctx, B, open, inside, utfl) {
     const im = streetImg(open ? 'school_bus_door_open' : 'school_bus');
     // skakar på tomgång, gungar lite när den kör
     const sh = B.phase === 'stop' ? Math.floor(B.t * 9) % 2 : Math.floor(B.t * 5) % 2;
     const x = Math.round(B.x), y = busY - sh;
-    const inside = B.trip === 'am' ? B.load : B.aboard;
+    if (utfl) {   // skylten «Utflykt» på taket och en vimpel
+      const s = sim.T('Utflykt'), sw = tw(s) + 8, sx = x + ((BUS.w - sw) >> 1);
+      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(sx + 4, y - 2, 2, 4); ctx.fillRect(sx + sw - 6, y - 2, 2, 4); ctx.fillRect(sx - 1, y - 12, sw + 2, 11);
+      ctx.fillStyle = '#fff8ec'; ctx.fillRect(sx, y - 11, sw, 9);
+      text(ctx, s, sx + 4, y - 9, { color: '#3e8f4a' });
+      const fl = Math.floor(B.t * 6) % 2; ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + BUS.w - 8, y - 14, 1, 14); ctx.fillStyle = '#d9493d'; ctx.fillRect(x + BUS.w - 7 - (B.phase === 'stop' ? 0 : 6), y - 14 + fl, 6, 3);
+    }
     if (im) ctx.drawImage(im, x, y);
     else { ctx.fillStyle = '#f2b632'; ctx.fillRect(x, y + 6, BUS.w, BUS.h - 12); }
     // barnen i fönstren, två per fönster (ritas på det mörka glaset)
@@ -171,6 +232,6 @@ export function makeStreet(sim) {
       ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 1, hy + 3, 1, 1); ctx.fillRect(hx + 3, hy + 3, 1, 1);
       ctx.fillStyle = lk.hair; ctx.fillRect(hx, hy, 4, 2);
     }
-  };
+  }
   return E;
 }

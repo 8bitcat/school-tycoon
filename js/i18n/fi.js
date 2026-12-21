@@ -1109,5 +1109,11 @@ export default {
     "och": "ja",
     "{0} kan välja ämne": "{0} voi valita aineen",
     "Välj ämne": "Valitse aine",
+    "På utflykt": "Retkellä",
+    "Utflykt": "Retki",
+    "Det var så kul!": "Oli tosi kivaa!",
+    "Titta, en vimpel!": "Katso, viiri!",
+    "Vi såg allt!": "Näimme kaiken!",
+    "Jag vill åka igen!": "Haluan mennä uudestaan!",
   },
 };

@@ -1109,5 +1109,11 @@ export default {
     "och": "ve",
     "{0} kan välja ämne": "{0} ders seçebilir",
     "Välj ämne": "Ders seç",
+    "På utflykt": "Gezide",
+    "Utflykt": "Gezi",
+    "Det var så kul!": "Çok eğlenceliydi!",
+    "Titta, en vimpel!": "Bak, bir flama!",
+    "Vi såg allt!": "Her şeyi gördük!",
+    "Jag vill åka igen!": "Yine gitmek istiyorum!",
   },
 };

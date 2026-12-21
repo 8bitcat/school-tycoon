@@ -1109,5 +1109,11 @@ export default {
     "och": "og",
     "{0} kan välja ämne": "{0} kan vælge fag",
     "Välj ämne": "Vælg fag",
+    "På utflykt": "På tur",
+    "Utflykt": "Udflugt",
+    "Det var så kul!": "Det var så sjovt!",
+    "Titta, en vimpel!": "Se, en vimpel!",
+    "Vi såg allt!": "Vi så det hele!",
+    "Jag vill åka igen!": "Jeg vil afsted igen!",
   },
 };

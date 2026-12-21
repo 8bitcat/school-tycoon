@@ -1109,5 +1109,11 @@ export default {
     "och": "en",
     "{0} kan välja ämne": "{0} kunnen een vak kiezen",
     "Välj ämne": "Vak kiezen",
+    "På utflykt": "Op schoolreis",
+    "Utflykt": "Schoolreis",
+    "Det var så kul!": "Dat was zo leuk!",
+    "Titta, en vimpel!": "Kijk, een vaantje!",
+    "Vi såg allt!": "We hebben alles gezien!",
+    "Jag vill åka igen!": "Ik wil nog een keer!",
   },
 };
