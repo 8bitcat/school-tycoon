@@ -1,6 +1,6 @@
 {
-  "version": "1.6.12",
-  "title": "Välj veckans skolmat i matsalen, och elevrådet kommer med tre förslag varje termin.",
-  "zip": "app-paket/schooltycoon-1.6.12.zip",
-  "sha256": "68a4b1865c3d412e9b3d595bfab17903aa6b1b2d0a802c978e2576c4de711d1b"
+  "version": "1.6.13",
+  "title": "Butiken har flikar med förslag, en elev provar Lyxpaketets uniform efter tredje stjärnan, och skolan sparas i iCloud i nästa appversion.",
+  "zip": "app-paket/schooltycoon-1.6.13.zip",
+  "sha256": "513a9436232dfb885733dcf9e3fdf07a092954f0212f38103bcad0e10c4315e2"
 }
