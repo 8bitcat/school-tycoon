@@ -1089,5 +1089,6 @@ export default {
     "Livboj": "Záchranný kruh",
     "Röd och vit, för säkerhets skull.": "Červenobílý, pro jistotu.",
     "Öppna Idrottsöns två skolor direkt + 10 000 kr i skolkassan": "Otevři hned dvě školy Sportovního ostrova + 10 000 kr do pokladny",
+    "Erfarenhet: 1 termin ({0})": "Zkušenost: 1 pololetí ({0})",
   },
 };

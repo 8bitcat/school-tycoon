@@ -4,7 +4,7 @@ import { ROOMS, ROOM_ORDER, DECOR, DECOR_ORDER, YARD, YARD_ORDER, ROLES, ROLE_OR
 import { T, canPlaceRoom, buildRoom, demolishRoom, placeDecor, roomAt, inMap, idx, removeObj, inBuilding, isRoomWall, isBuildingWall, canPlaceYard, placeYard, findYardSpot, doorSide, turnRoom, moveObj, rotateObj } from './world.js';
 import { drawWorld, drawGhost, drawTileCursor, elevBild } from './render.js';
 import { ui, text, tw, para, wrap, fit, button, iconButton, paperPanel, chalkPanel, notePanel, bar, stars, icon, fmt, C, nine, box, isDown, popIn } from './ui.js';
-import { t } from './i18n.js';
+import { t, dec } from './i18n.js';
 import { play, miljo } from './sound.js';
 import { owns } from './kop.js';
 import { objImg, charImg, emoteImg, yardImg, iconImg, cellH } from './assets.js';
@@ -630,33 +630,39 @@ export function makeGame(G) {
         }
       } else {
         const p = a.ref, R = ROLES[p.role], tr = TRAITS.find((q) => q.id === p.trait);
-        const inner = paperPanel(c, x, y, w0, 134, null, () => { st.sel = null; });
-        text(c, p.name, inner.x, inner.y, { big: true });
+        // lärarkortet (apprapporten 21 dec, u102): stjärnorna under krysset, ämnena 2×2 med vad de ger, luft före Avskeda
+        const valjAmne = p.role === 'teacher' && !p.amne && (p.erf || 0) >= 1;
+        const wk = valjAmne ? 196 : w0, xk = valjAmne ? x - (wk - w0) : x;   // bredare när ämnena ska väljas, så att «+lärande och trivsel» får plats
+        const inner = paperPanel(c, xk, y, wk, 142 + (valjAmne ? 42 : 0), null, () => { st.sel = null; });
+        text(c, fit(p.name, inner.w - 14), inner.x, inner.y, { big: true });
         text(c, t(R.name), inner.x, inner.y + 11, { color: C.ink2 });
-        stars(c, inner.x + inner.w - 52, inner.y - 2, p.skill, 5, 10);
+        stars(c, inner.x + inner.w - 50, inner.y + 9, p.skill, 5, 10);
         text(c, `${t(tr.name)}: ${t(tr.desc)}`, inner.x, inner.y + 20, { color: C.ink2 });
         text(c, t('Ork'), inner.x, inner.y + 30); bar(c, inner.x + 30, inner.y + 29, inner.w - 32, p.energy, p.energy > 0.35 ? C.green2 : C.red);
         const r = w.rooms.get(p.room);
         text(c, r ? t('Arbetar i: {0}', t(ROOMS[r.type].name)) : (R.room ? t('Saknar rum!') : t('Går runt i skolan')), inner.x, inner.y + 40, { color: r || !R.room ? C.ink : C.red });
         text(c, t('Lön {0} kr/dag', p.salary), inner.x, inner.y + 49);
         // utveckling (apprapporten 17 dec, s7): erfarenhet, ämne och kurs
-        const erf = p.erf || 0, eb = Math.round(erfBonus(erf) * 100);
-        text(c, fit(t('Erfarenhet: {0} terminer ({1})', erf, t(ERF_STEG(erf))) + (eb ? ' +' + eb + ' %' : ''), inner.w), inner.x, inner.y + 59, { color: erf >= 2 ? C.green : C.ink2 });
+        const erf = p.erf || 0, eb = Math.round(erfBonus(erf) * 1000) / 10, ebTxt = eb ? '+' + dec(eb) + ' %' : '';
+        const erfTxt = erf === 1 ? t('Erfarenhet: 1 termin ({0})', t(ERF_STEG(erf))) : t('Erfarenhet: {0} terminer ({1})', erf, t(ERF_STEG(erf)));
+        text(c, fit(erfTxt, inner.w - (ebTxt ? tw(ebTxt) + 4 : 0)), inner.x, inner.y + 59, { color: erf >= 2 ? C.green : C.ink2 });
+        if (ebTxt) text(c, ebTxt, inner.x + inner.w, inner.y + 59, { align: 'right', color: C.green });
         let yy = inner.y + 68;
         if (p.role === 'teacher') {
           const am = AMNEN.find((q) => q.id === p.amne);
           if (am) { icon(c, am.icon, inner.x, yy - 2, 8); text(c, fit(t('Ämne: {0} ({1})', t(am.name), t(am.desc)), inner.w - 10), inner.x + 10, yy); }
           else if (erf >= 1) {
             text(c, t('Välj ämne:'), inner.x, yy);
-            const bw = Math.floor((inner.w - 2) / 4);
+            const bw = Math.floor((inner.w - 2) / 2), bh = 22;
             AMNEN.forEach((q, i) => {
-              button(c, inner.x + i * bw, yy + 8, bw - 2, 14, t(q.name), () => { p.amne = q.id; play('star'); G.persist(); toast(t('{0} undervisar nu i {1}: {2}', p.name.split(' ')[0], t(q.name), t(q.desc)), 3); G.st8('amne_' + q.id); }, { color: 'blue', big: false });
-              if (!game.rects['amne:' + i]) game.rects['amne:' + i] = [inner.x + i * bw, yy + 8, bw - 2, 14];
+              const bx = inner.x + (i % 2) * bw, by = yy + 8 + (i >> 1) * (bh + 2);
+              button(c, bx, by, bw - 2, bh, t(q.name), () => { p.amne = q.id; play('star'); G.persist(); toast(t('{0} undervisar nu i {1}: {2}', p.name.split(' ')[0], t(q.name), t(q.desc)), 3); G.st8('amne_' + q.id); }, { color: 'blue', big: false, sub: fit(t(q.desc), bw - 6) });
+              if (!game.rects['amne:' + i]) game.rects['amne:' + i] = [bx, by, bw - 2, bh];
             });
-            yy += 14;
+            yy += 2 * (bh + 2) + 2;
           } else text(c, fit(t('Väljer ämne efter första terminen'), inner.w), inner.x, yy, { color: C.ink2 });
         }
-        yy += 10;
+        yy += 12;
         if (p.kurs) para(c, t('Går en kurs i personalrummet: +1 stjärna när terminen är slut'), inner.x, yy, inner.w, { color: C.green, lh: 7 });
         else if (p.skill < 5) {
           const pris = kursPris(p.skill, S.level), harRum = [...w.rooms.values()].some((q) => q.type === 'staff');

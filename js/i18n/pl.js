@@ -1089,5 +1089,6 @@ export default {
     "Livboj": "Koło ratunkowe",
     "Röd och vit, för säkerhets skull.": "Czerwono-białe, na wszelki wypadek.",
     "Öppna Idrottsöns två skolor direkt + 10 000 kr i skolkassan": "Otwórz od razu dwie szkoły Wyspy Sportu + 10 000 kr",
+    "Erfarenhet: 1 termin ({0})": "Doświadczenie: 1 semestr ({0})",
   },
 };

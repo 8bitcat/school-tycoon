@@ -1089,5 +1089,6 @@ export default {
     "Livboj": "Redningskrans",
     "Röd och vit, för säkerhets skull.": "Rød og hvid, for en sikkerheds skyld.",
     "Öppna Idrottsöns två skolor direkt + 10 000 kr i skolkassan": "Åbn Idrætsøens to skoler med det samme + 10 000 kr i skolekassen",
+    "Erfarenhet: 1 termin ({0})": "Erfaring: 1 semester ({0})",
   },
 };
