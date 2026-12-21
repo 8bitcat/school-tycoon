@@ -622,7 +622,9 @@ export function makeSim(S, hooks = {}) {
   sim.disruption = (r) => Math.min(0.15, sim.unrulyIn(r) * 0.03);
   // hur långt terminen har kommit (0–1) och betygsprognosen: elevens takt hittills framräknad till terminens slut.
   // Utan prognos visar elevrutan bara E och F mitt i terminen (kunskapen växer ju hela terminen).
-  sim.termProgress = () => Math.min(1, ((S.termDay - 1) + Math.max(0, Math.min(1, (S.min - DAY_START) / (DAY_END - DAY_START)))) / TERM_DAYS);
+  // första terminen i första skolan är 5 skoldagar, så att betyget och första stjärnan kommer efter ~6 minuter (apprapporten 21 dec, m105)
+  sim.termDays = () => (S.level === 0 && S.term === 1 && !S.fritt ? 5 : TERM_DAYS);
+  sim.termProgress = () => Math.min(1, ((S.termDay - 1) + Math.max(0, Math.min(1, (S.min - DAY_START) / (DAY_END - DAY_START)))) / sim.termDays());
   sim.forecast = (st) => {
     const p0 = st.p0 || 0, k0 = st.k0 || 0, gick = sim.termProgress() - p0;
     if (gick < 0.06) return null;
@@ -640,7 +642,7 @@ export function makeSim(S, hooks = {}) {
         if (st.cls !== r.id) continue;
         const a = sim.agents.get('s' + st.id);
         if (!a || a.path || a.goal !== 'desk') continue;
-        let g = BASE_LEARN * rate * st.apt * (0.75 + st.happy / 200);
+        let g = BASE_LEARN * rate * st.apt * (0.75 + st.happy / 200) * TERM_DAYS / sim.termDays();   // kortare termin = samma betyg (m105)
         if (st.cond) g *= 1 - CONDITIONS[st.cond.id].pen;
         st.know = Math.min(100, st.know + g * dm);
         // synligt lärande (apprapporten 17 dec, m11): ett «+» stiger från bänken för varje och en halv kunskapspoäng
@@ -786,7 +788,7 @@ export function makeSim(S, hooks = {}) {
     if (S.level === 0 && summary.day <= 40) st8('skoldag_' + summary.day);   // en händelse per skoldag i första skolan (apprapporten p1)
     S.day++; S.termDay++;
     let report = null;
-    if (S.termDay > TERM_DAYS) report = endTerm();
+    if (S.termDay > sim.termDays()) report = endTerm();
     S.phase = 'night'; sim.night = 0;
     tickHappiness();
     sim.hooks.onDayEnd?.(summary, report);

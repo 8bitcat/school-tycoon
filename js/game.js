@@ -311,7 +311,7 @@ export function makeGame(G) {
   // dagens slut / terminens slut / stjärnor (från sim)
   sim.hooks.onDayEnd = (sum, report) => {
     // dagens summering visar också betygsbonusen som väntar och dagarna kvar (apprapporten 17 dec, m13)
-    const kvar = TERM_DAYS - S.termDay + 1;
+    const kvar = sim.termDays() - S.termDay + 1;
     const vantar = S.students.reduce((a, q) => { const g = sim.forecast(q) || gradeOf(q.know); return a + (ECON.gradeBonus[g] || 0); }, 0);
     const s1 = t('Dag {0}: +{1} kr skolpeng, -{2} kr löner', sum.day, fmt(sum.income), fmt(sum.salaries));
     toast(report || !S.students.length ? s1 : s1 + '\n' + (!vantar ? t('Betyg om {0} dagar: A ger 400 kr, B 200 kr', Math.max(1, kvar)) : kvar <= 1 ? t('Betyg i morgon: ca {0} kr i bonus', fmt(vantar)) : t('Betyg om {0} dagar: ca {1} kr i bonus', kvar, fmt(vantar))), report ? 3.5 : 4.8);
@@ -374,7 +374,7 @@ export function makeGame(G) {
     hudBtn(c, hx, 'fast', t('Fart'), () => { sim.speed = sim.speed >= 3 ? 1 : sim.speed + 1; sim.paused = false; }, { badge: sim.speed + 'x' }); hx -= HUD_STEP;
     // händelsen «Kunskapsön öppnar» (1.4): ön-knappen med prick när dagens gåva väntar
     if (eventActive()) { hudBtn(c, hx, 'island', t('Ön'), () => G.menus.show('event'), { dot: giftOpen() || G.missionReady?.() }); if (isNew('event')) nyBadge(c, hx - 8, 0); hx -= HUD_STEP; }
-    chip(c, calX, 3, 'calendar', `${t('T{0} D{1}', S.term, Math.min(S.termDay, TERM_DAYS))} ${hhmm(S.min)} ${perName}`, C.ink, Math.max(60, Math.min(120, hx + 20 - calX)));
+    chip(c, calX, 3, 'calendar', `${t('T{0} D{1}', S.term, Math.min(S.termDay, sim.termDays()))} ${hhmm(S.min)} ${perName}`, C.ink, Math.max(60, Math.min(120, hx + 20 - calX)));
     if (!st.T || sim.t - (st.Tt || 0) > 3) { st.T = totals(G); st.Tt = sim.t; }
     // ---- nästa mål (post-it): en knapp med stor text, 26 px hög (≈ 44 pt) ----
     if (!st.mode) {
@@ -965,7 +965,7 @@ export function makeGame(G) {
     const classes = [...w.rooms.values()].filter((q) => q.type === 'class');
     const sick = S.students.filter((s) => s.cond && s.cond.diag);
     const rows = [];
-    rows.push({ head: t('Termin {0}, dag {1} av {2}', S.term, Math.min(S.termDay, TERM_DAYS), TERM_DAYS) });
+    rows.push({ head: t('Termin {0}, dag {1} av {2}', S.term, Math.min(S.termDay, sim.termDays()), sim.termDays()) });
     rows.push({ head: t('Betygsprognos när terminen slutar') });
     rows.push({ tips: t('Betygen höjs av skickliga lärare, glada och friska elever, bokhyllor och jordglobar, och labbets forskning.') });   // apprapporten 17 dec (m16)
     for (const rm of classes) rows.push({ cls: rm });
