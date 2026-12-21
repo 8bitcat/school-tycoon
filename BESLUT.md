@@ -148,3 +148,4 @@
 - 2026-12-21 p105: Stjärnrutan efter skolans tredje stjärna får en blå knapp «Öppna Kunskapsön nu · $3.99» (eller Idrottsön) på en egen rad under «Stanna kvar»/«Till nästa skola», bara när ön är låst och inte köpt.
 - 2026-12-21 p106: Kampanjtexten och «Nyheter» för 1.2 på 15 språk (iCloud, veckoligan, grannens tomt, skolmat, elevråd, vintersportveckan). Kampanjtexten går live med 1.2. Granskningsanteckningen har ett nytt stycke 4b om iCloud.
 - 2026-12-21 1.2: Hemmabygge 5 (xtool) VALID, TestFlight IN_BETA_TESTING och Carl INSTALLED. Version 1.2 skapad med texter, granskning och bygge 5, Game Center på versionen och de 4 nya Idrottsö-prestationerna i samma inskick. Självuppdatering 1.6.13 har p102–p105.
+- 2026-12-21 1.2 inskickad till App Review (inskick 7ae8f331, AFTER_APPROVAL) med bygge 5, Game Center på versionen och de 4 nya prestationerna (idrott_dag, idrott_sim, idrott_guld, olympia_3). p101 väntar på PPO-testets utfall (för lite trafik sedan 15 dec).
