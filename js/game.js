@@ -421,7 +421,7 @@ export function makeGame(G) {
       let x = L0 + Math.floor((R0 - L0 - total) / 2);
       for (const [id, ic, label] of items) {
         const active = st.panel === id;
-        const dot = id === 'research' ? needsResearchDot() : id === 'staff' ? needsStaffDot() : id === 'goals' ? (prestAttHamta(st.T) > 0 || SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) || rektorAttHamta(S, rektorLage()) > 0) : false;
+        const dot = id === 'research' ? needsResearchDot() : id === 'staff' ? needsStaffDot() : id === 'goals' ? (isNew('tab_prest') || prestAttHamta(st.T) > 0 || SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) || rektorAttHamta(S, rektorLage()) > 0) : false;
         button(c, x, y, bw, bh, '', () => (st.panel === id ? closePanel() : openPanel(id, id === 'staff' ? firstRole() : null)), { color: active ? 'green' : 'yellow' });
         game.rects['bar:' + id] = [x, y, bw, bh];
         // blyertspennan: suddet till vänster (~6 px) och spetsen till höger (~6 px) – ikon och text på en rad mellan dem
@@ -430,7 +430,7 @@ export function makeGame(G) {
         icon(c, id === 'decor' ? 'heart' : ic, cx0, y + ((bh - 16) >> 1) + pr);
         if (showL) text(c, label, cx0 + 18, y + ((bh - 5) >> 1) + pr, { color: active ? C.white : C.ink, shadow: active ? '#00000055' : null });
         if (dot) { c.fillStyle = C.ink; c.fillRect(x + bw - 7, y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + bw - 6, y, 5, 5); }
-        else if ((id === 'goals' && (isNew('tab_prest') || isNew('tab_saml'))) || (id === 'build' && L.rooms.some((k) => ROOMS[k].isNew && isNew('rum_' + k)))) nyBadge(c, x + bw - 16, y - 5);
+        else if (id === 'build' && L.rooms.some((k) => ROOMS[k].isNew && isNew('rum_' + k))) nyBadge(c, x + bw - 16, y - 5);
         x += bw + 2;
       }
     }
@@ -985,21 +985,24 @@ export function makeGame(G) {
   }
   function panelGoals(c, r0) {
     // flikar: Mål · Prestationer · Samlingar (1.4)
-    const tabs = [[null, t('Mål'), 'trophy'], ['rektor', t('Uppdrag'), 'calendar'], ['prest', t('Prestationer'), 'medal'], ['saml', t('Samlingar'), 'album'], ['alumni', t('Alumner'), 'student']];
-    const tabW = Math.floor((r0.w + 8) / tabs.length) - 2;
+    // apprapporten 21 dec (u101): ikonen ovanför hela namnet, röd prick i stället för «NY»,
+    // Samlingar och Alumner visas först när de har något
+    const harSaml = Object.keys(meta.samlat || {}).length > 0 || Object.keys(meta.pets || {}).length > 0;
+    const harAlumni = alumniAntal() > 0 || S.stats.terms.length > 0;
+    const tabs = [[null, t('Mål'), 'trophy'], ['rektor', t('Uppdrag'), 'calendar'], ['prest', t('Prestationer'), 'medal'], ['saml', t('Samlingar'), 'album'], ['alumni', t('Alumner'), 'student']]
+      .filter(([id]) => (id !== 'saml' || harSaml || st.tab === 'saml') && (id !== 'alumni' || harAlumni || st.tab === 'alumni'));
+    const TH = 26, tabW = Math.floor((r0.w + 8) / tabs.length) - 2;
     if (!st.T || sim.t - st.Tt > 2) { st.T = totals(G); st.Tt = sim.t; }
     tabs.forEach(([id, label, ic], i) => {
       const x = r0.x - 4 + i * (tabW + 2), on = (st.tab || null) === id;
-      nine(c, on ? 'tab_on' : 'tab', x, r0.y, tabW, 16, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, on ? C.gold : C.paper2, C.ink));
-      icon(c, ic, x + 2, r0.y);
-      const ny = id && isNew('tab_' + id);
-      text(c, fit(label, tabW - (ny ? 42 : 22)), x + 19, r0.y + 5, { color: C.ink });
-      const dot = id === 'prest' ? prestAttHamta(st.T) > 0 : id === 'saml' ? SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) : id === 'rektor' ? rektorAttHamta(S, rektorLage()) > 0 : id === 'alumni' ? alumniAttHamta() : false;
-      if (dot) { c.fillStyle = C.ink; c.fillRect(x + tabW - 7, r0.y - 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + tabW - 6, r0.y, 5, 5); }
-      if (ny) nyBadge(c, x + tabW - (dot ? 28 : 20), r0.y + 4);
-      ui.hit(x, r0.y, tabW, 16, () => { st.tab = id; ui.resetScroll('goals'); if (id) seen('tab_' + id); });
+      nine(c, on ? 'tab_on' : 'tab', x, r0.y, tabW, TH, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, on ? C.gold : C.paper2, C.ink));
+      icon(c, ic, x + (tabW >> 1) - 8, r0.y + 1);
+      text(c, fit(label, tabW - 4), x + (tabW >> 1), r0.y + 17, { color: C.ink, align: 'center' });
+      const dot = (id && isNew('tab_' + id)) || (id === 'prest' ? prestAttHamta(st.T) > 0 : id === 'saml' ? SET_ORDER.some((k) => setComplete(k) && !meta.sets[k]) : id === 'rektor' ? rektorAttHamta(S, rektorLage()) > 0 : id === 'alumni' ? alumniAttHamta() : false);
+      if (dot) { c.fillStyle = C.ink; c.fillRect(x + tabW - 8, r0.y - 1, 8, 8); c.fillStyle = C.red; c.fillRect(x + tabW - 7, r0.y, 6, 6); }
+      ui.hit(x, r0.y, tabW, TH, () => { st.tab = id; ui.resetScroll('goals'); if (id) seen('tab_' + id); });
     });
-    const r = { x: r0.x, y: r0.y + 20, w: r0.w, h: r0.h - 20 };
+    const r = { x: r0.x, y: r0.y + TH + 4, w: r0.w, h: r0.h - TH - 4 };
     if (st.tab === 'prest') { panelPrest(c, r); return; }
     if (st.tab === 'rektor') { panelRektor(c, r); return; }
     if (st.tab === 'saml') { panelSaml(c, r); return; }
@@ -1053,6 +1056,13 @@ export function makeGame(G) {
     });
     text(c, lista.every((x) => x.tagen) ? t('Alla klara! Nya uppdrag i morgon.') : t('Uppdragen räknas i skolan du spelar.'), r.x, y + 4, { color: C.ink2 });
   }
+  function medalj(c, x, y, k, tagen) {
+    const ytt = ['#7a4a22', '#7d776e', '#a8781a'][k], fyll = ['#c98a4b', '#d8d2c6', '#ffd95c'][k], ljus = ['#e8b07a', '#fff8ec', '#fff0a8'][k];
+    if (tagen) { c.fillStyle = ['#d9493d', '#3b6fc2', '#3e8f4a'][k]; c.fillRect(x + 1, y, 2, 4); c.fillRect(x + 5, y, 2, 4); }
+    c.fillStyle = tagen ? ytt : '#b5aa98'; c.fillRect(x + 1, y + 4, 6, 6); c.fillRect(x, y + 5, 8, 4);
+    c.fillStyle = tagen ? fyll : '#ece4d4'; c.fillRect(x + 1, y + 5, 6, 4); c.fillRect(x + 2, y + 4, 4, 6);
+    if (tagen) { c.fillStyle = ljus; c.fillRect(x + 2, y + 5, 2, 2); }
+  }
   // ---- prestationerna (E5): 12 grupper × brons/silver/guld, belöning i kr ----
   function panelPrest(c, r) {
     const T = st.T, gc = gcState().available;
@@ -1061,7 +1071,8 @@ export function makeGame(G) {
       const p = PREST[i], l = prestLage(p, T);
       icon(c, p.icon, r.x, y + 3);
       text(c, t(p.name), r.x + 18, y + 2, { big: true, color: l.natt === 3 ? C.green : C.ink });
-      for (let k = 0; k < 3; k++) { c.fillStyle = C.ink; c.fillRect(r.x + 18 + tw(t(p.name), true) + 4 + k * 8, y + 2, 7, 7); c.fillStyle = k < l.natt ? ['#c98a4b', '#c4bdb0', '#ffd95c'][k] : C.paper2; c.fillRect(r.x + 19 + tw(t(p.name), true) + 4 + k * 8, y + 3, 5, 5); }
+      // medaljer i stället för grå rutor (apprapporten 21 dec, u101): band och rund medalj, nedtonad tills den är tagen
+      for (let k = 0; k < 3; k++) medalj(c, r.x + 18 + tw(t(p.name), true) + 5 + k * 10, y, k, k < l.natt);
       const goal = l.nasta ?? p.steg[2], show = p.fmt ? p.fmt(goal) : fmt(goal);
       text(c, fit(t(p.txt, show), r.w - 100), r.x + 18, y + 13, { color: C.ink2 });
       bar(c, r.x + 18, y + 21, Math.min(120, r.w - 110), Math.min(1, l.v / goal), l.natt === 3 ? C.green2 : C.gold, 3);
