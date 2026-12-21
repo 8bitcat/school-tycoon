@@ -97,12 +97,18 @@ export function prestHamta(id, T) {
   return PREST_KR[steg];
 }
 // Game Center: brons (steg 1) och guld (steg 3) per grupp, med delvis procent; topplistorna
-export function gcSync(T) {
+export function gcSync(T, G0 = null) {
   for (const p of PREST) {
     const v = p.v(T);
     gcAchieve(`schooltycoon.${p.id}_b`, Math.min(100, Math.floor(100 * v / p.steg[0])));
     gcAchieve(`schooltycoon.${p.id}_g`, Math.min(100, Math.floor(100 * v / p.steg[2])));
   }
+  // Idrottsön (apprapporten 21 dec, s106): fyra prestationer utan steg, meta.gcx sätts i game.js när det händer
+  const x = meta.gcx || {};
+  if (x.dag) gcAchieve('schooltycoon.idrott_dag', 100);
+  if (x.sim) gcAchieve('schooltycoon.idrott_sim', 100);
+  if (x.guld) gcAchieve('schooltycoon.idrott_guld', 100);
+  if (G0?.levelStars?.(8)?.filter(Boolean).length >= 3) gcAchieve('schooltycoon.olympia_3', 100);
   if (T.best > 0) gcScore('basta', T.best);
   if (T.a > 0) gcScore('atotalt', T.a);
   if (T.stars > 0) gcScore('stjarnor', T.stars);

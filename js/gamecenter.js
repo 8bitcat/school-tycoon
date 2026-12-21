@@ -20,6 +20,10 @@ export const GC = {
   },
   // prestationer: lägg till  nyckel: 'schooltycoon.<nyckel>'  här OCH i app/gamecenter.json (achievements)
   ach: {
+    idrott_dag: 'schooltycoon.idrott_dag',   // första idrottsdagen (s106)
+    idrott_sim: 'schooltycoon.idrott_sim',   // en simhall
+    idrott_guld: 'schooltycoon.idrott_guld', // idrottsdag med både gympasal och simhall
+    olympia_3: 'schooltycoon.olympia_3',     // tre stjärnor på Olympiaakademin
   },
 };
 // topplistor där senaste värdet gäller i kön (veckans summa nollas vid veckoskiftet), övriga: högsta värdet

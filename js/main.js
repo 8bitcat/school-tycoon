@@ -182,7 +182,7 @@ G.metaCheck = () => {
     const nya = checkPets(G, T);
     for (const id of nya) { G.toast(t('Nytt skoldjur: {0}!', t(PETS[id].name))); G.sim?.spawnPets(); G.st8('djur_' + id); }
     saveMeta();
-    gcSync(T);
+    gcSync(T, G);
     return T;
   } catch (e) { console.warn('meta', e); return null; }
 };

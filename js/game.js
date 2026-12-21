@@ -155,6 +155,7 @@ export function makeGame(G) {
     if (S.cash < g.chk.cost) { play('fel'); pengarSaknas(g.chk.cost); return; }
     const r = buildRoom(w, g.type, g.x, g.y, g.w, g.h, g.side);
     if (!r) { play('fel'); return; }
+    if (g.type === 'pool' && !S.fritt) { meta.gcx ||= {}; meta.gcx.sim = 1; saveMeta(); }   // Game Center (s106)
     S.cash -= g.chk.cost;
     sim.float(g.x + g.w / 2 - 0.5, g.y + 1, '-' + fmt(g.chk.cost), '#d9493d', true);
     (sim.bygg ||= []).push({ x: g.x, y: g.y, w: g.w, h: g.h, t0: performance.now() });   // byggställning och damm i 1 s (apprapporten a8)
@@ -318,6 +319,7 @@ export function makeGame(G) {
     play('coin');
     if (report && !S.fritt && report.alumner?.length) { report.nyaAlum = nyaAlumner(report.alumner, S.level); S.rep = Math.min(100, S.rep + report.nyaAlum.length); if (report.nyaAlum.length) G.st8('alumn_' + alumniAntal()); }
     if (report) { st.report = report; st.panel = null; st.mode = null; if (report.elever?.length) { report.cer = true; play('fanfare'); } else play('report'); if (!meta.forstaBetyg) { meta.forstaBetyg = Date.now(); saveMeta(); } if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
+    if (sum.idrott?.har && !S.fritt) { meta.gcx ||= {}; meta.gcx.dag = 1; if (sum.idrott.har >= 2) meta.gcx.guld = 1; saveMeta(); G.metaCheck?.(); }   // Game Center (s106)
     if (sum.idrott) { st.idrott = sum.idrott; if (!report) { st.panel = null; st.mode = null; } play('fanfare'); }   // idrottsdagens prispall (s9)
     G.dayDone?.({ profit: sum.income - sum.salaries });
     G.persist();
