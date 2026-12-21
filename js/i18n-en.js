@@ -1069,4 +1069,8 @@ export const EN = {
   "I morgon: {0} kr": "Tomorrow: {0} kr",
   "I morgon: en överraskning": "Tomorrow: a surprise",
   "Syns för alla": "Visible to everyone",
+  "I morgon väntar {0}": "Tomorrow: {0} waiting",
+  "en överraskning": "a surprise",
+  "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Want a reminder when it's ready and when students need help? At most once a day.",
+  "Ja, påminn mig": "Yes, remind me",
 };

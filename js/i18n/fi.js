@@ -1102,5 +1102,9 @@ export default {
     "I morgon: {0} kr": "Huomenna: {0} kr",
     "I morgon: en överraskning": "Huomenna: yllätys",
     "Syns för alla": "Näkyy kaikille",
+    "I morgon väntar {0}": "Huomenna odottaa {0}",
+    "en överraskning": "yllätys",
+    "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Haluatko muistutuksen, kun se on valmis ja kun oppilaat tarvitsevat apua? Enintään kerran päivässä.",
+    "Ja, påminn mig": "Kyllä, muistuta",
   },
 };

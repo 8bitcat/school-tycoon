@@ -3,7 +3,7 @@
 //   om sviten (dagar i rad) på kvällen, «terminen är snart slut» och en sista efter 3 dagar.
 // - Pushkoden skickas till schooltycoon.8bitcat.io (server/), som skickar en «eleverna saknar dig»-push till den som
 //   inte öppnat spelet på 6 dagar (högst var 4:e dag, aldrig 21–08 i telefonens tid, inget efter 3 veckor).
-// Regler (som Santa Surfer): högst 2 lokala per dag, inga 21–08, lov frågas efter första dagen med vinst (inte vid
+// Regler (som Santa Surfer): högst 2 lokala per dag, inga 21–08, lov frågas efter första stjärnan (inte vid
 // start), efter 14 dagar utan appen kommer inget mer lokalt.
 // Läget sparas för sig (schooltycoon.notis), så att «Börja om» inte frågar om lov igen.
 import { t, LANG } from './i18n.js';
@@ -98,9 +98,10 @@ export function startNotify(G) {
   G.dayDone = (row) => {
     const k = dayKey();
     if (!N.days.includes(k)) { N.days.push(k); if (N.days.length > 60) N.days.splice(0, N.days.length - 60); persistN(); }
-    // först skolans egen ruta (varför), sedan Apples ruta (askOnce) om spelaren säger ja
-    if (row?.profit > 0 && !N.asked && LN()) G.notisAsk = true;
   };
+  // frågan om notiser kommer direkt efter första stjärnan (apprapporten 21 dec, m102): först skolans egen ruta
+  // (varför, med morgondagens belöning), sedan Apples ruta (askOnce) om spelaren säger ja
+  G.notisEfterStjarna = () => { if (!N.asked && LN()) G.notisAsk = true; };
   // när man blir kompisar: be om lov för push (så att man får veta när en kompis går om en), annars skicka koden
   G.pushTill = () => { if (!N.asked) askOnce(); else if (N.on !== false) registerPush(); };
   if (N.token) G.V?.token(N.token);

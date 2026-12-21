@@ -275,10 +275,19 @@ export function makeMenus(G) {
     ui.unclip(c);
   }
   function drawNotis(c) {
-    const r = panel(260, 120, t('Påminnelser?'), false);
-    para(c, t('Vill du att skolan påminner dig när eleverna behöver hjälp och när dagens belöning väntar? Högst en gång om dagen.'), r.x, r.y + 2, r.w, { big: false, color: C.ink });
-    button(c, r.x, r.y + r.h - 22, (r.w >> 1) - 2, 20, t('Ja tack'), () => { M.hide(); askOnce(); }, { color: 'green', icon: 'bell' });
-    button(c, r.x + (r.w >> 1) + 2, r.y + r.h - 22, (r.w >> 1) - 2, 20, t('Inte nu'), () => { M.hide(); declineAsk(); }, { color: 'red' });
+    // frågan kommer efter första stjärnan och lovar något konkret; «Inte nu» är en grå länk (apprapporten 21 dec, m102)
+    const r = panel(260, 96, t('Påminnelser?'), false);
+    const now = Date.now(), ready = giftReady(now), pv = preview(now);
+    const morgon = CARDS[ready ? (pv.ix + 1) % 7 : gv.ix % 7];
+    const vad = morgon.kind === 'mystery' ? t('en överraskning') : t('{0} kr', fmt(morgon.kr));
+    text(c, fit(t('I morgon väntar {0}', vad), r.w), r.x, r.y + 4, { big: true, color: C.ink });
+    para(c, t('Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.'), r.x, r.y + 20, r.w, { big: false, color: C.ink2 });
+    const bw = r.w - 74;
+    button(c, r.x, r.y + r.h - 24, bw, 22, t('Ja, påminn mig'), () => { M.hide(); askOnce(); }, { color: 'green', icon: 'bell' });
+    const nx = r.x + bw + 4, nw = r.w - bw - 4, ny = r.y + r.h - 24;
+    text(c, t('Inte nu'), nx + (nw >> 1), ny + 8, { align: 'center', color: C.grey });
+    c.fillStyle = C.grey; c.fillRect(nx + (nw >> 1) - (tw(t('Inte nu')) >> 1), ny + 15, tw(t('Inte nu')), 1);
+    ui.hit(nx, ny, nw, 22, () => { M.hide(); declineAsk(); });
   }
   function drawReward(c) {
     const d = M.data || {}, W = ui.W, H = ui.H;

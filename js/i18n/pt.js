@@ -1102,5 +1102,9 @@ export default {
     "I morgon: {0} kr": "Amanhã: {0} kr",
     "I morgon: en överraskning": "Amanhã: uma surpresa",
     "Syns för alla": "Visível para todos",
+    "I morgon väntar {0}": "Amanhã espera-te: {0}",
+    "en överraskning": "uma surpresa",
+    "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Queres um lembrete quando estiver pronta e quando os alunos precisarem de ajuda? No máximo uma vez por dia.",
+    "Ja, påminn mig": "Sim, lembra-me",
   },
 };

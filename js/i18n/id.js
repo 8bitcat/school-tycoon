@@ -1102,5 +1102,9 @@ export default {
     "I morgon: {0} kr": "Besok: {0} kr",
     "I morgon: en överraskning": "Besok: kejutan",
     "Syns för alla": "Terlihat oleh semua",
+    "I morgon väntar {0}": "Besok menunggu: {0}",
+    "en överraskning": "sebuah kejutan",
+    "Vill du få en påminnelse när den är klar och när eleverna behöver hjälp? Högst en gång om dagen.": "Mau pengingat saat sudah siap dan saat murid butuh bantuan? Paling banyak sekali sehari.",
+    "Ja, påminn mig": "Ya, ingatkan aku",
   },
 };

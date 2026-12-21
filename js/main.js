@@ -141,6 +141,7 @@ const G = {
   happy(why) { if (G.sim) happyMoment(why, prog.days.length); },
   onStar(i) {
     G.st8(i === 0 ? 'forsta_vinst' : 'stjarna');
+    G.notisEfterStjarna?.();
     setTimeout(() => { G.metaCheck(); G.offerCheck(); }, 400);
     if (i === 0 && LEVELS[G.sim.S.level + 1]) play('fanfare');
     G.happy('stjarna');
