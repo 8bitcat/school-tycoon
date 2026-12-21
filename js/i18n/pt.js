@@ -1101,5 +1101,6 @@ export default {
     "Dag {0} av 7": "Dia {0} de 7",
     "I morgon: {0} kr": "Amanhã: {0} kr",
     "I morgon: en överraskning": "Amanhã: uma surpresa",
+    "Syns för alla": "Visível para todos",
   },
 };

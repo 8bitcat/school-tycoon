@@ -1068,4 +1068,5 @@ export const EN = {
   "Dag {0} av 7": "Day {0} of 7",
   "I morgon: {0} kr": "Tomorrow: {0} kr",
   "I morgon: en överraskning": "Tomorrow: a surprise",
+  "Syns för alla": "Visible to everyone",
 };

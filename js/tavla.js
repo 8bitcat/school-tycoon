@@ -101,11 +101,13 @@ export function makeTavla(G) {
       button(c, r.x, fy, fw, 16, t('Kompisar'), () => { T.flik = 'van'; ui.resetScroll('m:tavla'); }, { color: T.flik === 'van' ? 'green' : 'yellow', big: false, icon: 'friends' });
       button(c, r.x + fw + 3, fy, fw, 16, t('Veckoligan'), () => { T.flik = 'liga'; ui.resetScroll('m:tavla'); G.st8('liga_flik'); }, { color: T.flik === 'liga' ? 'green' : 'yellow', big: false, icon: 'calendar' });
       button(c, r.x + 2 * (fw + 3), fy, fw, 16, t('Hela världen'), () => { T.flik = 'varld'; ui.resetScroll('m:tavla'); }, { color: T.flik === 'varld' ? 'green' : 'yellow', big: false, icon: 'trophy' });
-      const plats = V.rad?.jag?.plats, rw = r.w - 3 * fw - 14;
-      if (T.flik === 'liga') { text(c, fit(t('Nollas om {0}', kvar()), rw), r.x + r.w, fy + 1, { align: 'right', color: C.ink2 }); text(c, fit(t('Pokaler: {0}', meta.pokaler || 0), rw), r.x + r.w, fy + 9, { align: 'right', color: C.ink2 }); }
-      else text(c, fit(plats ? t('Din plats i världen: {0}', plats) : t('Minst {0} elever för världslistan', 10), rw), r.x + r.w, fy + 5, { align: 'right', color: C.ink2 });
+      // förklaringen på en egen rad under flikarna (apprapporten 21 dec, u106)
+      const plats = V.rad?.jag?.plats;
+      const forkl = T.flik === 'liga' ? t('Nollas om {0}', kvar()) + ' · ' + t('Pokaler: {0}', meta.pokaler || 0)
+        : plats ? t('Din plats i världen: {0}', plats) : t('Minst {0} elever för världslistan', 10);
+      text(c, fit(forkl, r.w), r.x, fy + 19, { color: C.ink2 });
       // listan
-      const ly = fy + 20, lh = r.y + r.h - ly - 10, h = 24;
+      const ly = fy + 29, lh = r.y + r.h - ly - 27, h = 24;
       const fragor = T.flik === 'van' ? V.state.fragor : [];
       const lista = T.flik === 'van' ? vanner() : T.flik === 'liga' ? liga() : (V.rad?.topp || []);
       const n = fragor.length + lista.length + (T.flik !== 'varld' ? 1 : 0);
@@ -138,14 +140,12 @@ export function makeTavla(G) {
         text(c, V.state.vanner.length ? t('Fler kompisar? Dela din kod!') : t('Ge din kod till en kompis, eller tryck "Bli vän" i Hela världen.'), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });
       } else if (!lista.length) text(c, t('Ingen skola i listan än.'), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });
       ui.unclip(c);
-      // nederst: syns för alla / bara vänner, och kontakten (Apple 1.2)
-      const by = r.y + r.h - 7;
-      ui.hit(r.x, by - 2, 140, 9, () => V.dold(!V.state.dold).then((j) => { if (!j.ok) say(felText(j.fel)); }));
-      text(c, V.state.dold ? t('Syns bara för kompisar') : t('✓ Syns för alla'), r.x, by, { color: C.ink2 });
-      // kontakten (Apple 1.2): typsnittet saknar @, så det blir en länk som öppnar ett mejl till hello@8bitcat.io
-      const kw = text(c, t('Kontakta oss'), r.x + r.w, by, { align: 'right', color: C.blue });
-      ui.hit(r.x + r.w - kw - 4, by - 3, kw + 8, 11, () => { try { window.open('mailto:hello@8bitcat.io?subject=School%20Tycoon', '_blank'); } catch { /* ok */ } });
-      if (V.state.blockerade.length) { ui.hit(r.x + 150, by - 2, 90, 9, () => { T.meny = { lista: true }; }); text(c, t('Blockerade ({0})', V.state.blockerade.length), r.x + 150, by, { color: C.ink2 }); }
+      // nederst: syns för alla / bara vänner, blockerade och kontakten (Apple 1.2) som knappar på 33 punkter (u106)
+      const by = r.y + r.h - 22, bh = 22;
+      button(c, r.x, by, 132, bh, V.state.dold ? t('Syns bara för kompisar') : t('Syns för alla'), () => V.dold(!V.state.dold).then((j) => { if (!j.ok) say(felText(j.fel)); }), { color: 'yellow', big: false, icon: V.state.dold ? 'friends' : 'check' });
+      if (V.state.blockerade.length) button(c, r.x + 136, by, 96, bh, t('Blockerade ({0})', V.state.blockerade.length), () => { T.meny = { lista: true }; }, { color: 'yellow', big: false });
+      // kontakten: typsnittet saknar @, så knappen öppnar ett mejl till hello@8bitcat.io
+      button(c, r.x + r.w - 96, by, 96, bh, t('Kontakta oss'), () => { try { window.open('mailto:hello@8bitcat.io?subject=School%20Tycoon', '_blank'); } catch { /* ok */ } }, { color: 'blue', big: false });
       if (T.meny) drawMeny(c);
     }
     if (T.msgT > 0 && T.msg) {
