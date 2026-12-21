@@ -352,12 +352,37 @@ export function makeGame(G) {
     layers.ui((c) => { drawHud(c); G.guide?.draw(c, game, dt); });
   };
 
+  // mynten flyger till kassan när man trycker Hämta, och kassan räknas upp när de landar (apprapporten 21 dec, a105)
+  const flyg = { mynt: [], kvar: 0 };
+  G.myntTill = (x, y, kr) => {
+    if (!(kr > 0)) return;
+    const n = Math.min(12, 5 + Math.floor(kr / 600)), now = performance.now() / 1000;
+    for (let i = 0; i < n; i++) flyg.mynt.push({ x0: x + ((i * 7) % 11) - 5, y0: y + ((i * 5) % 7) - 3, t0: now + i * 0.06, dur: 0.6 + (i % 3) * 0.06, kr: kr / n, sist: i === n - 1 });
+    flyg.kvar += kr;
+  };
+  game.drawMynt = (c) => {
+    if (!flyg.mynt.length) return;
+    const now = performance.now() / 1000, tx = ui.safeL + 3 + 10, ty = 3 + 9;
+    flyg.mynt = flyg.mynt.filter((m) => {
+      const k = (now - m.t0) / m.dur;
+      if (k < 0) return true;
+      if (k >= 1) { flyg.kvar = Math.max(0, flyg.kvar - m.kr); if (m.sist) { flyg.kvar = Math.max(0, Math.round(flyg.kvar)); play('coin'); } else if (Math.random() < 0.4) play('tap'); return false; }
+      const e = k * k * (3 - 2 * k), cx = (m.x0 + tx) / 2 + 30, cy = Math.min(m.y0, ty) - 30;
+      const x = Math.round((1 - e) * (1 - e) * m.x0 + 2 * (1 - e) * e * cx + e * e * tx), y = Math.round((1 - e) * (1 - e) * m.y0 + 2 * (1 - e) * e * cy + e * e * ty);
+      const bw = [8, 6, 2, 6][Math.floor((now * 14 + m.x0) % 4)];   // myntet snurrar
+      c.fillStyle = '#2a1c1e'; c.fillRect(x - (bw >> 1) - 1, y - 4, bw + 2, 8); c.fillRect(x - (bw >> 1), y - 5, bw, 10);
+      c.fillStyle = '#ffd95c'; c.fillRect(x - (bw >> 1), y - 4, bw, 8);
+      c.fillStyle = '#fff8ec'; if (bw > 2) c.fillRect(x - (bw >> 1), y - 3, 1, 4);
+      c.fillStyle = '#c98a2e'; if (bw > 2) c.fillRect(x + (bw >> 1) - 1, y - 2, 1, 5);
+      return true;
+    });
+  };
   function drawHud(c) {
     const W = ui.W, H = ui.H, L0 = ui.safeL + 3, R0 = W - ui.safeR - 3;
     game.rects = {};   // var guidens knappar ligger i den här bildrutan (js/guide.js)
     // ---- översta raden ----
     // kassan: hela rutan är en knapp med «+» som öppnar butiken på kassapåsarna (apprapporten 17 dec, u1)
-    const cs = fmt(S.cash) + ' kr', cw0 = tw(cs) + 24 + 12;
+    const cs = fmt(Math.round(S.cash - flyg.kvar)) + ' kr', cw0 = tw(cs) + 24 + 12;
     chip(c, L0, 3, 'coin', cs, S.cash < 0 ? C.red : C.ink, cw0);
     { const px = L0 + cw0 - 13, pr = isDown(L0, 0, cw0, HUD_TOP) ? 1 : 0; c.fillStyle = C.ink; c.fillRect(px - 1, 5 + pr, 12, 14); c.fillStyle = C.green2; c.fillRect(px, 6 + pr, 10, 12); c.fillStyle = C.white; c.fillRect(px + 4, 8 + pr, 2, 8); c.fillRect(px + 1, 11 + pr, 8, 2); }
     ui.hit(L0, 0, cw0, HUD_TOP, () => G.openShop('kassa1', 'kassa'));
@@ -1064,8 +1089,8 @@ export function makeGame(G) {
       if (x.klar && !x.tagen) {
         button(c, r.x + r.w - 82, y + 2, 80, 20, t('Hämta {0} kr', fmt(x.kr)), () => {
           const kr = hamtaRektor(i, S); if (!kr) return;
-          S.cash += kr; play('coin'); G.persist(); G.happy('uppdrag');
-          G.menus.show('reward', { title: t('Rektorns uppdrag'), lines: [t(x.u.txt, fmt(x.n)), t('+{0} kr', fmt(kr))], icon: 'calendar' });
+          S.cash += kr; play('coin'); G.persist(); G.happy('uppdrag'); G.myntTill(r.x + r.w - 42, y + 12, kr);
+          setTimeout(() => G.menus.show('reward', { title: t('Rektorns uppdrag'), lines: [t(x.u.txt, fmt(x.n)), t('+{0} kr', fmt(kr))], icon: 'calendar' }), 900);
           try { window.stats8?.h('rektor_' + x.u.id); if (lista.filter((q) => q.tagen).length === 2) window.stats8?.h('rektor_alla'); } catch { /* ingen statistik */ }
         }, { color: 'green', big: false, sound: false });
         if (!game.rects['rektor:' + i]) game.rects['rektor:' + i] = [r.x + r.w - 82, y + 2, 80, 20];
@@ -1097,8 +1122,9 @@ export function makeGame(G) {
       if (l.natt > l.hamtat) {
         button(c, r.x + r.w - 76, y + 3, 74, 19, t('Hämta {0} kr', fmt([400, 1500, 5000][l.hamtat])), () => {
           const kr = prestHamta(p.id, T); if (!kr) return;
-          S.cash += kr; play('coin'); G.persist(); G.happy('prestation');
-          G.menus.show('reward', { title: t('Prestation: {0}', t(p.name)), lines: [t(STEG[l.hamtat] === 'brons' ? 'Brons' : STEG[l.hamtat] === 'silver' ? 'Silver' : 'Guld'), t('+{0} kr', fmt(kr))], icon: 'medal' });
+          S.cash += kr; play('coin'); G.persist(); G.happy('prestation'); G.myntTill(r.x + r.w - 39, y + 12, kr);
+          const lh = l.hamtat;
+          setTimeout(() => G.menus.show('reward', { title: t('Prestation: {0}', t(p.name)), lines: [t(STEG[lh] === 'brons' ? 'Brons' : STEG[lh] === 'silver' ? 'Silver' : 'Guld'), t('+{0} kr', fmt(kr))], icon: 'medal' }), 900);
           try { window.stats8?.h('prestation_' + p.id + '_' + (l.hamtat + 1)); } catch { /* ingen statistik */ }
         }, { color: 'green', big: false, sound: false });
       } else text(c, l.natt === 3 ? t('Klar!') : `${fmt(Math.min(l.v, goal))}/${p.fmt ? p.fmt(goal) : fmt(goal)}`, r.x + r.w - 4, y + 9, { align: 'right', color: l.natt === 3 ? C.green : C.ink2 });
@@ -1131,8 +1157,8 @@ export function makeGame(G) {
     const by = r.y - 2;
     if (meta.alumniKlar) text(c, t('Belöning hämtad: {0} kr', fmt(ALUMNI_KR)), r.x + r.w, by + 4, { color: C.green, align: 'right' });
     else if (alumniAttHamta()) button(c, r.x + r.w - 130, by, 130, 15, t('Hämta: {0} kr', fmt(ALUMNI_KR)), () => {
-      meta.alumniKlar = true; saveMeta(); S.cash += ALUMNI_KR; S.rep = Math.min(100, S.rep + 3); play('star'); G.persist(); G.happy?.('alumni');
-      G.menus.show('reward', { title: t('Alumniväggen är komplett!'), lines: [t('+{0} kr', fmt(ALUMNI_KR))], icon: 'student' });
+      meta.alumniKlar = true; saveMeta(); S.cash += ALUMNI_KR; S.rep = Math.min(100, S.rep + 3); play('star'); G.persist(); G.happy?.('alumni'); G.myntTill(r.x + r.w - 65, by + 7, ALUMNI_KR);
+      setTimeout(() => G.menus.show('reward', { title: t('Alumniväggen är komplett!'), lines: [t('+{0} kr', fmt(ALUMNI_KR))], icon: 'student' }), 900);
       G.st8('alumni_klar');
     }, { color: 'green', big: false, sound: false });
     else text(c, t('Alla {0}: {1} kr', YRKEN.length, fmt(ALUMNI_KR)), r.x + r.w, by + 4, { color: C.ink2, align: 'right' });
@@ -1160,8 +1186,8 @@ export function makeGame(G) {
       const rx = r.x + 2 + list0.length * 24 + 4;
       if (claimed) text(c, fit(t('Belöning hämtad: {0}', t(DECOR[S0.statue].name)), r.x + r.w - rx), rx, y + 22, { color: C.green });
       else if (done) button(c, rx, y + 17, Math.min(150, r.x + r.w - rx), 20, t('Hämta: {0}', reward), () => {
-        meta.sets[id] = true; saveMeta(); S.cash += S0.kr; S.rep = Math.min(100, S.rep + 2); play('star'); G.persist(); G.happy('samling');
-        G.menus.show('reward', { title: t('{0} är komplett!', t(S0.name)), lines: [t('+{0} kr', fmt(S0.kr)), t('{0} finns nu gratis i Inred', t(DECOR[S0.statue].name))], icon: 'album' });
+        meta.sets[id] = true; saveMeta(); S.cash += S0.kr; S.rep = Math.min(100, S.rep + 2); play('star'); G.persist(); G.happy('samling'); G.myntTill(rx + 40, y + 27, S0.kr);
+        setTimeout(() => G.menus.show('reward', { title: t('{0} är komplett!', t(S0.name)), lines: [t('+{0} kr', fmt(S0.kr)), t('{0} finns nu gratis i Inred', t(DECOR[S0.statue].name))], icon: 'album' }), 900);
         try { window.stats8?.h('samling_' + id); } catch { /* ingen statistik */ }
         G.metaCheck?.(); st.T = null;
       }, { color: 'green', big: false, sound: false });
@@ -1373,7 +1399,7 @@ export function makeGame(G) {
     icon(c, 'coin', (W >> 1) - 8 - (tw('+' + fmt(b.kr) + ' kr', true) >> 1) - 10, py + 25);
     text(c, '+' + fmt(b.kr) + ' kr', (W >> 1) + 6, py + 29, { big: true, align: 'center', color: C.gold });
     text(c, t('Skolan har tjänat pengar i {0} h', b.h), W >> 1, py + 46, { align: 'center', color: C.chalk });
-    button(c, (W >> 1) - 50, py + ph - 30, 100, 24, t('Hämta'), () => { S.cash += b.kr; st.borta = null; play('coin'); G.persist(); try { window.stats8?.h('borta_hamtad'); } catch { /* ingen statistik */ } }, { color: 'green', icon: 'coin' });
+    button(c, (W >> 1) - 50, py + ph - 30, 100, 24, t('Hämta'), () => { S.cash += b.kr; st.borta = null; play('coin'); G.persist(); G.myntTill(W >> 1, py + ph - 18, b.kr); try { window.stats8?.h('borta_hamtad'); } catch { /* ingen statistik */ } }, { color: 'green', icon: 'coin' });
   }
   // idrottsdagens prispall (s9): guld, silver och brons, belöningen om skolan har gympasal eller simhall
   function drawIdrott(c) {

@@ -303,6 +303,7 @@ function frame(now) {
   G.scene?.draw(ctx, dt, layers);
   layers.ui((c) => {
     G.menus.draw(c);
+    if (G.sceneName === 'game') G.game?.drawMynt?.(c);   // mynten som flyger till kassan ritas överst (a105)
     if (G.flash) {
       G.flash.life -= dt;
       if (G.flash.life <= 0) G.flash = null;
