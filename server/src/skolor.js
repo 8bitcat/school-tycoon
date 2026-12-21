@@ -31,6 +31,24 @@ TEXTER.sv.forbi = '{namn} gick om dig i betyg i {spel}! 📚';
 TEXTER.en.forbi = '{namn} just beat your grades in {spel}! 📚';
 
 export const MIN_ELEVER = 10, TOPP_MAX = 200, TOPP_VISA = 50;
+// VÄRLDSLIGAN (apprapporten 21 dec, s101): varje vecka hamnar spelaren i en grupp med tio rektorer från hela världen, i
+//   den ordning de öppnar spelet den veckan. Platserna som inte fylls av spelare får datorrektorer (bot: true), vars bästa
+//   termin växer under veckan och är densamma för alla som tittar (räknas fram ur veckan, gruppen och platsen).
+//   Lagringen: 'lg:<w>' = [[kod, …], …] (grupperna), s:<kod>.lg = { w, g } (den här veckans grupp) och .lgf (förra veckans).
+//   liga.grupp = [{ kod?, namn, skola, jag?, van?, bot? }] (tio, osorterade), liga.forra = { w, plats, av } i förra veckans grupp.
+export const LIGA_N = 10;
+const BOTNAMN = ['Aiko', 'Lucas', 'Fatima', 'Mateo', 'Ingrid', 'Kenji', 'Amara', 'Noah', 'Priya', 'Oskar', 'Leila', 'Diego', 'Hana', 'Elias', 'Zara', 'Tomás', 'Sofia', 'Emeka', 'Mila', 'Arjun', 'Yuki', 'Nora', 'Kofi', 'Lena'];
+const BOTEFTER = 'ABDEFGHKLMNPRSTVW';
+const slump = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; }; };
+// datorrektorn på plats i i grupp g vecka w, när andelen f (0–1) av veckan har gått
+export function ligaBot(w, g, i, f) {
+  const r = slump(w + ':' + g + ':' + i);
+  const namn = BOTNAMN[Math.floor(r() * BOTNAMN.length)] + ' ' + BOTEFTER[Math.floor(r() * BOTEFTER.length)] + '.';
+  const start = 0.04 + r() * 0.55, mal = 110 + Math.floor(r() * 74), e = 12 + Math.floor(r() * 26), sk = Math.floor(r() * 5);
+  if (f < start) return { namn, skola: null, bot: true };
+  const k = Math.min(1, (f - start) / (1 - start));
+  return { namn, skola: { s: sk, b: Math.round(mal * (0.86 + 0.14 * k)), e, t: 1 + Math.floor(k * 5) }, bot: true };
+}
 export const FORBI_MS = 12 * 3600e3;
 const svar = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS } });
 const heltal = (x, min, max) => { const n = Math.floor(Number(x)); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : null; };
@@ -106,6 +124,17 @@ export class SkolLogik extends DemoLogik {
       const vs = rentSkola(d.vecka);
       if (vs && battre(vs, r.vk?.sk)) { r.vk = { w: v, sk: vs }; vAndrad = true; }
     }
+    // världsligan: en grupp för veckan (den första som har plats), förra veckans grupp sparas
+    if (r.lg?.w !== v) {
+      r.lgf = r.lg?.w === vForra ? r.lg : r.lgf?.w === vForra ? r.lgf : null;
+      const grupper = (await this.lager.get('lg:' + v)) || [];
+      let g = grupper.length - 1;
+      if (g < 0 || grupper[g].length >= LIGA_N) { grupper.push([]); g++; }
+      grupper[g].push(jag.kod);
+      await this.lager.put('lg:' + v, grupper);
+      if (!grupper.length || g === 0) await this.lager.delete('lg:' + veckaId(nu - 21 * 864e5));
+      r.lg = { w: v, g }; vAndrad = true;
+    }
     if (vAndrad) await this.lager.put('s:' + jag.kod, r);
     const res = await super.lage(jag, d);                                  // sparar namn och språk, svarar med vännerna
     if (res.status !== 200) return res;
@@ -117,14 +146,32 @@ export class SkolLogik extends DemoLogik {
     for (const x of j.vanner || []) x.skola = sk.get(x.kod) ?? null;
     const vr = new Map(vp.map((x) => [x.kod, x.r]));
     for (const x of j.vanner || []) x.vecka = vr.has(x.kod) ? vkFor(vr.get(x.kod), v) : null;
-    // förra veckans plats bland mig och kompisarna (vinnaren får pokalen i spelet)
+    // världsligan: den här veckans grupp med datorrektorer på de tomma platserna
+    const sparr0 = new Set(r.b), mina0 = new Set(r.v), start = veckaSlut(nu) - 7 * 864e5, f = Math.max(0, Math.min(1, (nu - start) / (7 * 864e5)));
+    const gruppen = async (w, g, f0, vecka) => {
+      const koder = ((await this.lager.get('lg:' + w)) || [])[g] || [jag.kod];
+      const poster = await this.lager.get(koder.map((k) => 's:' + k));
+      const ut = [];
+      for (const k of koder) {
+        const p = poster.get('s:' + k); if (!p) continue;
+        if (k !== jag.kod && (sparr0.has(k) || (p.b || []).includes(jag.kod))) continue;
+        ut.push({ kod: k, namn: p.n, skola: k === jag.kod ? vkFor(r, vecka) : vkFor(p, vecka), jag: k === jag.kod || undefined, van: mina0.has(k) || undefined });
+      }
+      for (let i = koder.length; ut.length < LIGA_N; i++) ut.push(ligaBot(w, g, i, f0));
+      return ut;
+    };
+    const grupp = await gruppen(v, r.lg.g, f, v);
+    // förra veckans plats i förra veckans grupp (vinnaren får pokalen i spelet)
     const minF = vkFor(r, vForra);
     let forra = null;
-    if (minF) {
+    if (minF && r.lgf) {
+      const alla = (await gruppen(vForra, r.lgf.g, 1, vForra)).filter((x) => !x.jag).map((x) => x.skola).filter(Boolean);
+      forra = { w: vForra, plats: 1 + alla.filter((x) => battre(x, minF)).length, av: alla.length + 1 };
+    } else if (minF) {
       const alla = [minF, ...vp.map((x) => vkFor(x.r, vForra)).filter(Boolean)];
       forra = { w: vForra, plats: 1 + alla.filter((x) => x !== minF && battre(x, minF)).length, av: alla.length };
     }
-    j.liga = { w: v, slut: veckaSlut(nu) - nu, jag: vkFor(r, v), forra };
+    j.liga = { w: v, slut: veckaSlut(nu) - nu, jag: vkFor(r, v), forra, grupp };
     // världslistan, sedd av mig
     const mina = new Set(r.v), sparr = new Set(r.b);
     const lista = ((await this.lager.get('topp')) || []).filter((x) => x.k === jag.kod || (!sparr.has(x.k) && (!x.d || mina.has(x.k))));

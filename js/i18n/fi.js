@@ -1115,5 +1115,8 @@ export default {
     "Titta, en vimpel!": "Katso, viiri!",
     "Vi såg allt!": "Näimme kaiken!",
     "Jag vill åka igen!": "Haluan mennä uudestaan!",
+    "Datorrektor": "Tietokonerehtori",
+    "Tio rektorer från hela världen. Vinnaren får en pokal och 2 000 kr!": "Kymmenen rehtoria ympäri maailmaa. Voittaja saa pokaalin ja 2 000 kr!",
+    "Du vann veckoligan! En pokal och 2 000 kr": "Voitit viikkoliigan! Pokaali ja 2 000 kr",
   },
 };

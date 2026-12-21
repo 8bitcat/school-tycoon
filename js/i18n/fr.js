@@ -1115,5 +1115,8 @@ export default {
     "Titta, en vimpel!": "Regarde, un fanion!",
     "Vi såg allt!": "On a tout vu!",
     "Jag vill åka igen!": "Je veux y retourner!",
+    "Datorrektor": "Directeur ordinateur",
+    "Tio rektorer från hela världen. Vinnaren får en pokal och 2 000 kr!": "Dix directeurs du monde entier. Le gagnant reçoit une coupe et 2 000 kr !",
+    "Du vann veckoligan! En pokal och 2 000 kr": "Tu as gagné la ligue de la semaine ! Une coupe et 2 000 kr",
   },
 };

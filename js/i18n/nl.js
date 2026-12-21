@@ -1115,5 +1115,8 @@ export default {
     "Titta, en vimpel!": "Kijk, een vaantje!",
     "Vi såg allt!": "We hebben alles gezien!",
     "Jag vill åka igen!": "Ik wil nog een keer!",
+    "Datorrektor": "Computerdirecteur",
+    "Tio rektorer från hela världen. Vinnaren får en pokal och 2 000 kr!": "Tien directeuren van over de hele wereld. De winnaar krijgt een beker en 2.000 kr!",
+    "Du vann veckoligan! En pokal och 2 000 kr": "Je hebt de weekcompetitie gewonnen! Een beker en 2.000 kr",
   },
 };

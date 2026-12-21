@@ -1115,5 +1115,8 @@ export default {
     "Titta, en vimpel!": "Se, en vimpel!",
     "Vi såg allt!": "Vi så alt!",
     "Jag vill åka igen!": "Jeg vil dra igjen!",
+    "Datorrektor": "Datarektor",
+    "Tio rektorer från hela världen. Vinnaren får en pokal och 2 000 kr!": "Ti rektorer fra hele verden. Vinneren får en pokal og 2 000 kr!",
+    "Du vann veckoligan! En pokal och 2 000 kr": "Du vant ukeligaen! En pokal og 2 000 kr",
   },
 };

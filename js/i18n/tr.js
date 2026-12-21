@@ -1115,5 +1115,8 @@ export default {
     "Titta, en vimpel!": "Bak, bir flama!",
     "Vi såg allt!": "Her şeyi gördük!",
     "Jag vill åka igen!": "Yine gitmek istiyorum!",
+    "Datorrektor": "Bilgisayar müdür",
+    "Tio rektorer från hela världen. Vinnaren får en pokal och 2 000 kr!": "Dünyanın dört bir yanından on müdür. Kazanan bir kupa ve 2.000 kr alır!",
+    "Du vann veckoligan! En pokal och 2 000 kr": "Haftalık ligi kazandın! Bir kupa ve 2.000 kr",
   },
 };

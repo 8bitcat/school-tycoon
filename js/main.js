@@ -249,7 +249,7 @@ G.ligaKoll = () => {
   if (f.plats === 1) {
     meta.pokaler = (meta.pokaler || 0) + 1; saveMeta();
     S.cash += 2000; G.persist(); play('fanfare'); G.st8('liga_vinst');
-    G.game.toast(t('Du vann veckoligan mot dina kompisar! En pokal och 2 000 kr'), 6);
+    G.game.toast(t('Du vann veckoligan! En pokal och 2 000 kr'), 6);
   } else G.game.toast(t('Veckoligan: förra veckan kom du på plats {0} av {1}', f.plats, f.av), 5);
 };
 G.V.on(() => G.ligaKoll());

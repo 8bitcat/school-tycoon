@@ -1082,4 +1082,7 @@ export const EN = {
   "Titta, en vimpel!": "Look, a pennant!",
   "Vi såg allt!": "We saw everything!",
   "Jag vill åka igen!": "I want to go again!",
+  "Datorrektor": "Computer principal",
+  "Tio rektorer från hela världen. Vinnaren får en pokal och 2 000 kr!": "Ten principals from around the world. The winner gets a trophy and 2,000 kr!",
+  "Du vann veckoligan! En pokal och 2 000 kr": "You won the weekly league! A trophy and 2,000 kr",
 };

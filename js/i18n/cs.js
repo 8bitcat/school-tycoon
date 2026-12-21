@@ -1115,5 +1115,8 @@ export default {
     "Titta, en vimpel!": "Koukej, vlaječka!",
     "Vi såg allt!": "Viděli jsme všechno!",
     "Jag vill åka igen!": "Chci jet znovu!",
+    "Datorrektor": "Počítačový ředitel",
+    "Tio rektorer från hela världen. Vinnaren får en pokal och 2 000 kr!": "Deset ředitelů z celého světa. Vítěz dostane pohár a 2 000 kr!",
+    "Du vann veckoligan! En pokal och 2 000 kr": "Vyhrál jsi týdenní ligu! Pohár a 2 000 kr",
   },
 };

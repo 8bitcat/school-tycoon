@@ -38,9 +38,12 @@ export function makeTavla(G) {
   };
 
   // veckoligan (apprapporten 17 dec, s5): jag och kompisarna, veckans bästa termin
+  // världsligan (apprapporten 21 dec, s101): tio rektorer från hela världen, datorrektorer på de tomma platserna
   const liga = () => {
     const me = V.me(), mig = { kod: me.kod, namn: me.namn, skola: G.veckaBasta?.() || V.rad?.liga?.jag || null, jag: true };
-    return [mig, ...V.state.vanner.map((v) => ({ ...v, skola: v.vecka || null }))].sort((a, b) => ((b.skola?.b ?? -1) - (a.skola?.b ?? -1)) || ((b.skola?.e ?? 0) - (a.skola?.e ?? 0)));
+    const grupp = V.rad?.liga?.grupp;
+    const lista = grupp?.length ? grupp.map((p) => (p.jag ? { ...p, ...mig } : p)) : [mig, ...V.state.vanner.map((v) => ({ ...v, skola: v.vecka || null }))];
+    return lista.sort((a, b) => ((b.skola?.b ?? -1) - (a.skola?.b ?? -1)) || ((b.skola?.e ?? 0) - (a.skola?.e ?? 0)));
   };
   const kvar = () => {
     const ms = V.rad?.liga?.slut ?? (G.veckaStart() + 7 * 864e5 - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 3600e3);
@@ -53,7 +56,8 @@ export function makeTavla(G) {
     const nw = r.w - 150;
     text(c, fit(p.jag ? `${p.namn} (${t('du')})` : p.namn, nw), r.x + 31, y + 3, { big: true, color: C.ink });
     const sk = p.skola;
-    text(c, fit(sk ? `${t(LEVELS[sk.s]?.name || '')} · ${t('termin {0}', sk.t)}` : T.flik === 'liga' ? t('Ingen termin klar den här veckan') : t('Ingen termin klar än'), nw), r.x + 31, y + 13, { color: C.ink2 });
+    const under = sk ? `${t(LEVELS[sk.s]?.name || '')} · ${t('termin {0}', sk.t)}` : T.flik === 'liga' ? t('Ingen termin klar den här veckan') : t('Ingen termin klar än');
+    text(c, fit(p.bot ? t('Datorrektor') + ' · ' + under : under, nw), r.x + 31, y + 13, { color: C.ink2 });
     if (sk) {
       icon(c, 'grade_' + bokstav(sk.b), r.x + r.w - 116, y + 1);
       text(c, snitt(sk.b), r.x + r.w - 98, y + 4, { big: true });
@@ -125,7 +129,7 @@ export function makeTavla(G) {
       lista.forEach((p, i) => {
         const pl = p.skola ? i + 1 : 0;
         rad(c, r, y, p, pl, h);
-        if (T.flik === 'varld' && !p.jag && !p.van) {
+        if ((T.flik === 'varld' || T.flik === 'liga') && !p.jag && !p.van && !p.bot && p.kod) {
           if (T.skickade.has(p.kod)) text(c, t('Skickad'), r.x + r.w - 4, y + 8, { align: 'right', color: C.ink2 });
           else button(c, r.x + r.w - 52, y + 3, 52, 16, t('Bli vän'), () => {
             T.skickade.add(p.kod);
@@ -135,7 +139,7 @@ export function makeTavla(G) {
         y += h;
       });
       if (T.flik === 'liga') {
-        text(c, V.state.vanner.length ? t('Bästa terminen i veckan räknas. Vinnaren får en pokal på måndag!') : t('Lägg till kompisar för att tävla i veckoligan.'), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });
+        text(c, fit(V.rad?.liga?.grupp?.length ? t('Tio rektorer från hela världen. Vinnaren får en pokal och 2 000 kr!') : V.state.vanner.length ? t('Bästa terminen i veckan räknas. Vinnaren får en pokal på måndag!') : t('Lägg till kompisar för att tävla i veckoligan.'), r.w), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });
       } else if (T.flik === 'van') {
         text(c, V.state.vanner.length ? t('Fler kompisar? Dela din kod!') : t('Ge din kod till en kompis, eller tryck "Bli vän" i Hela världen.'), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });
       } else if (!lista.length) text(c, t('Ingen skola i listan än.'), r.x + (r.w >> 1), y + 8, { align: 'center', color: C.ink2 });

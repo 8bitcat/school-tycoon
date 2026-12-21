@@ -80,10 +80,23 @@ check(!a.topp.some((x) => x.kod === B.kod) && !a.vanner.some((v) => v.kod === B.
   d = await post('/van/lage', som(D));
   let e = await post('/van/lage', som(E));
   check(d.liga.jag === null && d.vanner.find((x) => x.kod === E.kod)?.vecka === null, 'listan nollas nästa vecka');
-  check(e.liga.forra?.plats === 1 && e.liga.forra.av === 2 && d.liga.forra?.plats === 2, `förra veckans plats: vinnaren 1 av 2 (${JSON.stringify(e.liga.forra)})`);
+  check(e.liga.forra && d.liga.forra && e.liga.forra.plats < d.liga.forra.plats && e.liga.forra.av === d.liga.forra.av && e.liga.forra.av >= 2 && e.liga.forra.av <= 10, `förra veckans plats i gruppen: E före D (${JSON.stringify(e.liga.forra)} / ${JSON.stringify(d.liga.forra)})`);
+  const dPlats = d.liga.forra.plats;
   await post('/van/lage', som(E, { vecka: { s: 1, b: 120, e: 15, t: 7, w: veckaId(tid) } }));
   d = await post('/van/lage', som(D));
-  check(d.liga.forra?.plats === 2 && d.vanner.find((x) => x.kod === E.kod)?.vecka?.b === 120, 'förra veckan står kvar när kompisen spelat den nya veckan');
+  check(d.liga.forra?.plats === dPlats && d.vanner.find((x) => x.kod === E.kod)?.vecka?.b === 120, 'förra veckan står kvar när kompisen spelat den nya veckan');
+  // världsligan (s101): tio i gruppen, datorrektorer på de tomma platserna, samma för alla, grupp två för den elfte
+  check(d.liga.grupp?.length === 10 && d.liga.grupp.filter((x) => x.jag).length === 1 && d.liga.grupp.some((x) => x.bot), `gruppen har tio, jag en gång och datorrektorer (${d.liga.grupp?.length})`);
+  e = await post('/van/lage', som(E));
+  check(JSON.stringify(e.liga.grupp.filter((x) => x.bot)) === JSON.stringify(d.liga.grupp.filter((x) => x.bot)) && e.liga.grupp.some((x) => x.kod === D.kod), 'samma grupp och samma datorrektorer för båda');
+  const tidig = d.liga.grupp.filter((x) => x.bot && x.skola).length;
+  tid += 5 * 864e5;
+  d = await post('/van/lage', som(D));
+  check(d.liga.grupp.filter((x) => x.bot && x.skola).length >= tidig && d.liga.grupp.filter((x) => x.bot).every((x) => x.skola && x.skola.b >= 94 && x.skola.b <= 183), 'datorrektorerna får resultat under veckan');
+  const nya = []; for (let i = 0; i < 11; i++) nya.push(await spelare('Ny ' + i));
+  let sista = null; for (const x of nya) sista = await post('/van/lage', som(x));
+  const forsta = await post('/van/lage', som(nya[0]));
+  check(!sista.liga.grupp.some((x) => x.kod === nya[0].kod) && forsta.liga.grupp.filter((x) => !x.bot).length <= 10, 'den elfte nya hamnar i en ny grupp');
 }
 console.log(fel ? `${fel} FEL` : 'alla kontroller ok');
 process.exit(fel ? 1 : 0);
