@@ -1090,5 +1090,8 @@ export default {
     "Röd och vit, för säkerhets skull.": "Kırmızı beyaz, ne olur ne olmaz.",
     "Öppna Idrottsöns två skolor direkt + 10 000 kr i skolkassan": "Spor Adası'nın iki okulunu hemen aç + okul kasasına 10 000 kr",
     "Erfarenhet: 1 termin ({0})": "Deneyim: 1 dönem ({0})",
+    "Diplom: {0}": "Diplomalar: {0}",
+    "och {0} till": "ve {0} kişi daha",
+    "Tryck för att hoppa fram": "İleri atlamak için dokun",
   },
 };

@@ -1090,5 +1090,8 @@ export default {
     "Röd och vit, för säkerhets skull.": "Merah putih, untuk berjaga-jaga.",
     "Öppna Idrottsöns två skolor direkt + 10 000 kr i skolkassan": "Buka dua sekolah Pulau Olahraga langsung + 10 000 kr kas sekolah",
     "Erfarenhet: 1 termin ({0})": "Pengalaman: 1 semester ({0})",
+    "Diplom: {0}": "Diploma: {0}",
+    "och {0} till": "dan {0} lagi",
+    "Tryck för att hoppa fram": "Ketuk untuk melewati",
   },
 };

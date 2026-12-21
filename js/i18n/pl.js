@@ -1090,5 +1090,8 @@ export default {
     "Röd och vit, för säkerhets skull.": "Czerwono-białe, na wszelki wypadek.",
     "Öppna Idrottsöns två skolor direkt + 10 000 kr i skolkassan": "Otwórz od razu dwie szkoły Wyspy Sportu + 10 000 kr",
     "Erfarenhet: 1 termin ({0})": "Doświadczenie: 1 semestr ({0})",
+    "Diplom: {0}": "Dyplomy: {0}",
+    "och {0} till": "i {0} więcej",
+    "Tryck för att hoppa fram": "Dotknij, aby przewinąć",
   },
 };

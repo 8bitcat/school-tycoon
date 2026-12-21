@@ -1200,7 +1200,7 @@ export function makeGame(G) {
     const pw = Math.min(W - 30, 320), ph = Math.min(H - 34, 160), px = (W - pw) >> 1, py = Math.max(22, (H - ph) >> 1);
     const r = paperPanel(c, px, py, pw, ph, t('Terminsavslutning'), null);
     // gården: himmel, träd, gräs och en scen med flagga
-    const gx = r.x, gy = r.y, gw = r.w, gh = r.h - 26;
+    const gx = r.x, gy = r.y, gw = r.w, gh = r.h - 36;   // u103: plats för texten på egen rad och knappen under
     c.fillStyle = '#9fd3e6'; c.fillRect(gx, gy, gw, gh);
     c.fillStyle = '#b8e0ee'; c.fillRect(gx, gy + 6, gw, 3);
     c.fillStyle = '#6aa84f'; c.fillRect(gx, gy + 30, gw, gh - 30);
@@ -1256,10 +1256,18 @@ export function makeGame(G) {
       const kol = ['#d9493d', '#e8c547', '#4a90d9', '#5bb04a', '#fff8ec'];
       for (let i = 0; i < 26; i++) { const fx = gx + ((i * 37 + Math.floor(now * 9) * (i % 3)) % gw), fy = gy + ((i * 23 + el * (30 + i % 4 * 9)) % gh); c.fillStyle = kol[i % 5]; c.fillRect(fx, fy, 2, 2); }
     }
+    // texten på en egen rad, sedan namnen på A-eleverna (eller att ett tryck hoppar fram) bredvid knappen (apprapporten 21 dec, u103)
     const txt = aList.length ? t('{0} elever fick diplom för A!', rep.count.A) : t('Alla elever samlas på gården för att avsluta terminen.');
-    text(c, fit(txt, r.w - 110), r.x, r.y + r.h - 16, { big: true, color: C.ink });
-    if (el > tSlut) button(c, r.x + r.w - 100, r.y + r.h - 22, 100, 22, t('Se betyget'), klar, { color: 'green', icon: 'check' });
-    else ui.hit(0, 0, W, H, klar);
+    text(c, fit(txt, r.w), r.x, gy + gh + 3, { big: true, color: C.ink });
+    const visa = aList.slice(0, 4), fler = rep.count.A - visa.length;
+    const namn = visa.length ? t('Diplom: {0}', visa.map((e) => e.name.split(' ')[0]).join(', ') + (fler > 0 ? ' ' + t('och {0} till', fler) : '')) : '';
+    if (el > tSlut) {
+      if (namn) text(c, fit(namn, r.w - 106), r.x, r.y + r.h - 13, { color: C.ink2 });
+      button(c, r.x + r.w - 100, r.y + r.h - 22, 100, 22, t('Se betyget'), klar, { color: 'green', icon: 'check' });
+    } else {
+      text(c, t('Tryck för att hoppa fram'), r.x + r.w, r.y + r.h - 13, { align: 'right', color: C.ink2 });
+      ui.hit(0, 0, W, H, klar);
+    }
     game.rects.cerKnapp = [r.x + r.w - 100, r.y + r.h - 22, 100, 22];
   }
 

@@ -1057,4 +1057,7 @@ export const EN = {
   "Röd och vit, för säkerhets skull.": "Red and white, just in case.",
   "Öppna Idrottsöns två skolor direkt + 10 000 kr i skolkassan": "Open Sports Island's two schools right away + 10 000 kr for the school",
   "Erfarenhet: 1 termin ({0})": "Experience: 1 term ({0})",
+  "Diplom: {0}": "Diplomas: {0}",
+  "och {0} till": "and {0} more",
+  "Tryck för att hoppa fram": "Tap to skip ahead",
 };

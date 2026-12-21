@@ -1090,5 +1090,8 @@ export default {
     "Röd och vit, för säkerhets skull.": "Červenobílý, pro jistotu.",
     "Öppna Idrottsöns två skolor direkt + 10 000 kr i skolkassan": "Otevři hned dvě školy Sportovního ostrova + 10 000 kr do pokladny",
     "Erfarenhet: 1 termin ({0})": "Zkušenost: 1 pololetí ({0})",
+    "Diplom: {0}": "Diplomy: {0}",
+    "och {0} till": "a dalších {0}",
+    "Tryck för att hoppa fram": "Klepnutím přeskočíš",
   },
 };
