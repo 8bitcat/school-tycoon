@@ -132,3 +132,4 @@
 - 2026-12-21 Släppt 1.6.9 (självuppdatering) med m102, m104, m105.
 - 2026-12-21 a101: Pratbubblorna ritas sist: först «+1» och pengarna, sedan ikonerna (uppräckta händer), sist bubblorna. «Vad blir 3+4?» täcks inte längre.
 - 2026-12-21 a102: På universitetets avslutning lyfter varje mössa från sin elevs huvud, snurrar högt över scenen (fyra lägen) och landar i gräset till vänster och höger om publiken, med fanfar. Scenen är 0,8 s längre.
+- 2026-12-21 a104: Besöksrummen (gympasal, simhall, musik, bild, observatorium) väljs bara om rasten räcker till vägen dit, minst 3 minuter där och vägen in igen (backIn från platsen). Provet på Idrottsön (2 dagar): förut 24 framme men median 0 min där och 8 som aldrig kom fram; nu 14 framme, 0 som inte hann, median 8 min, ingen under 3.
