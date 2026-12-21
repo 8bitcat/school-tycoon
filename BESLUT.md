@@ -131,3 +131,4 @@
 - 2026-12-21 m105: Första terminen i Ekbacka är 5 skoldagar i stället för 8 (sim.termDays). Inlärningen skalas med 8/5 så att betygen blir desamma: provet gav 4 A och första stjärnan efter dag 5. Kalendern, dagens summering och notisen om terminsslut följer längden.
 - 2026-12-21 Släppt 1.6.9 (självuppdatering) med m102, m104, m105.
 - 2026-12-21 a101: Pratbubblorna ritas sist: först «+1» och pengarna, sedan ikonerna (uppräckta händer), sist bubblorna. «Vad blir 3+4?» täcks inte längre.
+- 2026-12-21 a102: På universitetets avslutning lyfter varje mössa från sin elevs huvud, snurrar högt över scenen (fyra lägen) och landar i gräset till vänster och höger om publiken, med fanfar. Scenen är 0,8 s längre.
