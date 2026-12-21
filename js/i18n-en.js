@@ -1065,4 +1065,7 @@ export const EN = {
   "Eller gratis: en stjärna i {0}.": "Or free: one star in {0}.",
   "Du har {0} av 1": "You have {0} of 1",
   "Den skolan är inte öppen än": "That school isn't open yet",
+  "Dag {0} av 7": "Day {0} of 7",
+  "I morgon: {0} kr": "Tomorrow: {0} kr",
+  "I morgon: en överraskning": "Tomorrow: a surprise",
 };

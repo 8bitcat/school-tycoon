@@ -142,9 +142,13 @@ export function makeMenus(G) {
     const r = panel(330, 176, t('Dagens belöning'));
     const now = Date.now(), ready = giftReady(now), pv = preview(now);
     const streak = ready ? streakNow(now) : gv.streak;
+    // «Dag 1 av 7» och vad som väntar i morgon i stället för «0 dagar i rad» (apprapporten 21 dec, u105)
+    const dag = ready ? pv.ix + 1 : ((gv.ix + 6) % 7) + 1, morgon = CARDS[ready ? (pv.ix + 1) % 7 : gv.ix % 7];
     icon(c, 'fire', r.x, r.y);
-    text(c, t('{0} dagar i rad', streak), r.x + 18, r.y + 4, { big: true, color: C.red });
-    text(c, t('Bonus +{0} %', Math.round(pv.bonus * 100)), r.x + r.w, r.y + 4, { align: 'right', color: C.ink2 });
+    const rubrik = t('Dag {0} av 7', dag) + (streak >= 2 ? ' · ' + t('{0} dagar i rad', streak) : '');
+    text(c, rubrik, r.x + 18, r.y + 4, { big: true, color: C.ink });
+    const mtxt = morgon.kind === 'mystery' ? t('I morgon: en överraskning') : t('I morgon: {0} kr', fmt(morgon.kr));
+    text(c, fit(mtxt + (pv.bonus > 0 ? ' · ' + t('Bonus +{0} %', Math.round(pv.bonus * 100)) : ''), r.w - tw(rubrik, true) - 26), r.x + r.w, r.y + 4, { align: 'right', color: C.green });
     const cw = Math.floor((r.w - 6 * 3) / 7), y = r.y + 20;
     CARDS.forEach((card, i) => {
       const x = r.x + i * (cw + 3), cur = i === pv.ix, past = i < (gv.ix % 7) || (!ready && i === ((gv.ix + 6) % 7) && false);

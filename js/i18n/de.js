@@ -1098,5 +1098,8 @@ export default {
     "Eller gratis: en stjärna i {0}.": "Oder gratis: ein Stern in {0}.",
     "Du har {0} av 1": "Du hast {0} von 1",
     "Den skolan är inte öppen än": "Diese Schule ist noch nicht offen",
+    "Dag {0} av 7": "Tag {0} von 7",
+    "I morgon: {0} kr": "Morgen: {0} kr",
+    "I morgon: en överraskning": "Morgen: eine Überraschung",
   },
 };

@@ -1098,5 +1098,8 @@ export default {
     "Eller gratis: en stjärna i {0}.": "Ya da ücretsiz: {0} okulunda bir yıldız.",
     "Du har {0} av 1": "1 yıldızdan {0} tanesi var",
     "Den skolan är inte öppen än": "O okul henüz açık değil",
+    "Dag {0} av 7": "Gün {0}/7",
+    "I morgon: {0} kr": "Yarın: {0} kr",
+    "I morgon: en överraskning": "Yarın: bir sürpriz",
   },
 };
