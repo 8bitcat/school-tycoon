@@ -828,10 +828,14 @@ export function makeLife(sim) {
   let vy = null, rects = [];
   function bubbles(ctx, view = null) {
     vy = view; rects = [];
+    // först alla ikoner (uppräckta händer m.m.), sedan alla pratbubblor, så att ingen hand eller ikon täcker texten (apprapporten 21 dec, a101)
+    const lista = [];
     for (const a of sim.agents.values()) {
       if (a.hide || (!a.bub && !a.ico)) continue;
       const [hx, hy0] = head(a);
-      const hy = hy0 - (a.kind === 's' && a.ref.cond ? 15 : 0);
+      lista.push([a, hx, hy0 - (a.kind === 's' && a.ref.cond ? 15 : 0)]);
+    }
+    for (const [a, hx, hy] of lista) {
       if (a.ico) {
         const e = a.ico, k = 1 - e.life / e.max, im = emoteImg(e.name, L.t);
         const rise = Math.min(3, k * 8), bx = Math.round(hx + e.dx), by = Math.round(hy - 1 - rise + e.dy);
@@ -841,6 +845,8 @@ export function makeLife(sim) {
           if (e.name === 'e_idea' && Math.floor(L.t * 6) % 2) { ctx.fillStyle = C.gold; const top0 = by - (im ? im.height : 9); ctx.fillRect(bx - 1, top0 - 3, 1, 2); ctx.fillRect(bx - 6, top0 + 1, 2, 1); ctx.fillRect(bx + 4, top0 + 1, 2, 1); ctx.fillRect(bx - 5, top0 - 2, 1, 1); ctx.fillRect(bx + 4, top0 - 2, 1, 1); }
         }
       }
+    }
+    for (const [a, hx, hy] of lista) {
       if (a.bub) {
         const off = a.ico && !a.ico.dx ? 12 : 0;
         textBubble(ctx, a.bub.s, Math.round(hx), Math.round(hy - 1 - off), a.bub.gold, a.bub.life / a.bub.max);

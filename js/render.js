@@ -129,6 +129,8 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
     const bx = Math.round((a.x + (a.ox || 0)) * T), by = Math.round((a.y + (a.oy || 0)) * T - (a.hop || 0)) - 22;
     bubble(ctx, bx, by, st.cond.diag ? CONDITIONS[st.cond.id].icon : null, t);
   }
+  // «+1» och pengarna under pratbubblorna, så att bubblans text alltid går att läsa (apprapporten 21 dec, a101)
+  for (const f of sim.floats) text(ctx, f.text, Math.round(f.x * T + 8), Math.round(f.y * T), { align: 'center', color: f.color, shadow: C.ink, big: !!f.big });
   sim.life?.bubbles(ctx, { x0: cam.x, y0: cam.y + (opt.hudTop || 0) / (cam.z || 1), x1: cam.x + view.w, y1: cam.y + view.h - (opt.hudBottom || 0) / (cam.z || 1) });
   if (opt.showGrades) {
     for (const a of sim.agents.values()) {
@@ -140,7 +142,6 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
       text(ctx, g, gx + 1, gy + 1, { color: '#fff' });
     }
   }
-  for (const f of sim.floats) text(ctx, f.text, Math.round(f.x * T + 8), Math.round(f.y * T), { align: 'center', color: f.color, shadow: C.ink, big: !!f.big });
   if (snoHar(sim)) ritaSnofallVarld(ctx, w, cam, view, (x, y) => inBuilding(w, x, y));
   // kvällsdunkel
   const S = sim.S;
