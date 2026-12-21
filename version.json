@@ -1,6 +1,6 @@
 {
-  "version": "1.6.8",
-  "title": "Tydligare mål med medaljer, kort för lärare och ceremonin, världskartan visar pris och vägen utan köp, Dagens belöning visar dag av 7 och Tävla förklarar listan.",
-  "zip": "app-paket/schooltycoon-1.6.8.zip",
-  "sha256": "750ce56ce2496f3fc43946971e57e33e7dc9ac6d3e9a5f60f7c8fc5324eb6ef6"
+  "version": "1.6.9",
+  "title": "Påminnelsefrågan kommer efter första stjärnan, betyget säger vilka lärare som kan välja ämne och första terminen i Ekbacka är 5 dagar.",
+  "zip": "app-paket/schooltycoon-1.6.9.zip",
+  "sha256": "e0d8dd483a3bdcd67df55846737fc30f26d9d48dd14d6463589913b6408eec48"
 }
