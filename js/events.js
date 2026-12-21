@@ -4,7 +4,7 @@
 //  - Händelser (sim.events.card): ungefär en gång per skoldag ett kort med två val (studiebesök, föräldramöte,
 //    skolinspektion, snöfall, sjuk lärare, snuva som går runt, disco, kurs för en lärare …). Spelet pausar medan kortet visas.
 // Allt som ska sparas ligger i S (wish, ev, insp, snow, sub, sanit). Texterna är svenska nycklar som översätts vid visning.
-import { YARD, DECOR, ROOMS, ROLES, DAY_START } from './data.js';
+import { YARD, DECOR, ROOMS, ROLES, DAY_START, MENYER, MENY_ORDER } from './data.js';
 import { roomsOf } from './world.js';
 import { julAktiv } from './jul.js';
 import { vinterHar } from './vinter.js';
@@ -189,6 +189,7 @@ export function makeEvents(sim) {
   E.tick = (dt) => {
     acc += dt; if (acc < 0.5) return; acc = 0;
     if (S.phase !== 'day' || E.card) return;
+    if (S.menyVecka !== vecka() && roomsOf(w, 'cafe').length && S.min >= DAY_START + 20 && S.min < 11 * 60) { S.menyVecka = vecka(); E.visaMeny(); return; }
     checkWish();
     // händelsen för i dag
     if (S.evAt && S.min >= S.evAt && S.evDay !== S.day) { S.evDay = S.day; S.evAt = 0; showEvent(); }
@@ -200,6 +201,16 @@ export function makeEvents(sim) {
       else { rep(-3); sim.hooks.onToast?.(T('Inspektionen: {0}. -3 rykte', T(!clean ? 'För mycket skräp' : 'För stökigt'))); }
     }
   };
+  // Skolmaten (s104): veckans meny väljs första skoldagen varje vecka, när det finns en matsal
+  const vecka = () => Math.floor((S.day - 1) / 5);
+  function menyKort() {
+    return { title: 'Veckans skolmat', text: 'Vad ska matsalen servera den här veckan? Godare mat ger gladare elever men kostar mer.', v: [], opts: MENY_ORDER.map((id) => {
+      const m = MENYER[id];
+      const sub = [m.kr ? T('{0} kr per elev och dag', m.kr) : T('Ingen extra kostnad'), m.happy ? T('+{0} trivsel', m.happy) : null, m.learn ? T('+lärande') : null].filter(Boolean).join(' · ');
+      return { label: m.name, sub, run() { S.meny = id; S.menyVecka = vecka(); return T('Veckans meny: {0}', T(m.name)); } };
+    }) };
+  }
+  E.visaMeny = () => { if (E.card) return; E.card = { id: 'meny', ...menyKort(), wasPaused: sim.paused }; sim.paused = true; sim.hooks.sound?.('open'); };
   E.dayStart = () => {
     if (S.wish && S.day > S.wish.until) { sim.say(T('Önskan hann inte uppfyllas: {0}', E.wishText()), 'bad'); S.wish = null; rep(-1); happyAll(-2); }
     if (!S.wish && S.day >= 3 && rnd() < 0.6) newWish();

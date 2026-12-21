@@ -315,14 +315,14 @@ export function makeGame(G) {
     // dagens summering visar också betygsbonusen som väntar och dagarna kvar (apprapporten 17 dec, m13)
     const kvar = sim.termDays() - S.termDay + 1;
     const vantar = S.students.reduce((a, q) => { const g = sim.forecast(q) || gradeOf(q.know); return a + (ECON.gradeBonus[g] || 0); }, 0);
-    const s1 = t('Dag {0}: +{1} kr skolpeng, -{2} kr löner', sum.day, fmt(sum.income), fmt(sum.salaries));
+    const s1 = sum.mat ? t('Dag {0}: +{1} kr skolpeng, -{2} kr löner, -{3} kr skolmat', sum.day, fmt(sum.income), fmt(sum.salaries), fmt(sum.mat)) : t('Dag {0}: +{1} kr skolpeng, -{2} kr löner', sum.day, fmt(sum.income), fmt(sum.salaries));
     toast(report || !S.students.length ? s1 : s1 + '\n' + (!vantar ? t('Betyg om {0} dagar: A ger 400 kr, B 200 kr', Math.max(1, kvar)) : kvar <= 1 ? t('Betyg i morgon: ca {0} kr i bonus', fmt(vantar)) : t('Betyg om {0} dagar: ca {1} kr i bonus', kvar, fmt(vantar))), report ? 3.5 : 4.8);
     play('coin');
     if (report && !S.fritt && report.alumner?.length) { report.nyaAlum = nyaAlumner(report.alumner, S.level); S.rep = Math.min(100, S.rep + report.nyaAlum.length); if (report.nyaAlum.length) G.st8('alumn_' + alumniAntal()); }
     if (report) { st.report = report; st.panel = null; st.mode = null; if (report.elever?.length) { report.cer = true; play('fanfare'); } else play('report'); if (!meta.forstaBetyg) { meta.forstaBetyg = Date.now(); saveMeta(); } if (report.count.A > 0) G.happy('a_betyg'); setTimeout(() => G.V?.nu(), 500); }   // nya betyg till kompisarnas topplista
     if (sum.idrott?.har && !S.fritt) { meta.gcx ||= {}; meta.gcx.dag = 1; if (sum.idrott.har >= 2) meta.gcx.guld = 1; saveMeta(); G.metaCheck?.(); }   // Game Center (s106)
     if (sum.idrott) { st.idrott = sum.idrott; if (!report) { st.panel = null; st.mode = null; } play('fanfare'); }   // idrottsdagens prispall (s9)
-    G.dayDone?.({ profit: sum.income - sum.salaries });
+    G.dayDone?.({ profit: sum.income - sum.salaries - (sum.mat || 0) });
     G.persist();
     G.metaCheck?.(); G.offerCheck?.(); st.T = null;
   };
@@ -716,7 +716,7 @@ export function makeGame(G) {
     } else if (s.kind === 'room') {
       const r = w.rooms.get(s.id); if (!r) { st.sel = null; return; }
       const def = ROOMS[r.type];
-      const inner = paperPanel(c, x, y, w0, r.type === 'class' ? 134 : 114, null, () => { st.sel = null; });
+      const inner = paperPanel(c, x, y, w0, r.type === 'class' ? 134 : r.type === 'cafe' ? 132 : 114, null, () => { st.sel = null; });
       icon(c, def.icon, inner.x, inner.y - 3);
       text(c, t(def.name), inner.x + 18, inner.y, { big: true });
       let yy = inner.y + 14;
@@ -746,6 +746,11 @@ export function makeGame(G) {
         }
       }
       if (['nurse', 'principal', 'counsel', 'psych'].includes(r.type)) { text(c, t('I kö: {0}', sim.queueLen(r)), inner.x, yy); yy += 9; }
+      if (r.type === 'cafe') {   // skolmaten (s104): veckans meny och knappen för att byta
+        text(c, fit(t('Veckans meny: {0}', t(sim.meny().name)), inner.w), inner.x, yy, { color: C.green }); yy += 9;
+        button(c, inner.x, inner.y + inner.h - 53, inner.w, 16, t('Byt meny'), () => { st.sel = null; sim.events.visaMeny(); }, { color: 'green', big: false });
+        game.rects.meny = [inner.x, inner.y + inner.h - 53, inner.w, 16];
+      }
       if (r.type !== 'class') para(c, t(def.desc), inner.x, yy, inner.w, { color: C.ink2 });
       button(c, inner.x, inner.y + inner.h - 35, inner.w, 16, t('Vrid (flytta dörren)'), () => {
         if (turnRoom(w, r)) { play('build'); sim.afterBuild(); G.persist(); }

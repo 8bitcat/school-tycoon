@@ -50,6 +50,15 @@ export const ROOMS = {
   gymhall: { name: 'Gympasalen', icon: 'room_gym', floor: 'gymfloor', wall: 'wall_gym', min: [5, 4], max: [11, 8], base: 2600, staff: null, color: '#d9a066', isNew: true, desc: 'Basket och gympa på rasterna: gladare elever som orkar mer.' },
   pool: { name: 'Simhallen', icon: 'room_pool', floor: 'pooltile', wall: 'wall_pool', min: [6, 5], max: [11, 8], base: 3400, staff: null, color: '#5fa8e0', isNew: true, desc: 'Eleverna simmar på rasterna: gladare elever och färre krämpor.' },
 };
+// Skolmaten (apprapporten 21 dec, s104): veckans meny i matsalen. kr = per elev och skoldag, happy = trivsel,
+// learn = lärtakt (fisk). rop = vad eleverna ropar när det är lunch.
+export const MENYER = {
+  husman: { name: 'Husmanskost', kr: 0, happy: 0, learn: 0, rop: ['Mat!', 'Mums!'] },
+  fisk: { name: 'Fisk och potatis', kr: 3, happy: 2, learn: 0.04, rop: ['Fisk!', 'Mums, fisk!'] },
+  tacos: { name: 'Tacos', kr: 5, happy: 5, learn: 0, rop: ['Tacos!', 'Tacodag!'] },
+  pannkakor: { name: 'Pannkakor', kr: 7, happy: 8, learn: 0, rop: ['Pannkakor!', 'Med sylt!'] },
+};
+export const MENY_ORDER = ['husman', 'fisk', 'tacos', 'pannkakor'];
 export const ROOM_ORDER = ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art', 'observatory', 'gymhall', 'pool'];
 // rasternas besöksrum: hur mycket ett besök ger (trivsel) och vilket slags platser (spots) rummet har
 export const VISIT = { music: { use: 'jam', happy: 4, wait: 14 }, art: { use: 'paint', happy: 3, wait: 16 }, observatory: { use: 'stargaze', happy: 3, wait: 12 }, gymhall: { use: 'sport', happy: 4, wait: 14 }, pool: { use: 'swim', happy: 5, wait: 16 } };

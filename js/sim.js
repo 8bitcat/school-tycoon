@@ -2,7 +2,7 @@
 // Allt som sparas ligger i S (sparfilen). Figurernas positioner (agents) räknas fram igen vid start.
 import {
   DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, AMNEN, erfBonus, UTFLYKT_MAL, utflyktPris, FIRST, LAST, STUDENT_SPRITES, applyStage,
-  CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD, VISIT, PETS,
+  CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD, VISIT, PETS, MENYER,
 } from './data.js';
 import { makeLife } from './life.js';
 import { makeEvents } from './events.js';
@@ -616,6 +616,7 @@ export function makeSim(S, hooks = {}) {
     m += Math.min(0.15, deco) + resVal('learn');
     if (roomsOf(w, 'library').length) m += 0.05;
     if (roomsOf(w, 'art').length) m += 0.04;   // Bildsalen: kreativa elever
+    if (roomsOf(w, 'cafe').length) m += sim.meny().learn;   // skolmaten: fisk
     const n = S.students.filter((s) => s.cls === r.id).length;
     m *= n <= 8 ? 1.06 : n <= 14 ? 1 : n <= 20 ? 0.93 : n <= 28 ? 0.86 : 0.8;   // stora klasser lär sig långsammare
     if (t.energy < 0.3) m *= 0.75;
@@ -624,6 +625,9 @@ export function makeSim(S, hooks = {}) {
     return m;
   };
   // bråkiga elever i klassen stör: 3 % per elev, högst 15 %
+  // skolmaten (s104): veckans meny, husmanskost tills spelaren väljer
+  sim.meny = () => MENYER[S.meny] || MENYER.husman;
+  sim.matRop = () => sim.meny().rop.map((x) => sim.T(x));
   sim.unrulyIn = (r) => S.students.filter((s) => s.cls === r.id && sim.unruly(s)).length;
   sim.disruption = (r) => Math.min(0.15, sim.unrulyIn(r) * 0.03);
   // hur långt terminen har kommit (0–1) och betygsprognosen: elevens takt hittills framräknad till terminens slut.
@@ -767,7 +771,8 @@ export function makeSim(S, hooks = {}) {
     const present = S.students.length;
     const income = present * ECON.skolpeng;
     const salaries = S.staff.reduce((s, p) => s + p.salary, 0);
-    S.cash += income - salaries;
+    const mat = roomsOf(w, 'cafe').length ? present * sim.meny().kr : 0;   // skolmaten (s104)
+    S.cash += income - salaries - mat;
     // trivsel driver ryktet lite varje dag
     const avgHappy = S.students.length ? S.students.reduce((s, st) => s + st.happy, 0) / S.students.length : 50;
     S.rep = clamp(S.rep + (avgHappy - 55) / 60, 0, 100);
@@ -789,7 +794,7 @@ export function makeSim(S, hooks = {}) {
       idrott = { pall, kr, har, rep: 2 * har };
       st8(har ? 'idrottsdag_medalj' : 'idrottsdag_tom');
     }
-    const summary = { day: S.day, income, salaries, students: present, avgHappy, idrott };
+    const summary = { day: S.day, income, salaries, mat, students: present, avgHappy, idrott };
     S.lastDay = summary;
     if (S.level === 0 && summary.day <= 40) st8('skoldag_' + summary.day);   // en händelse per skoldag i första skolan (apprapporten p1)
     S.day++; S.termDay++;
@@ -811,7 +816,7 @@ export function makeSim(S, hooks = {}) {
     // Musiksalen och skoldjuren (Kunskapsön)
     const extraHappy = (roomsOf(w, 'music').length ? 4 : 0) + (roomsOf(w, 'gymhall').length ? 3 : 0) + Math.min(6, sim.petIds().length * 2);
     for (const st of S.students) {
-      let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 : 0) + resVal('happy') * 100 + yardScore + extraHappy;
+      let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 + sim.meny().happy : 0) + resVal('happy') * 100 + yardScore + extraHappy;
       const t = S.staff.find((p) => p.room === st.cls);
       if (t) target += (fx(t, 'happy')) * 100;
       if (st.cond) target -= 12;

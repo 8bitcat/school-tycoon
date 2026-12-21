@@ -576,7 +576,7 @@ export function makeLife(sim) {
         if (a.kind === 's') {
           if (g === 'home' && rnd() < 0.15) say(a, pick(LINES.bye));
           else if ((g === 'play' || g === 'out') && rnd() < 0.2) say(a, pick(LINES.recess));
-          else if (g === 'food' && rnd() < 0.15) say(a, pick(LINES.lunch));
+          else if (g === 'food' && rnd() < 0.25) say(a, pick(sim.matRop?.() || LINES.lunch));
           else if (g === 'desk' && a.run && rnd() < 0.25) say(a, pick(LINES.hurry));
         }
         a.lastGoal = g;
@@ -735,7 +735,7 @@ export function makeLife(sim) {
       const snow = sim.events?.snowFights();
       L.fightPlan = rnd() < (snow ? 1 : 0.7) ? 1.5 + rnd() * 4 : 0; L.fightsLeft = snow ? 2 : 1;
       const kids = [...sim.agents.values()].filter((a) => a.kind === 's').sort(() => rnd() - 0.5).slice(0, 4);
-      kids.forEach((k, i) => later(0.2 + i * 0.25, () => say(k, pick(per.kind === 'lunch' ? LINES.lunch : LINES.recess), { force: true })));
+      kids.forEach((k, i) => later(0.2 + i * 0.25, () => say(k, pick(per.kind === 'lunch' ? (sim.matRop?.() || LINES.lunch) : LINES.recess), { force: true })));
     } else if (per.kind === 'lesson') {
       const out = [...sim.agents.values()].filter((a) => a.kind === 's' && sim.outside(a.x, a.y)).slice(0, 3);
       out.forEach((k, i) => later(0.3 + i * 0.3, () => say(k, pick(LINES.hurry), { force: true })));
@@ -787,6 +787,8 @@ export function makeLife(sim) {
         ctx.fillRect(Math.round(x), Math.round(y), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
       }
     }
+    // veckans rätt på matsalsdisken under lunchen (s104)
+    if (sim.periodNow().kind === 'lunch') for (const o of w.objs.values()) if (o.key === 'food_counter') ratt(ctx, o.x * T + ((o.fw || 1) * T >> 1) - 5, o.y * T - 2, sim.S.meny || 'husman');
     for (const o of zoneList()) {
       const s = L.zones.get(o.id);
       if (!s || !s.ballOn || !s.ball) continue;
@@ -937,6 +939,21 @@ export function makeLife(sim) {
     if (!im) return;
     const col = Math.floor(L.t * 1.2) % 6 === 0 ? 3 : 0;
     ctx.drawImage(im, col === 3 ? 0 : 0, 0, 16, 24, x, y, 16, 24);
+  }
+  // veckans rätt på disken (s104): en tallrik med det som serveras
+  function ratt(ctx, x, y, id) {
+    ctx.fillStyle = C.ink; ctx.fillRect(x - 1, y + 3, 12, 4); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x, y + 4, 10, 2); ctx.fillStyle = '#e6e0d4'; ctx.fillRect(x + 1, y + 5, 8, 1);
+    if (id === 'pannkakor') {   // en trave pannkakor med sylt
+      for (let i = 0; i < 3; i++) { ctx.fillStyle = C.ink; ctx.fillRect(x + 1, y + 2 - i * 2, 8, 2); ctx.fillStyle = i % 2 ? '#f2b33d' : '#ffd95c'; ctx.fillRect(x + 2, y + 2 - i * 2, 6, 1); }
+      ctx.fillStyle = '#d9493d'; ctx.fillRect(x + 4, y - 3, 2, 1);
+    } else if (id === 'tacos') {   // två tacoskal med sallad
+      for (const dx of [0, 5]) { ctx.fillStyle = C.ink; ctx.fillRect(x + dx, y, 5, 4); ctx.fillStyle = '#f2b33d'; ctx.fillRect(x + dx + 1, y + 1, 3, 2); ctx.fillStyle = '#6cc05a'; ctx.fillRect(x + dx + 1, y, 3, 1); ctx.fillStyle = '#d9493d'; ctx.fillRect(x + dx + 2, y, 1, 1); }
+    } else if (id === 'fisk') {   // en fisk och två potatisar
+      ctx.fillStyle = C.ink; ctx.fillRect(x + 1, y + 1, 7, 3); ctx.fillStyle = '#a6d8f0'; ctx.fillRect(x + 2, y + 2, 4, 1); ctx.fillStyle = '#5fa8e0'; ctx.fillRect(x + 6, y + 1, 2, 3);
+      ctx.fillStyle = '#d9a066'; ctx.fillRect(x + 1, y + 4, 2, 1); ctx.fillRect(x + 7, y + 4, 2, 1);
+    } else {   // köttbullar och potatis
+      ctx.fillStyle = '#8f5a32'; ctx.fillRect(x + 2, y + 3, 2, 1); ctx.fillRect(x + 5, y + 3, 2, 1); ctx.fillStyle = '#ffd95c'; ctx.fillRect(x + 7, y + 3, 2, 1);
+    }
   }
   function fightCloud(ctx, f) {
     const cx = Math.round(f.x * T + 8), by = Math.round(f.y * T + 15);
