@@ -5,7 +5,7 @@
 //    skolinspektion, snöfall, sjuk lärare, snuva som går runt, disco, kurs för en lärare …). Spelet pausar medan kortet visas.
 // Allt som ska sparas ligger i S (wish, ev, insp, snow, sub, sanit). Texterna är svenska nycklar som översätts vid visning.
 import { YARD, DECOR, ROOMS, ROLES, DAY_START, MENYER, MENY_ORDER } from './data.js';
-import { roomsOf } from './world.js';
+import { roomsOf, findYardSpot, placeYard } from './world.js';
 import { julAktiv } from './jul.js';
 import { vinterHar } from './vinter.js';
 
@@ -182,6 +182,7 @@ export function makeEvents(sim) {
     const res = c.opts[i]?.run?.();
     sim.paused = c.wasPaused; E.card = null;
     if (res) sim.hooks.onToast?.(res);
+    if (c.id === 'rad' && S.rad && S.rad.i < S.rad.ko.length - 1) { E.card = { wasPaused: c.wasPaused }; visaRad(S.rad.i + 1); }   // nästa förslag
   };
 
   // ---------- varje steg och varje morgon ----------
@@ -189,6 +190,7 @@ export function makeEvents(sim) {
   E.tick = (dt) => {
     acc += dt; if (acc < 0.5) return; acc = 0;
     if (S.phase !== 'day' || E.card) return;
+    if (S.rad?.term !== S.term && S.termDay >= 2 && (S.term > 1 || S.level > 0) && S.min >= DAY_START + 90 && S.min < 13 * 60 && !S.fritt) { E.visaRad(); return; }
     if (S.menyVecka !== vecka() && roomsOf(w, 'cafe').length && S.min >= DAY_START + 20 && S.min < 11 * 60) { S.menyVecka = vecka(); E.visaMeny(); return; }
     checkWish();
     // händelsen för i dag
@@ -210,6 +212,53 @@ export function makeEvents(sim) {
       return { label: m.name, sub, run() { S.meny = id; S.menyVecka = vecka(); return T('Veckans meny: {0}', T(m.name)); } };
     }) };
   }
+  // Elevrådet (apprapporten 21 dec, s105): andra skoldagen varje termin kommer elevrådet med tre förslag, ett kort i taget.
+  // Ja kostar ibland pengar och ger trivsel, rykte eller lärtakt resten av terminen. Nej kostar inget.
+  // happy/learn gäller terminen ut (sim.radTrivsel/radLar), rep och nu (trivsel i dag) direkt.
+  const RAD = {
+    rast: { name: 'Längre rast', text: 'Elevrådet vill ha fem minuter längre rast. Det blir lite mindre tid till lektionerna.', kr: 0, happy: 6, learn: -0.04, rep: 1 },
+    frukt: { name: 'Fruktstund', text: 'Elevrådet vill ha frukt på förmiddagen varje dag.', kr: 400, happy: 4, rep: 1 },
+    lekplats: { name: 'Ny lekplats', text: 'Elevrådet önskar sig en ny lekplats på skolgården: {0}.', kr: -1, rep: 2, nu: 5 },
+    disco: { name: 'Skoldisco', text: 'Elevrådet vill ordna ett disco i matsalen på fredag.', kr: 500, rep: 2, nu: 10 },
+    mobil: { name: 'Mobilfri skola', text: 'Elevrådet föreslår att mobilerna ligger i skåpet hela dagen.', kr: 0, happy: -2, learn: 0.05, rep: 2 },
+    pyjamas: { name: 'Pyjamasdag', text: 'Elevrådet vill ha en pyjamasdag. Alla kommer i pyjamas, lärarna också!', kr: 0, rep: 1, nu: 6 },
+    kompis: { name: 'Kompisbänk', text: 'Elevrådet vill ha en kompisbänk på gården där den som är ensam kan sätta sig.', kr: 250, happy: 3, rep: 2 },
+    tavling: { name: 'Klasstävling', text: 'Elevrådet vill ha en tävling om vilken klass som läser flest böcker.', kr: 300, learn: 0.04, rep: 1 },
+  };
+  const radIdag = () => S.rad && S.rad.term === S.term && S.rad.day === S.day;
+  const nyLekplats = () => {   // en lekplats som skolan inte har än, den roligaste som får plats
+    const har = new Set(sim.yards().map((o) => o.yard));
+    const k = Object.keys(YARD).filter((key) => !har.has(key)).sort((a, b) => YARD[b].fun - YARD[a].fun)
+      .find((key) => YARD[key].price <= 900 && findYardSpot(w, key, w.ex, w.by + w.bh + 4));
+    return k || null;
+  };
+  function radKort(i) {
+    const id = S.rad.ko[i], f = RAD[id], lek = id === 'lekplats' ? S.rad.lek : null;
+    const kr = id === 'lekplats' ? YARD[lek].price : f.kr;
+    const delar = [kr ? T('-{0} kr', kr) : null, f.rep ? T('+{0} rykte', f.rep) : null, f.happy > 0 || f.nu ? T('+trivsel') : f.happy < 0 ? T('-trivsel') : null, f.learn > 0 ? T('+lärande') : f.learn < 0 ? T('-lärande') : null].filter(Boolean);
+    return { id: 'rad', title: T('Elevrådet ({0} av 3)', i + 1), text: f.text, v: lek ? [T(YARD[lek].name)] : [], opts: [
+      { label: T('Ja: {0}', T(f.name)), sub: delar.join(' · '), run() {
+        if (kr && S.cash < kr) return T('Det finns inte {0} kr i kassan', kr);
+        if (kr) cash(-kr);
+        if (f.rep) rep(f.rep);
+        if (f.nu) happyAll(f.nu);
+        if (lek) { const p = findYardSpot(w, lek, w.ex, w.by + w.bh + 4); if (p && placeYard(w, lek, p[0], p[1])) sim.afterBuild(); }
+        S.rad.ja.push(id); sim.hooks.sound?.('buy');
+        return T('Elevrådet jublar: {0}!', T(f.name));
+      } },
+      { label: T('Nej tack'), sub: T('Inget händer'), run() { return null; } }] };
+  }
+  function visaRad(i) { S.rad.i = i; E.card = { ...radKort(i), wasPaused: E.card?.wasPaused ?? sim.paused }; sim.paused = true; sim.hooks.sound?.('open'); }
+  E.radTrivsel = () => (S.rad?.term === S.term ? S.rad.ja.reduce((s, id) => s + (RAD[id]?.happy || 0), 0) : 0);
+  E.radLar = () => (S.rad?.term === S.term ? S.rad.ja.reduce((s, id) => s + (RAD[id]?.learn || 0), 0) : 0);
+  E.visaRad = () => {   // för proven och tick
+    if (E.card) return;
+    const lek = nyLekplats();
+    const pool = Object.keys(RAD).filter((k) => k !== 'lekplats' || lek).sort(() => rnd() - 0.5);
+    if (lek && !pool.slice(0, 3).includes('lekplats') && rnd() < 0.6) pool.unshift('lekplats');
+    S.rad = { term: S.term, day: S.day, ko: pool.slice(0, 3), ja: [], lek, i: 0 };
+    visaRad(0);
+  };
   E.visaMeny = () => { if (E.card) return; E.card = { id: 'meny', ...menyKort(), wasPaused: sim.paused }; sim.paused = true; sim.hooks.sound?.('open'); };
   E.dayStart = () => {
     if (S.wish && S.day > S.wish.until) { sim.say(T('Önskan hann inte uppfyllas: {0}', E.wishText()), 'bad'); S.wish = null; rep(-1); happyAll(-2); }

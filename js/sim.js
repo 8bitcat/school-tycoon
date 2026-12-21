@@ -617,6 +617,7 @@ export function makeSim(S, hooks = {}) {
     if (roomsOf(w, 'library').length) m += 0.05;
     if (roomsOf(w, 'art').length) m += 0.04;   // Bildsalen: kreativa elever
     if (roomsOf(w, 'cafe').length) m += sim.meny().learn;   // skolmaten: fisk
+    m += sim.events?.radLar?.() || 0;   // elevrådet (s105)
     const n = S.students.filter((s) => s.cls === r.id).length;
     m *= n <= 8 ? 1.06 : n <= 14 ? 1 : n <= 20 ? 0.93 : n <= 28 ? 0.86 : 0.8;   // stora klasser lär sig långsammare
     if (t.energy < 0.3) m *= 0.75;
@@ -816,7 +817,7 @@ export function makeSim(S, hooks = {}) {
     // Musiksalen och skoldjuren (Kunskapsön)
     const extraHappy = (roomsOf(w, 'music').length ? 4 : 0) + (roomsOf(w, 'gymhall').length ? 3 : 0) + Math.min(6, sim.petIds().length * 2);
     for (const st of S.students) {
-      let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 + sim.meny().happy : 0) + resVal('happy') * 100 + yardScore + extraHappy;
+      let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 + sim.meny().happy : 0) + (sim.events?.radTrivsel?.() || 0) + resVal('happy') * 100 + yardScore + extraHappy;
       const t = S.staff.find((p) => p.room === st.cls);
       if (t) target += (fx(t, 'happy')) * 100;
       if (st.cond) target -= 12;
