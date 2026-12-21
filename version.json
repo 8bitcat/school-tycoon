@@ -1,6 +1,6 @@
 {
-  "version": "1.6.9",
-  "title": "Påminnelsefrågan kommer efter första stjärnan, betyget säger vilka lärare som kan välja ämne och första terminen i Ekbacka är 5 dagar.",
-  "zip": "app-paket/schooltycoon-1.6.9.zip",
-  "sha256": "e0d8dd483a3bdcd67df55846737fc30f26d9d48dd14d6463589913b6408eec48"
+  "version": "1.6.10",
+  "title": "Pratbubblorna syns alltid, mössorna flyger på avslutningen, eleverna hinner till idrottssalarna, utflykten har en egen buss och mynten flyger till kassan.",
+  "zip": "app-paket/schooltycoon-1.6.10.zip",
+  "sha256": "5cb6c80aa68c63648a44dbee91450b3c582d6b771f1b4046564d822aa6903348"
 }
