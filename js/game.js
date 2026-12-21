@@ -1199,13 +1199,27 @@ export function makeGame(G) {
     if (deko < [...w.rooms.values()].filter((q) => q.type === 'class').length * 2) return t('Förslag: ställ bokhyllor och jordglober i klassrummen');
     return t('Förslag: bygg ett klassrum till – fler elever ger fler A');
   }
+  // studentmössan, centrerad på x med brättet på y; snurr 0 = platt, 1 och 3 = lutad, 2 = på kant
+  function ritaMossa(c, x, y, snurr) {
+    const ink = '#2a1c1e', svart = '#3a3048', guld = '#e8c547';
+    if (snurr === 2) { c.fillStyle = ink; c.fillRect(x - 2, y - 4, 4, 9); c.fillStyle = svart; c.fillRect(x - 1, y - 3, 2, 7); c.fillStyle = guld; c.fillRect(x + 2, y, 1, 4); return; }
+    if (snurr === 1 || snurr === 3) {
+      const d = snurr === 1 ? 1 : -1;
+      c.fillStyle = ink; for (let k = -3; k <= 3; k++) c.fillRect(x + k * 2 - 1, y + k * d - 1, 3, 3);
+      c.fillStyle = svart; for (let k = -3; k <= 3; k++) c.fillRect(x + k * 2, y + k * d, 2, 1);
+      c.fillStyle = guld; c.fillRect(x + 6, y + 3 * d + 1, 1, 3); return;
+    }
+    c.fillStyle = ink; c.fillRect(x - 7, y - 1, 14, 4); c.fillRect(x - 4, y + 2, 8, 3);
+    c.fillStyle = svart; c.fillRect(x - 6, y, 12, 2); c.fillRect(x - 3, y + 2, 6, 2);
+    c.fillStyle = guld; c.fillRect(x + 4, y + 1, 1, 4);
+  }
   // terminsavslutningen: eleverna samlas på gården, A-eleverna går upp på scenen och får diplom,
   // på universitetet kastas studentmössorna. Ett tryck hoppar fram till betyget.
   function drawCeremoni(c, rep) {
     const W = ui.W, H = ui.H, now = performance.now() / 1000;
     rep.c0 ||= now; const el = now - rep.c0;
     const aList = rep.elever.filter((e) => e.A).slice(0, 6), uni = L.stage === 'uni';
-    const tDipl = 0.9, steg = 0.55, tSlut = tDipl + aList.length * steg + (uni ? 1.6 : 0.8);
+    const tDipl = 0.9, steg = 0.55, tSlut = tDipl + aList.length * steg + (uni ? 2.4 : 0.8);
     const klar = () => { rep.cer = false; rep.t0 = null; play('report'); };
     ui.block();
     c.fillStyle = 'rgba(29,21,32,0.6)'; c.fillRect(0, 0, W, H);
@@ -1228,11 +1242,14 @@ export function makeGame(G) {
     // publiken: alla elever i två led framför scenen, de som inte är på scenen
     const pa = rep.elever.filter((e) => !aList.includes(e) || el < tDipl + aList.indexOf(e) * steg);
     const per = Math.max(1, Math.ceil(pa.length / 2)), dx = Math.min(16, Math.floor((gw - 20) / per));
+    const huvuden = [];   // var mössorna sitter, så att de kan kastas från just de huvudena (a102)
     const rita = (e, x, yb, hop, mossa) => {
       const im = elevBild(e.sprite), CH = cellH(e.sprite);
       c.fillStyle = 'rgba(43,29,46,0.25)'; c.fillRect(x + 4, yb - 2, 8, 2);
       if (im) c.drawImage(im, 0, 0, 16, CH, x, yb - CH - hop, 16, CH);
-      if (mossa) { const my = yb - CH - hop + (CH - 24) + 2; c.fillStyle = '#2a1c1e'; c.fillRect(x + 2, my, 12, 2); c.fillRect(x + 5, my + 2, 6, 2); c.fillStyle = '#e8c547'; c.fillRect(x + 12, my + 1, 1, 4); }
+      const my = yb - CH - hop + (CH - 24) + 2;
+      if (uni) huvuden.push([x + 8, my + 1, yb]);
+      if (mossa) ritaMossa(c, x + 8, my + 1, 0);
     };
     const kast = uni && el > tDipl + aList.length * steg;
     pa.forEach((e, i) => {
@@ -1253,14 +1270,23 @@ export function makeGame(G) {
       }
     });
     // studentmössorna i luften
+    // mössorna lyfter från varje elevs huvud, snurrar högt över scenen och landar på gräset (apprapporten 21 dec, a102)
     if (kast) {
-      const tk = el - (tDipl + aList.length * steg);
-      for (let i = 0; i < Math.min(18, rep.elever.length); i++) {
-        const fx = gx + 14 + ((i * 53) % (gw - 28)), v0 = 70 + (i * 17) % 40, y = gy + gh - 30 - (v0 * tk - 70 * tk * tk);
-        if (y > gy + gh - 10) continue;
-        const fl = Math.floor(tk * 8 + i) % 2;
-        c.fillStyle = '#2a1c1e'; c.fillRect(fx - 1, y - 1, 12, 4 + fl); c.fillStyle = '#3a3048'; c.fillRect(fx, y, 10, 2 + fl); c.fillStyle = '#e8c547'; c.fillRect(fx + 8, y + 2, 1, 3);
-      }
+      const tk = el - (tDipl + aList.length * steg), g = 240;
+      // mössorna landar i gräset till vänster och höger om publiken, inte på eleverna
+      const halv = Math.max(sw / 2, per * dx / 2) + 10, mitt = gx + gw / 2;
+      huvuden.forEach(([hx, hy], i) => {
+        const vanster = i % 2 === 0, zon = Math.max(8, mitt - halv - gx - 26);
+        const rx = ((i * 53 + 17) % 97) / 97, ry = ((i * 71 + 5) % 89) / 89;
+        const xl = (vanster ? gx + 24 : mitt + halv) + Math.round(rx * zon), mark = gy + 38 + Math.round(ry * Math.max(4, gh - 44));
+        const topp = gy + 3 + (i * 7) % 12, t0 = (i % 5) * 0.05, tt = Math.max(0, tk - t0);
+        const tu = Math.sqrt(2 * Math.max(4, hy - topp) / g), tn = Math.sqrt(2 * Math.max(2, mark - topp) / g), k = Math.min(1, tt / (tu + tn));
+        let y = mark, snurr = 0;
+        if (tt < tu) y = hy - (g * tu) * tt + g * tt * tt / 2;
+        else if (tt < tu + tn) y = topp + g * (tt - tu) * (tt - tu) / 2;
+        if (k < 1) snurr = Math.floor(tk * 12 + i) % 4;
+        ritaMossa(c, Math.round(hx + (xl - hx) * k), Math.round(y), snurr);
+      });
       if (!rep.kastLjud) { rep.kastLjud = true; play('fanfare'); }
     }
     // konfetti när alla diplom är utdelade
