@@ -62,7 +62,7 @@ szkoła,nauczyciel,uczniowie,klasa,symulator,zarządzanie,budowanie,pikselowa,re
 ```
 Nowości w 1.2:
 • Twoja szkoła zapisuje się w iCloud i przechodzi z tobą na nowego iPhone'a lub iPada
-• 28 nowych osiągnięć w Game Center
+• 4 nowe osiągnięcia w Game Center na Wyspie Sportu
 • Liga tygodnia: rywalizuj z dziesięcioma dyrektorami z całego świata
 • Kup działkę sąsiada i rozbuduj szkołę
 • Wybierz szkolny obiad tygodnia, a samorząd co semestr przynosi trzy pomysły

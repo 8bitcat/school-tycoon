@@ -62,7 +62,7 @@ skole,lærer,elever,klasse,karakterer,simulator,bygge,pixel,retro,spil,manager,c
 ```
 Nyt i 1.2:
 • Din skole gemmes i iCloud og følger med til en ny iPhone eller iPad
-• 28 nye præstationer i Game Center
+• 4 nye præstationer i Game Center for Idrætsøen
 • Ugeligaen: dyst mod ti skoleledere fra hele verden
 • Køb naboens grund og byg skolen ud
 • Vælg ugens skolemad, og elevrådet kommer med tre forslag hvert semester

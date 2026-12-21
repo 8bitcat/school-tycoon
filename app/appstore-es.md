@@ -62,7 +62,7 @@ colegio,profesor,alumnos,aula,clase,simulador,gestión,retro,notas,instituto,dir
 ```
 Novedades de la 1.2:
 • Tu escuela se guarda en iCloud y te acompaña a un nuevo iPhone o iPad
-• 28 nuevos logros de Game Center
+• 4 nuevos logros de Game Center para la Isla Deporte
 • Liga semanal: compite con diez directores de todo el mundo
 • Compra el terreno del vecino y amplía tu escuela
 • Elige el menú escolar de la semana, y el consejo estudiantil trae tres ideas cada trimestre

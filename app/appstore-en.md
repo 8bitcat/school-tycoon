@@ -62,7 +62,7 @@ teacher,student,classroom,class,management,simulator,campus,grades,principal,col
 ```
 New in 1.2:
 • Your school is saved in iCloud and comes with you to a new iPhone or iPad
-• 28 new Game Center achievements
+• 4 new Game Center achievements for Sports Island
 • Weekly league: compete with ten principals from around the world
 • Buy the neighbor's lot and expand your school
 • Pick the week's school lunch, and the student council brings three ideas every term
@@ -93,13 +93,15 @@ https://8bitcat.github.io/school-tycoon/
 
 3) New in 1.1: Knowledge Island, two new schools, unlocked by one star at Crown Hill University (the fifth school) or by the Knowledge Island purchase. Music Room, Art Room, Observatory, four school pets, collections with golden statues, achievements, and a 7-day in-game event (island button, top right) with a daily gift and mission. Sports Island (two more schools) unlocks with one star at the last Knowledge Island school or by the Sports Island purchase: Gym hall, Swimming pool and a sports day every 5 school days.
 
-4) Game Center (optional): silent sign-in at start; 24 achievements and 3 leaderboards; GOALS > ACHIEVEMENTS > GAME CENTER opens it. The game works fully without it.
+4) Game Center (optional): silent sign-in at start; 28 achievements (4 new in 1.2 for Sports Island) and 3 leaderboards; GOALS > ACHIEVEMENTS > GAME CENTER opens it. The game works fully without it.
+
+4b) New in 1.2: the save is also kept in iCloud key-value storage, so the school follows the player to a new iPhone or iPad with the same Apple ID (the game asks first if both have a school). No account, no server.
 
 5) Audience 4+. The ailments are invented and harmless. No realistic violence, no chat, no free text from other users, no gambling.
 
 6) Purchases (non-consumable except the school funds and State Budget): Everything, Starter pack, Research grant, Top candidates, three school funds; new in 1.1: Knowledge Island (opens both island schools + in-game money), School Pet Pack (all four pets), State Budget (consumable in-game money) and Welcome Pack (8,000 in-game kr + the cat; always in the shop; also offered once in a pop-up for 72 h after the first star), Sports Island (opens both Sports Island schools + in-game money) and Deluxe Pack (marble fountain, rainbow benches and school uniforms, found under DECORATE). Everything and Starter pack are also promoted purchases on the App Store page; tapping one there opens the game and starts the purchase. Nothing is required to progress. Restore is in the shop and settings.
 
-7) Notifications: asked only after the first good school day, with our own explanation first. Local reminders at most twice a day, never at night. If allowed, the push token, language and time zone go to our server schooltycoon.8bitcat.io: one "students miss you" push after 6 days away, and once "A new world is open!" to players away 3+ days in the 2 weeks after 1.1. Tokens are deleted after 4 weeks or when reminders are turned off.
+7) Notifications: asked only after the first good school day, with our own explanation first. Local reminders at most twice a day, never at night. If allowed, the push token, language and time zone go to our server schooltycoon.8bitcat.io: one "students miss you" push after 6 days away. Tokens are deleted after 4 weeks or when reminders are turned off.
 
 8) Data: no tracking, no ATT/IDFA, no ad or analytics SDK. Anonymous usage stats (random install id, app version, game events) to stats.8bitcat.io, declared in App Privacy (Analytics, not linked). Content updates (HTML/JS only) via 8bitcat.github.io/school-tycoon/version.json. The rating prompt may appear after a good moment, never from a button.
 

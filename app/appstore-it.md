@@ -62,7 +62,7 @@ insegnante,professore,alunni,studenti,classe,aula,gestionale,simulatore,retro,vo
 ```
 Novità della 1.2:
 • La tua scuola viene salvata su iCloud e ti segue su un nuovo iPhone o iPad
-• 28 nuovi obiettivi Game Center
+• 4 nuovi obiettivi Game Center per l'Isola dello Sport
 • Lega settimanale: sfida dieci presidi da tutto il mondo
 • Compra il terreno del vicino e amplia la scuola
 • Scegli il menù della mensa della settimana, e il consiglio studentesco porta tre idee ogni trimestre

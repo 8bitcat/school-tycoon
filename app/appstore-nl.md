@@ -62,7 +62,7 @@ leraar,leerlingen,klas,juf,meester,simulatie,bouwen,management,pixel,retro,cijfe
 ```
 Nieuw in 1.2:
 • Je school wordt bewaard in iCloud en gaat mee naar een nieuwe iPhone of iPad
-• 28 nieuwe prestaties in Game Center
+• 4 nieuwe prestaties in Game Center voor het Sporteiland
 • Weekcompetitie: neem het op tegen tien directeuren van over de hele wereld
 • Koop het perceel van de buren en breid je school uit
 • Kies de schoollunch van de week, en de leerlingenraad komt elk trimester met drie ideeën

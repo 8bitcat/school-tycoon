@@ -62,7 +62,7 @@ Hesap yok, reklam yok. İsteğe bağlı tek seferlik satın almalar – her şey
 ```
 1.2'de yenilikler:
 • Okulun iCloud'a kaydedilir ve yeni iPhone ya da iPad'ine seninle gelir
-• Game Center'da 28 yeni başarı
+• Spor Adası için Game Center'da 4 yeni başarı
 • Haftalık lig: dünyanın dört bir yanından on müdürle yarış
 • Komşunun arsasını satın al ve okulunu büyüt
 • Haftanın okul yemeğini seç; öğrenci konseyi her dönem üç öneri getirir

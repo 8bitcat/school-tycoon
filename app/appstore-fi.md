@@ -62,7 +62,7 @@ opettaja,oppilaat,luokka,simulaattori,rakennuspeli,pikseli,retro,arvosanat,johta
 ```
 Uutta versiossa 1.2:
 • Koulusi tallentuu iCloudiin ja siirtyy uuteen iPhoneen tai iPadiin
-• 28 uutta Game Center -saavutusta
+• 4 uutta Game Center -saavutusta Urheilusaarelle
 • Viikkoliiga: kilpaile kymmentä rehtoria vastaan eri puolilta maailmaa
 • Osta naapurin tontti ja laajenna kouluasi
 • Valitse viikon kouluruoka, ja oppilaskunta tuo kolme ehdotusta joka lukukausi

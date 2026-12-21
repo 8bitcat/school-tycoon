@@ -62,7 +62,7 @@ professor,aluno,sala de aula,classe,simulador,gerenciar,construir,pixel,retro,co
 ```
 Novidades da 1.2:
 • Sua escola é salva no iCloud e vai junto para um novo iPhone ou iPad
-• 28 novas conquistas no Game Center
+• 4 novas conquistas no Game Center para a Ilha do Esporte
 • Liga semanal: dispute com dez diretores do mundo todo
 • Compre o terreno do vizinho e amplie a escola
 • Escolha a merenda da semana, e o grêmio estudantil traz três ideias a cada período

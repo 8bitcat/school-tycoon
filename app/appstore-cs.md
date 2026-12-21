@@ -62,7 +62,7 @@ Vytvořilo 8bitcat.
 ```
 Novinky ve verzi 1.2:
 • Tvoje škola se ukládá na iCloud a přejde s tebou na nový iPhone nebo iPad
-• 28 nových úspěchů v Game Center
+• 4 nové úspěchy v Game Center pro Sportovní ostrov
 • Týdenní liga: soupeř s deseti řediteli z celého světa
 • Kup sousední pozemek a rozšiř školu
 • Vyber školní oběd na týden a žákovská rada přinese každé pololetí tři nápady

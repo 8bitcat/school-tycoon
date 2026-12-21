@@ -62,7 +62,7 @@ lehrer,schüler,klassenzimmer,klasse,simulation,aufbauspiel,wirtschaftsspiel,ret
 ```
 Neu in 1.2:
 • Deine Schule wird in iCloud gesichert und kommt mit auf ein neues iPhone oder iPad
-• 28 neue Erfolge im Game Center
+• 4 neue Erfolge im Game Center für die Sportinsel
 • Wochenliga: Tritt gegen zehn Rektoren aus aller Welt an
 • Kaufe das Nachbargrundstück und baue deine Schule aus
 • Wähle das Schulessen der Woche, und der Schülerrat bringt jedes Halbjahr drei Ideen

@@ -62,7 +62,7 @@ prof,professeur,élèves,classe,gestion,simulation,construction,pixel,rétro,not
 ```
 Nouveautés de la 1.2 :
 • Ton école est sauvegardée dans iCloud et te suit sur un nouvel iPhone ou iPad
-• 28 nouveaux succès Game Center
+• 4 nouveaux succès Game Center pour l'Île du Sport
 • Ligue de la semaine : affronte dix directeurs du monde entier
 • Achète le terrain du voisin et agrandis ton école
 • Choisis le menu de la cantine, et le conseil des élèves propose trois idées par trimestre

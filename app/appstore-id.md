@@ -62,7 +62,7 @@ guru,murid,siswa,kelas,simulasi,simulator,manajemen,pixel,retro,kampus,game,meng
 ```
 Baru di 1.2:
 • Sekolahmu tersimpan di iCloud dan ikut pindah ke iPhone atau iPad baru
-• 28 pencapaian baru di Game Center
+• 4 pencapaian baru di Game Center untuk Pulau Olahraga
 • Liga mingguan: bersaing dengan sepuluh kepala sekolah dari seluruh dunia
 • Beli lahan tetangga dan perluas sekolahmu
 • Pilih menu makan siang minggu ini, dan OSIS membawa tiga usulan tiap semester
