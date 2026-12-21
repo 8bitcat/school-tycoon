@@ -73,6 +73,10 @@ prof = plistlib.loads(raw[raw.index(b'<?xml'):raw.index(b'</plist>') + 8])
 pe = prof['Entitlements']
 team = prof['TeamIdentifier'][0]
 ent = plistlib.load(open(sys.argv[2], 'rb'))
+# Xcode-variabler som xtool inte fyller i (molnsparningen 1.2: ubiquity-kvstore-identifier)
+for k, v in list(ent.items()):
+    if isinstance(v, str) and '$(TeamIdentifierPrefix)' in v:
+        ent[k] = v.replace('$(TeamIdentifierPrefix)', team + '.')
 ent.update({
     'application-identifier': pe['application-identifier'],
     'com.apple.developer.team-identifier': team,

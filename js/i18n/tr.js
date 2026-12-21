@@ -1183,5 +1183,7 @@ export default {
     "Elevrådet vill ha en kompisbänk på gården där den som är ensam kan sätta sig.": "Öğrenci meclisi bahçeye yalnız olanların oturabileceği bir arkadaşlık bankı istiyor.",
     "Klasstävling": "Sınıf yarışması",
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "Öğrenci meclisi en çok kitap okuyan sınıfın seçileceği bir yarışma istiyor.",
+    "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "iCloud’da {0} tarihli kayıtlı bir okul var. Yüklemek ister misin? Bu cihazdaki okulun yerini alır.",
+    "Din skola hämtades från iCloud": "Okulun iCloud’dan yüklendi",
   },
 };

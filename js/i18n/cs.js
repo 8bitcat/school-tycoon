@@ -1183,5 +1183,7 @@ export default {
     "Elevrådet vill ha en kompisbänk på gården där den som är ensam kan sätta sig.": "Žákovská rada chce na dvůr kamarádskou lavičku, kam si může sednout ten, kdo je sám.",
     "Klasstävling": "Soutěž tříd",
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "Žákovská rada chce soutěž, která třída přečte nejvíc knih.",
+    "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "V iCloudu je uložená škola z {0}. Chceš ji načíst? Škola v tomto zařízení bude nahrazena.",
+    "Din skola hämtades från iCloud": "Tvoje škola byla načtena z iCloudu",
   },
 };

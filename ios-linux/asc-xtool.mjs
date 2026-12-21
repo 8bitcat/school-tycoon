@@ -72,13 +72,15 @@ async function signering(ut) {
   // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (School Tycoon bygge 1, 13 dec).
   // 1.1: GAME_CENTER (com.apple.developer.game-center i App.entitlements, Game Center-pluginen). Gratis förmåga.
   const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
-  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE', 'GAME_CENTER']) {
+  // 1.2: ICLOUD (molnsparningen, com.apple.developer.ubiquity-kvstore-identifier). Gratis förmåga.
+  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE', 'GAME_CENTER', 'ICLOUD']) {
     if (har.has(typ)) continue;
-    await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
+    const settings = typ === 'ICLOUD' ? [{ key: 'ICLOUD_VERSION', options: [{ key: 'XCODE_6' }] }] : undefined;
+    await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ, settings }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
     console.log(`förmåga påslagen på App ID: ${typ}`);
   }
   // nycklarna som profilen måste tillåta (paketera.sh stoppar annars, Apple svarar ITMS-90163)
-  const KRAV = ['aps-environment', 'com.apple.developer.game-center'];
+  const KRAV = ['aps-environment', 'com.apple.developer.game-center', 'com.apple.developer.ubiquity-kvstore-identifier'];
   const profiler = await alla(`/v1/bundleIds/${bid.id}/profiles?limit=50`);
   let prof = null;
   for (const p of profiler) {

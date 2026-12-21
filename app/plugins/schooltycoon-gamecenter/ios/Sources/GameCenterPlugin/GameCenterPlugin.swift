@@ -30,8 +30,31 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reportAchievement", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "promoted", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "promoted", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "icloudGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "icloudSet", returnType: CAPPluginReturnPromise)
     ]
+
+    // Molnsparning (1.2, apprapporten 21 dec, s107): skolan sparas i iCloud nyckel-värde-lagret
+    // (NSUbiquitousKeyValueStore, högst 1 MB), så att den följer med till en ny telefon eller iPad med samma Apple-ID.
+    //   icloudGet({key})        → {ok, konto, value?}   konto = inloggad i iCloud på enheten
+    //   icloudSet({key, value}) → {ok, konto}
+    // Kräver com.apple.developer.ubiquity-kvstore-identifier i App.entitlements (förmågan ICLOUD på App ID:t).
+    @objc func icloudGet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key") else { call.reject("key saknas"); return }
+        let kv = NSUbiquitousKeyValueStore.default
+        kv.synchronize()
+        var r: [String: Any] = ["ok": true, "konto": FileManager.default.ubiquityIdentityToken != nil]
+        if let v = kv.string(forKey: key) { r["value"] = v }
+        call.resolve(r)
+    }
+    @objc func icloudSet(_ call: CAPPluginCall) {
+        guard let key = call.getString("key"), let value = call.getString("value") else { call.reject("key eller value saknas"); return }
+        let kv = NSUbiquitousKeyValueStore.default
+        kv.set(value, forKey: key)
+        let ok = kv.synchronize()
+        call.resolve(["ok": ok, "konto": FileManager.default.ubiquityIdentityToken != nil])
+    }
 
     // framhävda köp: id som väntar på att spelet tar emot dem (bara huvudtråden)
     private var framhavda: [String] = []

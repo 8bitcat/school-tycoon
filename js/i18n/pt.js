@@ -1183,5 +1183,7 @@ export default {
     "Elevrådet vill ha en kompisbänk på gården där den som är ensam kan sätta sig.": "O grêmio quer um banco da amizade no pátio para quem está sozinho.",
     "Klasstävling": "Competição de turmas",
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "O grêmio quer uma competição para ver qual turma lê mais livros.",
+    "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "Há uma escola salva no iCloud de {0}. Quer carregá-la? A escola deste aparelho será substituída.",
+    "Din skola hämtades från iCloud": "Sua escola foi carregada do iCloud",
   },
 };

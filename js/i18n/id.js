@@ -1183,5 +1183,7 @@ export default {
     "Elevrådet vill ha en kompisbänk på gården där den som är ensam kan sätta sig.": "OSIS ingin bangku teman di halaman untuk yang sedang sendirian.",
     "Klasstävling": "Lomba antarkelas",
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "OSIS ingin lomba kelas mana yang membaca buku paling banyak.",
+    "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "Ada sekolah tersimpan di iCloud dari {0}. Mau memuatnya? Sekolah di perangkat ini akan diganti.",
+    "Din skola hämtades från iCloud": "Sekolahmu dimuat dari iCloud",
   },
 };

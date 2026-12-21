@@ -16,6 +16,7 @@ import { bindSave, claimPendingCash, owns, PRODUCTS } from './kop.js';
 import { startShop, forSale, setKopFran } from './shop.js';
 import { startNotify } from './notify.js';
 import { buildRoom, placeDecor, rensaForTomt, TOMT_MAX, TOMT_W } from './world.js';
+import { startMoln, molnSpara, molnHamtad } from './moln.js';
 import { makeVanner } from './vanner.js';
 import { SERVER } from './notify.js';
 import { makeTavla } from './tavla.js';
@@ -98,6 +99,7 @@ const G = {
     prog.stars[LEVELS[s.level].id] = s.stars.slice();
     prog.last = s.level;
     writeJSON(PROG, prog);
+    molnSpara();   // iCloud (s107)
   },
   // Utöka tomten (s103): betala, städa där tillbyggnaden hamnar, spara och ladda skolan igen med den större byggnaden
   tomtKop(pris) {
@@ -383,7 +385,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ---------- appen kommer fram / går undan ----------
-document.addEventListener('visibilitychange', () => { if (document.hidden) { G.persist(); G.doldSedan = Date.now(); } else if (G.doldSedan) { const d = G.doldSedan; G.doldSedan = 0; G.bortaKoll(d); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { G.persist(); molnSpara(true); G.doldSedan = Date.now(); } else if (G.doldSedan) { const d = G.doldSedan; G.doldSedan = 0; G.bortaKoll(d); } });
 window.addEventListener('pagehide', () => G.persist());
 // speldagar (betygsfrågan kräver några)
 {
@@ -397,6 +399,12 @@ startNotify(G);
 meta.sessions = (meta.sessions || 0) + 1; saveMeta();
 startEvent();
 gcLogin().then(() => G.metaCheck()).catch(() => {});
+// molnsparningen (s107): hämta skolan från iCloud om den är nyare och kommer från en annan enhet
+startMoln((c) => new Promise((res) => {
+  const nar = new Date(c.t).toLocaleString(LANG, { dateStyle: 'medium', timeStyle: 'short' });
+  try { res(window.confirm(t('Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.', nar))); } catch { res(false); }
+})).catch(() => {});
+if (molnHamtad()) G.flash = { s: t('Din skola hämtades från iCloud'), life: 4 };
 // k = köp som blev klart utanför butiken (godkänt senare eller framhävt köp från App Store): tacka och ge det direkt
 startShop((k) => {
   G.persist();

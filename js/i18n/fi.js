@@ -1183,5 +1183,7 @@ export default {
     "Elevrådet vill ha en kompisbänk på gården där den som är ensam kan sätta sig.": "Oppilaskunta haluaa pihalle kaveripenkin, jolle yksinäinen voi istua.",
     "Klasstävling": "Luokkakilpailu",
     "Elevrådet vill ha en tävling om vilken klass som läser flest böcker.": "Oppilaskunta haluaa kilpailun siitä, mikä luokka lukee eniten kirjoja.",
+    "Det finns en sparad skola i iCloud från {0}. Vill du hämta den? Skolan på den här enheten ersätts.": "iCloudissa on tallennettu koulu ajalta {0}. Haluatko ladata sen? Tämän laitteen koulu korvataan.",
+    "Din skola hämtades från iCloud": "Koulusi ladattiin iCloudista",
   },
 };
