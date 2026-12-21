@@ -125,3 +125,4 @@
 - 2026-12-21 Del u104: skolkartan – låst ö visar «Öppna nu · <pris>» (priceText) med «Båda skolorna + 10 000 kr», «Eller gratis: en stjärna i <skola>» och «Du har X av 1», röd prick i stället för «NY» på flikarna, stjärnor på raderna i fritt bygge. 5 nya texter på 14 språk.
 - 2026-12-21 Del u105: Dagens belöning – «Dag 1 av 7» (+ «N dagar i rad» från 2), «I morgon: 750 kr» / «I morgon: en överraskning», bonusen bara när den finns. 3 nya texter på 14 språk.
 - 2026-12-21 u106: Tävla har en rad som förklarar listan (nollas om, plats i världen, minst 10 elever) och knapparna Syns för alla/kompisar, Blockerade och Kontakta oss längst ner.
+- 2026-12-21 Släppt 1.6.8 (självuppdatering) med u101–u106.
