@@ -347,7 +347,7 @@ export function makeSim(S, hooks = {}) {
     // snackautomaten lockar före leken (annars hinner ingen köpa när det finns en skolgård)
     if (!a.bought && rnd() < 0.35 && goSpot(a, allSpots('vend'), 'vend')) { a.bought = true; return; }
     // Kunskapsön: Musiksalen, Bildsalen och Observatoriet lockar på rasterna (en gång per rast)
-    if (!a.visited && rnd() < 0.4 && goVisit(a)) { a.visited = true; return; }
+    if (!a.visited && rnd() < 0.4 && goVisit(a, per.to - S.min)) { a.visited = true; return; }
     if (per.to - S.min > trip + 2) {
       const play = allSpots('play').filter((s) => !s.taken);
       if (play.length && rnd() < 0.7 && goPlay(a)) { a.run = 2; return; }
@@ -363,8 +363,10 @@ export function makeSim(S, hooks = {}) {
     wander(a);
   }
   // ett av besöksrummen (VISIT i data.js), slumpvis bland dem som har lediga platser
-  function goVisit(a) {
-    const opts = Object.entries(VISIT).map(([type, v]) => ({ v, sp: spotsIn(roomsOf(w, type), v.use).filter((q) => !q.taken) })).filter((o) => o.sp.length);
+  // bara platser som eleven hinner till, stannar minst tre minuter vid och hinner tillbaka från (apprapporten 21 dec, a104)
+  function goVisit(a, kvar = Infinity) {
+    const hinner = (q) => kvar > 2 + (Math.abs(a.x - q.x) + Math.abs(a.y - q.y)) / (0.9 * RUSH) + 3 + backIn(q, a.ref) + 4;
+    const opts = Object.entries(VISIT).map(([type, v]) => ({ v, sp: spotsIn(roomsOf(w, type), v.use).filter((q) => !q.taken && hinner(q)) })).filter((o) => o.sp.length);
     if (!opts.length) return false;
     const sp = S.idrDag === S.term && S.termDay === IDROTTSDAG ? opts.filter((o) => o.v.use === 'sport' || o.v.use === 'swim') : [];   // idrottsdagen
     const o = pick(sp.length ? sp : opts);
