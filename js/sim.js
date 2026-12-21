@@ -32,7 +32,7 @@ export function newSave(levelIx) {
 export function makeSim(S, hooks = {}) {
   const L = LEVELS[S.level];
   const stage = applyStage(L);   // lågstadium, högstadium, gymnasium eller universitet
-  const w = makeWorld(L, S.world);
+  const w = makeWorld(L, S.world, S.tomt || 0);   // S.tomt: köpta grannetomter (s103)
   const sim = { S, L, stage, w, agents: new Map(), msgs: [], floats: [], hooks, speed: 1, paused: false, night: 0, t: 0 };
   sim.T = (s, ...v) => s.replace(/\{(\d)\}/g, (_, i) => String(v[+i] ?? ''));   // main.js byter till i18n
   const say = (text, kind = 'info', at = null) => { sim.msgs.unshift({ text, kind, at, t: performance.now() }); if (sim.msgs.length > 30) sim.msgs.pop(); hooks.onMsg?.(text, kind, at); };

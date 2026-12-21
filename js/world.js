@@ -5,13 +5,18 @@ import { ROOMS, DECOR, ECON, YARD, YARD_ROWS, STREET_ROWS, STAGES } from './data
 
 export const T = 16;
 
-export function makeWorld(level, saved) {
-  const [bw, bh] = level.size, out = level.out;
+// Utöka tomten (apprapporten 21 dec, s103): varje köpt grannetomt gör byggnaden TOMT_W rutor bredare åt höger.
+// Ingången stannar mitt på den ursprungliga byggnaden, så allt som redan står behåller sina rutor.
+export const TOMT_W = 6, TOMT_MAX = 2;
+export const tomtPris = (levelIx, tomt) => (20000 + 10000 * Math.min(levelIx, 8)) * (1 + tomt);
+export function makeWorld(level, saved, tomt = 0) {
+  const [bw0, bh] = level.size, out = level.out, bw = bw0 + TOMT_W * tomt;
   const W = bw + out * 2, H = bh + out * 2 + YARD_ROWS + STREET_ROWS;   // skolgården och gatan: extra rader nedtill (gamla koordinater gäller)
   const bx = out, by = out;
   const w = {
     W, H, bx, by, bw, bh,
-    ex: bx + (bw >> 1), // ingångens kolumn
+    ex: bx + (bw0 >> 1), // ingångens kolumn (mitt på den ursprungliga byggnaden)
+    bw0,
     room: new Int16Array(W * H),       // rummets id, 0 = korridor/ute
     occ: new Int32Array(W * H),        // blockerande sak (objekt-id), 0 = fritt
     zone: new Int32Array(W * H),       // lekplats på skolgården (objekt-id), blockerar inte
@@ -32,6 +37,22 @@ export function makeWorld(level, saved) {
     outdoorDecor(w, level);
   }
   return w;
+}
+// sparfilens värld inför en ny grannetomt: skräpet (sparat per rutindex) städas bort, och träd, buskar och
+// lekplatser där tillbyggnaden hamnar tas bort. Returnerar lekplatsernas pris (pengarna tillbaka).
+export function rensaForTomt(sw, level, tomt) {
+  const [bw0, bh] = level.size, out = level.out, bx = out, by = out, bw = bw0 + TOMT_W * tomt;
+  const x0 = bx + bw - TOMT_W - 1, x1 = bx + bw + TOMT_W + 1, y0 = by - 2, y1 = by + bh + 1;
+  let tillbaka = 0;
+  sw.litter = [];
+  sw.objs = sw.objs.filter((o) => {
+    if (o.room) return true;
+    const ox1 = o.x + (o.fw || 1) - 1, oy1 = o.y + Math.max(1, o.fh || 1) - 1;
+    const krock = ox1 >= x0 && o.x <= x1 && oy1 >= y0 && o.y <= y1;
+    if (krock && o.yard) tillbaka += o.price || 0;
+    return !krock;
+  });
+  return tillbaka;
 }
 export function serializeWorld(w) {
   return {

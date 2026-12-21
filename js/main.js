@@ -15,7 +15,7 @@ import { happyMoment } from './rate.js';
 import { bindSave, claimPendingCash, owns, PRODUCTS } from './kop.js';
 import { startShop, forSale, setKopFran } from './shop.js';
 import { startNotify } from './notify.js';
-import { buildRoom, placeDecor } from './world.js';
+import { buildRoom, placeDecor, rensaForTomt, TOMT_MAX, TOMT_W } from './world.js';
 import { makeVanner } from './vanner.js';
 import { SERVER } from './notify.js';
 import { makeTavla } from './tavla.js';
@@ -98,6 +98,25 @@ const G = {
     prog.stars[LEVELS[s.level].id] = s.stars.slice();
     prog.last = s.level;
     writeJSON(PROG, prog);
+  },
+  // Utöka tomten (s103): betala, städa där tillbyggnaden hamnar, spara och ladda skolan igen med den större byggnaden
+  tomtKop(pris) {
+    const S0 = G.sim?.S;
+    if (!S0 || S0.cash < pris || (S0.tomt || 0) >= TOMT_MAX) return false;
+    const s = G.sim.serialize();
+    s.cash -= pris; s.tomt = (s.tomt || 0) + 1;
+    const tillbaka = rensaForTomt(s.world, LEVELS[s.level], s.tomt);
+    s.cash += tillbaka;
+    s.sparad = Date.now();
+    writeJSON(s.fritt ? frittKey(s.level) : saveKey(s.level), s);
+    G.st8('tomt_kop');
+    G.sim = null;
+    G.playLevel(s.level, false, !!s.fritt);
+    const w = G.sim.w;
+    G.game.centerOn(w.bx + w.bw - (TOMT_W >> 1), w.by + (w.bh >> 1));
+    G.game.toast(t('Grannens tomt är din! Skolan är {0} rutor bredare.', TOMT_W) + (tillbaka ? ' ' + t('{0} kr tillbaka för lekplatsen som stod där.', fmt(tillbaka)) : ''), 5);
+    play('fanfare');
+    return true;
   },
   // spelaren vill spela: senaste skolan, annars den första
   play() { G.playLevel(prog.last ?? 0); },

@@ -1,7 +1,7 @@
 // Spelskärmen: skolan, HUD:en (kassa, rykte, klocka, fart), nästa mål på en post-it, knapparna längst ner
 // (Bygg, Inred, Personal, Forska, Elever, Mål) och deras rutor. Byggläget: rummet dras på plats med fingret.
 import { ROOMS, ROOM_ORDER, DECOR, DECOR_ORDER, YARD, YARD_ORDER, ROLES, ROLE_ORDER, TRAITS, CONDITIONS, RESEARCH, LEVELS, GOAL_TEXT, GRADES, GRADE_COLOR, gradeOf, TERM_DAYS, DAY_START, periodAt, ECON, AMNEN, ERF_STEG, erfBonus, kursPris } from './data.js';
-import { T, canPlaceRoom, buildRoom, demolishRoom, placeDecor, roomAt, inMap, idx, removeObj, inBuilding, isRoomWall, isBuildingWall, canPlaceYard, placeYard, findYardSpot, doorSide, turnRoom, moveObj, rotateObj } from './world.js';
+import { T, canPlaceRoom, buildRoom, demolishRoom, placeDecor, roomAt, inMap, idx, removeObj, inBuilding, isRoomWall, isBuildingWall, canPlaceYard, placeYard, findYardSpot, doorSide, turnRoom, moveObj, rotateObj, TOMT_W, TOMT_MAX, tomtPris } from './world.js';
 import { drawWorld, drawGhost, drawTileCursor, elevBild } from './render.js';
 import { ui, text, tw, para, wrap, fit, button, iconButton, paperPanel, chalkPanel, notePanel, bar, stars, icon, fmt, C, nine, box, isDown, popIn } from './ui.js';
 import { t, dec } from './i18n.js';
@@ -82,6 +82,7 @@ export function makeGame(G) {
     }
     const classes = [...w.rooms.values()].filter((r) => r.type === 'class');
     if (classes.length < 2 && S.cash > 4000) return { txt: t('Bygg ett klassrum till'), go: () => openPanel('build') };
+    if (skolanFull() && (S.tomt || 0) < TOMT_MAX && S.cash >= tomtPris(S.level, S.tomt || 0)) return { txt: t('Skolan är full – köp grannens tomt'), go: () => openPanel('build') };
     const i = S.stars.findIndex((s) => !s);
     if (i >= 0) { const g = L.goals[i]; return { txt: t(GOAL_TEXT[g.t], fmt(g.n)) + ` (${fmt(Math.min(g.n, sim.goalValue(g)))})`, go: () => openPanel('goals') }; }
     return { txt: t('Alla stjärnor! Prova nästa skola.'), go: () => G.goto('map') };
@@ -838,6 +839,31 @@ export function makeGame(G) {
     });
     return { x: r.x, y: r.y + 24, w: r.w, h: r.h - 24 };
   }
+  // Utöka tomten (s103): skolan är full när inte ens det minsta klassrummet får plats någonstans
+  let fullV = -1, fullSvar = false;
+  function skolanFull() {
+    if (fullV === w.ver) return fullSvar;
+    const [mw, mh] = ROOMS.class.min;
+    let ok = false;
+    for (let y = w.by; y + mh <= w.by + w.bh && !ok; y++) for (let x = w.bx; x + mw <= w.bx + w.bw && !ok; x++) if (canPlaceRoom(w, 'class', x, y, mw, mh).ok) ok = true;
+    fullV = w.ver; fullSvar = !ok;
+    return fullSvar;
+  }
+  game.skolanFull = skolanFull;
+  function tomtKort(c, x, y, wd, h) {
+    const n = S.tomt || 0, max = n >= TOMT_MAX, pris = tomtPris(S.level, n), full = skolanFull();
+    nine(c, 'panel_note', x, y, wd, h, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, full && !max ? '#fff0b8' : C.note, '#b8774f'));
+    icon(c, 'hammer', x + 3, y + 3);
+    text(c, t('Grannens tomt'), x + 21, y + 5, { big: true });
+    if (max) { text(c, t('Tomten är så stor den kan bli'), x + 21, y + 15, { color: C.grey }); return; }
+    text(c, t('{0} kr', fmt(pris)), x + 21, y + 15, { color: S.cash >= pris ? C.green : C.red });
+    text(c, fit(full ? t('Skolan är full. Köp tomten och bygg vidare åt höger') : t('Skolan blir {0} rutor bredare åt höger', TOMT_W), wd - 70), x + 4, y + 26, { color: full ? C.ink : C.ink2 });
+    button(c, x + wd - 62, y + 9, 58, 18, t('Köp'), () => {
+      if (S.cash < pris) { G.openShop?.(null, 'tomt'); return; }
+      ask(t('Köpa grannens tomt?'), t('Skolan blir {0} rutor bredare åt höger. Det kostar {1} kr.', TOMT_W, fmt(pris)), t('Ja, köp'), () => G.tomtKop(pris));
+    }, { color: S.cash >= pris ? 'green' : 'blue', big: false });
+    game.rects['build:tomt'] = [x, y, wd, h];
+  }
   function panelBuild(c, r0) {
     const yard = st.tab === 'yard';
     const r = panelTabs(c, r0, [['rooms', t('Rum'), 'hammer'], ['yard', t('Skolgården'), 'smile']], yard ? 'yard' : 'rooms', (id) => { st.tab = id; ui.resetScroll('build'); });
@@ -862,8 +888,11 @@ export function makeGame(G) {
       });
       return;
     }
-    const all = ROOM_ORDER;
-    list(c, 'build', r, ch + 4, Math.ceil(all.length / cols), (row, y) => {
+    const all = ROOM_ORDER, rader = Math.ceil(all.length / cols), forst = skolanFull() && (S.tomt || 0) < TOMT_MAX;
+    list(c, 'build', r, ch + 4, rader + 1, (row0, y) => {
+      // grannens tomt: överst när skolan är full, annars sist
+      if (forst ? row0 === 0 : row0 === rader) { tomtKort(c, r.x, y, r.w, ch); return; }
+      const row = forst ? row0 - 1 : row0;
       for (let k = 0; k < cols; k++) {
         const i = row * cols + k; if (i >= all.length) break;
         const type = all[i], def = ROOMS[type], x = r.x + k * (cw + 4);
