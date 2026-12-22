@@ -1,4 +1,4 @@
-# Överlämning – School Tycoon (2026-12-21, uppdrag «Bygg alla 28 val i apprapport 2»)
+# Överlämning – School Tycoon (2026-12-22, uppdrag «Bygg alla 28 val i apprapport 2»)
 
 ## Läget nu
 - **Rapportvalen:** 27 av 28 är klara (`framsteg.mjs`: 27/28). p109 hoppades över. p101 väntar, se nedan.
@@ -17,6 +17,7 @@
   - ny kampanjtext och «Nyheter» på 15 språk (p106).
 - **In-App Event «Vintersportveckan 2027»** (6850345084) ligger i eget inskick 9106cfa5 (WAITING_FOR_REVIEW).
   Den publiceras 31 dec och pågår 7–13 jan.
+- **Kollat 22 dec:** 1.2 står fortfarande som WAITING_FOR_REVIEW (`asc-app.mjs koll --version 1.2`). Inget nytt arbete väntar.
 - Inga bakgrundsjobb finns kvar.
 
 ## Väntar på
