@@ -1,6 +1,6 @@
 {
-  "version": "1.7.0",
-  "title": "All grafik är omritad: elever, klassrum, skolgård, menyer och ikoner.",
-  "zip": "app-paket/schooltycoon-1.7.0.zip",
-  "sha256": "b4774a4b1e5f485af97c85ce7bae70d2467fcda929ea79e6a39cb372d5e5f2f4"
+  "version": "1.7.1",
+  "title": "Personalrutan fryser inte längre när alla sökande är anställda",
+  "zip": "app-paket/schooltycoon-1.7.1.zip",
+  "sha256": "3c602b7d946230b7e322686e5eefba145f1b94feff2ee9826b5b94631eeeed0e"
 }
