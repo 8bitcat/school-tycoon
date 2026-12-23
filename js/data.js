@@ -301,21 +301,24 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: ['sniffles', 'scrape', 'sugar', 'prank', 'doodle', 'feud', 'lonely', 'testjitters', 'mathpanic', 'daydream', 'screen', 'forget'],
     intro: 'Högstadiet! Skärmögon och läxglömska. Bygg labbet och forska fram botemedel.',
-    goals: [{ t: 'research', n: 2 }, { t: 'aTerm', n: 12 }, { t: 'rep', n: 75 }],
+    goals: [{ t: 'research', n: 2 }, { t: 'aTerm', n: 25 }, { t: 'rust', n: 10 }],
+    goals0: [{ t: 'research', n: 2 }, { t: 'aTerm', n: 12 }, { t: 'rep', n: 75 }],
   },
   {
     id: 'stadspark', name: 'Stadsparkens gymnasium', stage: 'gym', cash: 24000, size: [34, 20], out: 5, rep: 35,
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 4),
     intro: 'Ett stort gymnasium mitt i stan. Matsal och bibliotek – och fnissattacker.',
-    goals: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 20 }, { t: 'cash', n: 60000 }],
+    goals: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 45 }, { t: 'cash', n: 100000 }],
+    goals0: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 20 }, { t: 'cash', n: 60000 }],
   },
   {
     id: 'kronhojden', name: 'Kronhöjdens universitet', stage: 'uni', cash: 30000, size: [38, 22], out: 5, rep: 40,
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 7),
     intro: 'Universitetet! Bygg föreläsningssalar och anställ professorer. Allt ska vara A!',
-    goals: [{ t: 'aTerm', n: 30 }, { t: 'rep', n: 90 }, { t: 'research', n: 8 }],
+    goals: [{ t: 'aTerm', n: 30 }, { t: 'rust', n: 20 }, { t: 'research', n: 10 }],
+    goals0: [{ t: 'aTerm', n: 30 }, { t: 'rep', n: 90 }, { t: 'research', n: 8 }],
   },
   // ---------- Kunskapsön (1.4): en ny värld med två skolor, svårare än staden ----------
   {
@@ -323,14 +326,16 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 6),
     intro: 'Välkommen till Kunskapsön! Konstskolans elever vill måla och spela. Bygg Musiksalen och Bildsalen.',
-    goals: [{ t: 'aTerm', n: 22 }, { t: 'culture', n: 300 }, { t: 'rep', n: 85 }],
+    goals: [{ t: 'aTerm', n: 22 }, { t: 'culture', n: 200 }, { t: 'rust', n: 25 }],
+    goals0: [{ t: 'aTerm', n: 22 }, { t: 'culture', n: 300 }, { t: 'rep', n: 85 }],
   },
   {
     id: 'polstjarnan', world: 'on', name: 'Rymdakademin Polstjärnan', stage: 'uni', cash: 36000, size: [40, 24], out: 5, rep: 40, ground: 'sand',
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art', 'observatory'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 7),
     intro: 'Rymdakademin på öns topp. Bygg Observatoriet, forska fram Snurrstopparen och ge studenterna toppbetyg!',
-    goals: [{ t: 'aTerm', n: 36 }, { t: 'research', n: 10 }, { t: 'students', n: 100 }],
+    goals: [{ t: 'aTerm', n: 36 }, { t: 'research', n: 13 }, { t: 'students', n: 115 }],
+    goals0: [{ t: 'aTerm', n: 36 }, { t: 'research', n: 10 }, { t: 'students', n: 100 }],
   },
   // ---------- Idrottsön (apprapporten 17 dec, s9): gympasal, simhall, nya krämpor och en idrottsdag varje termin ----------
   {
@@ -338,16 +343,25 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'gymhall', 'pool'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 8),
     intro: 'Välkommen till Idrottsön! Eleverna vill röra på sig. Bygg Gympasalen och Simhallen – idrottsdagen kommer varje termin.',
-    goals: [{ t: 'aTerm', n: 26 }, { t: 'sport', n: 400 }, { t: 'rep', n: 88 }],
+    goals: [{ t: 'aTerm', n: 26 }, { t: 'sport', n: 1000 }, { t: 'rust', n: 30 }],
+    goals0: [{ t: 'aTerm', n: 26 }, { t: 'sport', n: 400 }, { t: 'rep', n: 88 }],
   },
   {
     id: 'olympia', world: 'idrott', name: 'Olympiaakademin', stage: 'uni', cash: 40000, size: [42, 24], out: 5, rep: 40,
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'gymhall', 'pool'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS),
     intro: 'Olympiaakademin tränar framtidens mästare. Forska fram Lugna andetag och vinn guld på idrottsdagarna!',
-    goals: [{ t: 'aTerm', n: 40 }, { t: 'idrottsdag', n: 4 }, { t: 'students', n: 110 }],
+    goals: [{ t: 'aTerm', n: 40 }, { t: 'idrottsdag', n: 8 }, { t: 'students', n: 125 }],
+    goals0: [{ t: 'aTerm', n: 40 }, { t: 'idrottsdag', n: 4 }, { t: 'students', n: 110 }],
   },
 ];
+// Balansrundan 23 dec: högre mål för andra och tredje stjärnan från Norrberg och framåt (första stjärnan, som öppnar nästa skola, är oförändrad).
+// En skola som startades före ändringen behåller sina gamla mål (goals0): sparfilen har malv 2 bara när den skapats med de nya.
+export const goalsFor = (save, i) => (!save || save.malv === 2 ? LEVELS[i].goals : LEVELS[i].goals0 || LEVELS[i].goals);
+// ---------- upprustning (balansrundan 23 dec): varje rum kan rustas upp fyra gånger, nivå 1–5 ----------
+// Det är det spelaren sparar till när allt är byggt. De sista stegen är dyra med flit.
+export const RUST_KR = [500, 2500, 12000, 50000];
+export const rustPris = (niva, levelIx) => (niva >= RUST_KR.length ? null : Math.round(RUST_KR[niva] * (1 + Math.min(levelIx, 8) * 0.5) / 50) * 50);
 // världarna på skolkartan. Kunskapsön öppnas med en stjärna i Kronhöjden eller köpet Kunskapsön.
 export const WORLDS = [
   { id: 'stad', name: 'Skolstaden', icon: 'trophy', levels: [0, 1, 2, 3, 4] },
@@ -355,6 +369,7 @@ export const WORLDS = [
   { id: 'idrott', name: 'Idrottsön', icon: 'ball', levels: [7, 8], iap: 'idrottson', isNew: true, las: 'Idrottsön öppnas med en stjärna i Rymdakademin Polstjärnan – eller direkt med köpet Idrottsön.' },
 ];
 export const GOAL_TEXT = {
+  rust: 'Rusta upp rum {0} gånger',
   aTerm: '{0} A på en termin',
   rep: 'Rykte {0}',
   cash: '{0} kr i kassan',

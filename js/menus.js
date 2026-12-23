@@ -3,7 +3,7 @@
 import { ui, text, tw, para, fit, button, iconButton, paperPanel, chalkPanel, notePanel, stars, icon, fmt, C, nine, box, bar, isDown, wrap, popIn } from './ui.js';
 import { t, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, miljo, isMuted, setMuted, isMusicOff, setMusicOff, harMiljo, isMiljoOff, setMiljoOff } from './sound.js';
-import { LEVELS, GOAL_TEXT, WORLDS } from './data.js';
+import { LEVELS, GOAL_TEXT, WORLDS, goalsFor } from './data.js';
 import { meta, saveMeta, isNew, seen } from './meta.js';
 import { EVENT, GAVOR, eventActive, eventDay, eventDaysLeft, giftOpen, takeGift, mission, takeMission, MISSION_KR } from './handelse.js';
 import { CARDS, preview, giftReady, claim, gv, streakNow } from './gavor.js';
@@ -198,7 +198,7 @@ export function makeMenus(G) {
       text(c, fit(t(F.name), tabW - 25), x + 22, r.y + 6, { color: C.ink });
       ui.hit(x, r.y, tabW, tabH, () => { if (M.shopFlik === F.id) return; M.shopFlik = F.id; ui.resetScroll('m:shop'); play('tap'); G.st8('butik_flik:' + F.id); });
     });
-    // Välkomstpaketet står alltid i butiken (granskaren ska hitta köpet); rutan och «{0} h kvar» bara i 72 h efter första stjärnan
+    // Välkomstpaketet står alltid i butiken (granskaren ska hitta köpet); rutan visas en gång, utan nedräkning
     const F0 = SHOP_FLIKAR.find((F) => F.id === flik) || SHOP_FLIKAR[0];
     const keys = (F0.keys || shopForslag()).filter((k) => owns(k) || forSale(k));
     const s = ui.scroll('m:shop', r.x, ly, r.w, lh, keys.length * rowH); ui.liveScroll('m:shop');
@@ -214,8 +214,8 @@ export function makeMenus(G) {
       if (k === 'allt' || hl) { c.fillStyle = hl ? '#fff3a8' : '#ffe9a0'; c.fillRect(r.x - 2, y, r.w + 4, rowH - 2); }
       icon(c, p.icon, r.x, y + 6);
       text(c, t(p.name), r.x + 18, y + 4, { big: true });
-      // märken (G3): Populärast på Allt, Bäst värde på den största kassan, NY på de nya köpen, och erbjudandets tid
-      const tag = k === 'allt' ? t('Populärast') : p.best ? t('Bäst värde') : p.offer && G.offerOn() ? t('{0} h kvar', Math.max(1, Math.ceil((72 * 3600e3 - (Date.now() - meta.offer)) / 3600e3))) : p.isNew && isNew('kop_' + k) ? t('NY') : null;
+      // märken (G3): Bäst värde på den största kassan och NY på de nya köpen
+      const tag = p.best ? t('Bäst värde') : p.isNew && isNew('kop_' + k) ? t('NY') : null;
       if (tag) { const tx = r.x + 22 + tw(t(p.name), true), bw0 = tw(tag) + 6; c.fillStyle = C.ink; c.fillRect(tx - 1, y + 3, bw0 + 2, 9); c.fillStyle = p.offer || p.isNew && !p.best ? C.red : C.green; c.fillRect(tx, y + 4, bw0, 7); text(c, tag, tx + 3, y + 5, { color: '#fff' }); }
       { const dl = wrap(t(p.desc), r.w - 100); text(c, dl[0] || '', r.x + 18, y + 14, { color: C.ink2 }); if (dl[1]) text(c, fit(dl.slice(1).join(' '), r.w - 100), r.x + 18, y + 21, { color: C.ink2 }); }
       const own = p.once && owns(k);
@@ -279,8 +279,8 @@ export function makeMenus(G) {
   function drawOffer(c) {
     const r = panel(260, 130, t('Välkomstpaketet'));
     icon(c, 'gift', r.x, r.y);
-    para(c, t('Tack för att du spelar! Ett erbjudande bara för dig: 8 000 kr och katten Smulan, som går runt i alla dina skolor.'), r.x + 20, r.y, r.w - 20, { color: C.ink });
-    text(c, t('Gäller i 72 timmar'), r.x + 20, r.y + 40, { color: C.red });
+    para(c, t('Tack för att du spelar! Här är Välkomstpaketet: 8 000 kr och katten Smulan, som går runt i alla dina skolor.'), r.x + 20, r.y, r.w - 20, { color: C.ink });
+    text(c, t('Finns alltid i Skolbutiken'), r.x + 20, r.y + 40, { color: C.ink2 });
     button(c, r.x, r.y + r.h - 22, (r.w >> 1) - 2, 20, priceText('valkommen'), async () => {
       setKopFran('erbjudande'); const res = await buy('valkommen');
       if (res === 'ok') { play('buy'); G.persist(); G.sim?.spawnPets(); G.metaCheck?.(); M.show('reward', { title: t('Tack för köpet!'), lines: [t('Välkomstpaketet'), t('+{0} kr', fmt(8000))], icon: 'gift' }); }
@@ -397,6 +397,7 @@ export function makeStart(G) {
 // ---------- skolkartan (progressionen) ----------
 export function makeMap(G) {
   const sc = { world: LEVELS[G.lastLevel() ?? 0]?.world || 'stad' };
+  const mal = LEVELS.map((L, i) => goalsFor(G.readSave(i), i));   // en skola som startats före 1.6.14 har sina gamla mål
   miljo('meny');
   sc.draw = (c, dt, layers) => {
     layers.ui((c2) => {
@@ -442,7 +443,7 @@ export function makeMap(G) {
         para(c2, t(L.name), x + 4, y + 16, cw - 8, { big: true, lh: 10, color: open ? C.ink : C.grey });
         stars(c2, x + ((cw - 38) >> 1), y + 44, st.filter(Boolean).length, 3, 12);
         let yy = y + 60;
-        L.goals.forEach((g, k) => { icon(c2, st[k] ? 'star' : 'star_empty', x + 3, yy - 2, 8); para(c2, t(GOAL_TEXT[g.t], fmt(g.n)), x + 13, yy, cw - 16, { color: C.ink2, lh: 6 }); yy += 15; });
+        mal[i].forEach((g, k) => { icon(c2, st[k] ? 'star' : 'star_empty', x + 3, yy - 2, 8); para(c2, t(GOAL_TEXT[g.t], fmt(g.n)), x + 13, yy, cw - 16, { color: C.ink2, lh: 6 }); yy += 15; });
         if (!open) { icon(c2, 'lock', x + ((cw - 16) >> 1), y + h - 40); para(c2, t('Klara en stjärna i föregående skola'), x + 4, y + h - 22, cw - 8, { color: C.grey, lh: 6 }); return; }
         button(c2, x + 3, y + h - 22, cw - 6, 19, save ? t('Fortsätt') : t('Starta'), () => G.playLevel(i), { color: 'green', big: false });
         if (save) button(c2, x + 3, y + h - 40, cw - 6, 15, t('Börja om'), () => { if (sc.confirm === i) { G.playLevel(i, true); } else { sc.confirm = i; G.toast(t('Tryck igen för att börja om skolan')); } }, { color: 'red', big: false });

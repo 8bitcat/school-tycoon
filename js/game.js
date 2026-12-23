@@ -66,6 +66,10 @@ export function makeGame(G) {
     // ett rum med personal står tomt (apprapporten 17 dec, u9: lappen bad aldrig om lärare nummer två, och eleverna kom inte)
     for (const ro of L.roles) { const lk = lacking(ro); if (lk.length && ROLES[ro].room) return { txt: t('Anställ {0} till {1} {2}', t(ROLES[ro].name), t(ROOMS[ROLES[ro].room].name), lk[0].n), go: () => openPanel('staff', ro) }; }
     if (!has('toilet')) return { txt: t('Bygg toaletter'), go: () => openPanel('build') };
+    if (S.level === 0 && S.term === 1 && !S.fritt && !S.stats.rust) {
+      const r1 = [...w.rooms.values()].find((r) => r.type === 'class' && sim.rustPris(r) != null);
+      if (r1 && S.cash >= sim.rustPris(r1) + 1500) return { txt: t('Rusta upp {0}: {1} kr', t(ROOMS.class.name), fmt(sim.rustPris(r1))), go: () => { st.panel = null; st.mode = null; st.sel = { kind: 'room', id: r1.id }; centerOn(r1.x + r1.w / 2, r1.y + r1.h / 2); } };
+    }
     const sick = S.students.find((s) => s.cond && s.cond.diag);
     if ((sick || S.day >= 2) && L.rooms.includes('nurse') && !has('nurse')) return { txt: t('Bygg skolsköterskan'), go: () => openPanel('build') };
     if (has('nurse') && !staffed('nurse')) return { txt: t('Anställ en skolsköterska'), go: () => openPanel('staff', 'nurse') };
@@ -85,6 +89,13 @@ export function makeGame(G) {
     if (classes.length < 2 && S.cash > 4000) return { txt: t('Bygg ett klassrum till'), go: () => openPanel('build') };
     if (skolanFull() && (S.tomt || 0) < TOMT_MAX && S.cash >= tomtPris(S.level, S.tomt || 0)) return { txt: t('Skolan är full – köp grannens tomt'), go: () => openPanel('build') };
     const i = S.stars.findIndex((s) => !s);
+    // upprustningen: första gången i första skolan, när kassan är stor och när alla stjärnor är tagna (balansrundan 23 dec)
+    const ru = S.fritt ? null : sim.rustNasta(), rp = ru ? sim.rustPris(ru) : 0;
+    const visaRum = () => { st.panel = null; st.mode = null; st.sel = { kind: 'room', id: ru.id }; centerOn(ru.x + ru.w / 2, ru.y + ru.h / 2); };
+    const klara = i < 0 && !S.fritt, sista = !LEVELS[S.level + 1];
+    if (ru && !(klara && !sista) && S.cash >= rp && (S.cash >= rp * 4 + 3000 || klara)) return { txt: t('Rusta upp {0}: {1} kr', t(ROOMS[ru.type].name), fmt(rp)), go: visaRum };
+    if (ru && klara && sista) return { txt: t('Spara till {0}: {1} av {2} kr', t(ROOMS[ru.type].name), fmt(Math.max(0, S.cash)), fmt(rp)), go: visaRum };
+    if (klara && sista) return { txt: t('Hela skolan har högsta nivån!'), go: () => openPanel('goals') };
     if (i >= 0) { const g = L.goals[i]; return { txt: t(GOAL_TEXT[g.t], fmt(g.n)) + ` (${fmt(Math.min(g.n, sim.goalValue(g)))})`, go: () => openPanel('goals') }; }
     return { txt: t('Alla stjärnor! Prova nästa skola.'), go: () => G.goto('map') };
   }
@@ -164,6 +175,12 @@ export function makeGame(G) {
     play('build');
     try { window.stats8?.h('rum_' + g.type); } catch { /* ingen statistik */ }
     sim.afterBuild();
+    // första klassrummet någonsin: en belöning direkt (balansrundan 23 dec)
+    if (g.type === 'class' && S.level === 0 && !S.fritt && !meta.forstaKlass && !S.stats.terms.length) {
+      meta.forstaKlass = 1; saveMeta(); S.cash += 500; game.forstaKr = 500;
+      play('coin'); G.myntTill(ui.W >> 1, ui.H >> 1, 500); G.st8('forsta_klassrum');
+      if (!G.guide?.on) toast(t('Kommunen ger {0} kr för ditt första klassrum!', 500), 3.5);
+    }
     G.persist();
     st.mode = null; st.ghost = null;
     // naturligt nästa steg: personal till rummet
@@ -304,6 +321,7 @@ export function makeGame(G) {
   function toast(txt, life = 2.6, knapp = null) { st.toast = { txt, life, knapp }; }
   // pengarna tar slut (apprapporten 17 dec, p2): hur mycket som fattas och en knapp till skolkassan i butiken
   function pengarSaknas(kostnad) {
+    window.balans8?.valutaSlut();
     const fattas = Math.ceil(kostnad - S.cash);
     toast(t('Inte tillräckligt med pengar') + (fattas > 0 ? '\n' + t('Det fattas {0} kr', fmt(fattas)) : ''), 4.5, { label: t('Skolkassan'), fn: () => { st.toast = null; G.openShop('kassa1', 'pengar_slut'); } });
   }
@@ -409,7 +427,7 @@ export function makeGame(G) {
     // höger: meny, butik, paus, fart och ön – med text under, och träffytan 28×28 (≈ 44 pt på iPhone)
     let hx = R0 - 24;
     hudBtn(c, hx, 'gear', t('Meny'), () => G.openPause()); hx -= HUD_STEP;
-    hudBtn(c, hx, 'bag', t('Butik'), () => G.openShop(null, G.offerOn?.() ? 'hud_erbjudande' : 'hud'), { badge: G.offerOn?.() ? G.offerTimmar() + 'H' : null }); hx -= HUD_STEP;   // välkomstpaketet: timmar kvar (p6)
+    hudBtn(c, hx, 'bag', t('Butik'), () => G.openShop(null, G.offerOn?.() ? 'hud_erbjudande' : 'hud'), {}); hx -= HUD_STEP;
     hudBtn(c, hx, sim.paused ? 'play' : 'pause', sim.paused ? t('Spela') : t('Paus'), () => { sim.paused = !sim.paused; }); hx -= HUD_STEP;
     hudBtn(c, hx, 'fast', t('Fart'), () => { sim.speed = sim.speed >= 3 ? 1 : sim.speed + 1; sim.paused = false; }, { badge: sim.speed + 'x' }); hx -= HUD_STEP;
     // händelsen «Kunskapsön öppnar» (1.4): ön-knappen med prick när dagens gåva väntar
@@ -735,7 +753,7 @@ export function makeGame(G) {
     } else if (s.kind === 'room') {
       const r = w.rooms.get(s.id); if (!r) { st.sel = null; return; }
       const def = ROOMS[r.type];
-      const inner = paperPanel(c, x, y, w0, r.type === 'class' ? 134 : r.type === 'cafe' ? 132 : 114, null, () => { st.sel = null; });
+      const inner = paperPanel(c, x, y, w0, (r.type === 'class' ? 134 : r.type === 'cafe' ? 132 : 114) + 34, null, () => { st.sel = null; });
       icon(c, def.icon, inner.x, inner.y - 3);
       text(c, t(def.name), inner.x + 18, inner.y, { big: true });
       let yy = inner.y + 14;
@@ -771,6 +789,21 @@ export function makeGame(G) {
         game.rects.meny = [inner.x, inner.y + inner.h - 53, inner.w, 16];
       }
       if (r.type !== 'class') para(c, t(def.desc), inner.x, yy, inner.w, { color: C.ink2 });
+      // rusta upp: rummets nivå som fem stjärnor och knappen till nästa nivå (balansrundan 23 dec)
+      {
+        const rp = sim.rustPris(r), ry = inner.y + inner.h - (r.type === 'class' || r.type === 'cafe' ? 53 : 35) - 24;
+        stars(c, inner.x, ry - 11, 1 + (r.niva || 0), 5, 9);
+        if (rp == null) text(c, fit(t('Högsta nivån: 5 stjärnor'), inner.w), inner.x, ry + 8, { color: C.green });
+        else button(c, inner.x, ry, inner.w, 22, t('Rusta upp: {0} kr', fmt(rp)), () => {
+          if (!sim.rusta(r)) return;
+          sim.float(r.x + r.w / 2 - 0.5, r.y + 1, '-' + fmt(rp), '#d9493d', true);
+          (sim.bygg ||= []).push({ x: r.x, y: r.y, w: r.w, h: r.h, t0: performance.now() });
+          play('build'); G.persist(); G.st8('rusta_' + r.niva);
+          toast(t('{0} har nu nivå {1} av {2}', t(def.name), 1 + r.niva, 5), 2.6);
+          if (!sim.rustNasta()) window.balans8?.ingetAttKopa();
+        }, { color: 'green', big: false, sub: { larande: t('+lärande'), behandling: t('Hjälper eleverna snabbare'), forskning: t('Labbet forskar snabbare'), trivsel: t('+trivsel') }[sim.rustSlag(r)], disabled: S.cash < rp, onDisabled: () => pengarSaknas(rp) });
+        game.rects.rusta = [inner.x, ry, inner.w, 22];
+      }
       button(c, inner.x, inner.y + inner.h - 35, inner.w, 16, t('Vrid (flytta dörren)'), () => {
         if (turnRoom(w, r)) { play('build'); sim.afterBuild(); G.persist(); }
         else { play('fel'); toast(t('Dörren får inte plats på någon annan vägg här')); }
@@ -1116,7 +1149,7 @@ export function makeGame(G) {
       text(c, `${fmt(Math.min(v, g.n))} / ${fmt(g.n)}`, r.x + 24 + Math.min(160, r.w - 80), y + 11, { color: C.ink2 });
       y += 24;
     });
-    text(c, fit(t('En stjärna låser upp nästa skola.'), r.w - 118), r.x + 116, r.y + r.h - 16, { color: C.ink2 });   // bredvid knappen, inte under den (omritningen)
+    text(c, fit(LEVELS[S.level + 1] ? t('En stjärna låser upp nästa skola.') : t('Upprustning: {0} av {1} steg', [...w.rooms.values()].reduce((s, q) => s + (q.niva || 0), 0), w.rooms.size * 4), r.w - 118), r.x + 116, r.y + r.h - 16, { color: C.ink2 });   // bredvid knappen, inte under den (omritningen)
     const prog = S.stats.terms.length ? S.stats.terms[S.stats.terms.length - 1] : null;
     if (prog) text(c, t('Förra terminen: {0} A, {1} B, {2} C', prog.count.A, prog.count.B, prog.count.C), r.x + 116, r.y + r.h - 7, { color: C.ink2 });
     button(c, r.x, r.y + r.h - 20, 110, 20, t('Alla skolor'), () => G.goto('map'), { color: 'blue', icon: 'trophy' });
