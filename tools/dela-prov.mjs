@@ -4,10 +4,10 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { startServer } from './serve.mjs';
-const PORT = 8977, BUNDLE = 'io.eightbitcat.schooltycoon', ID = '6846571825';
+const PORT = +(process.env.PROV_PORT || 8977), BUNDLE = 'io.eightbitcat.schooltycoon', ID = '6846571825';
 fs.mkdirSync('shots', { recursive: true });
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const fel = [];
 const ok = (villkor, text) => { console.log((villkor ? '✓ ' : '✗ ') + text); if (!villkor) fel.push(text); };

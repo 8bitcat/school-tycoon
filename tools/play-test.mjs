@@ -8,11 +8,11 @@ import { startServer } from './serve.mjs';
 
 const arg = (k, d) => (process.argv.includes('--' + k) ? process.argv[process.argv.indexOf('--' + k) + 1] : d);
 const STAGE = +arg('lokal', 1), DAYS = +arg('dagar', 3), SPEED = +arg('fart', 1), CLERK = process.argv.includes('--kassor');
-const PORT = 8976 + STAGE + (CLERK ? 2 : 0);
+const PORT = +(process.env.PROV_PORT || 8976) + STAGE + (CLERK ? 2 : 0);
 const log = (...a) => console.log(`[lokal ${STAGE}${CLERK ? '+kassör' : ''}]`, ...a);
 
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await br.newPage({ viewport: { width: 1152, height: 648 } });
 page.on('pageerror', (e) => log('SIDFEL', e.message));
 await page.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));

@@ -8,9 +8,9 @@
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { startServer } from './serve.mjs';
-const PORT = 8977, INSPELAT = 'D:/GamesProjects/miljoljud/inspelat';
+const PORT = +(process.env.PROV_PORT || 8977), INSPELAT = 'D:/GamesProjects/miljoljud/inspelat';
 const srv = await startServer(PORT);
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 let fel = 0;
 const ok = (v, txt) => { console.log(`${v ? '✓' : '✗'} ${txt}`); if (!v) fel++; };
 

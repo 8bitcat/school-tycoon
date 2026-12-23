@@ -8,9 +8,9 @@ import { startServer } from './serve.mjs';
 const OUT = process.argv[2] || 'shots/guide';
 const LANG = process.argv[3] || 'sv';
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8995;
+const PORT = +(process.env.PROV_PORT || 8995);
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const fail = []; const check = (ok, m) => { if (!ok) fail.push(m); console.log((ok ? 'OK  ' : 'FEL ') + m); };
 const errors = [], hits = [];
 

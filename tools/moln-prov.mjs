@@ -6,9 +6,9 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 
-const PORT = 9850 + Math.floor(Math.random() * 100);
+const PORT = +(process.env.PROV_PORT || 9850) + Math.floor(Math.random() * 100);
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 let fel = 0;
 const ok = (v, s) => { console.log((v ? 'OK  ' : 'FEL ') + s); if (!v) fel++; };
 

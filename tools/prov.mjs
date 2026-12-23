@@ -8,7 +8,7 @@ import { startServer } from './serve.mjs';
 const PORT = +(process.env.PROV_PORT || 8975);
 const srv = await startServer(PORT);
 fs.mkdirSync('shots', { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: 874, height: 402 }, deviceScaleFactor: 3, hasTouch: false });
 const page = await ctx.newPage();
 // stats8 tystnar under automatiska tester (navigator.webdriver) – dölj flaggan; anropen fångas nedan och når aldrig servern

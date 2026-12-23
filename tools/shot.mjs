@@ -10,7 +10,7 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8971;
+const PORT = +(process.env.PROV_PORT || 8971);
 const URL = `http://127.0.0.1:${PORT}/index.html`;
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
 const lang = process.argv.includes('--en') ? 'en' : 'sv';
@@ -130,7 +130,7 @@ const SCENES = {
 
 const errors = [];
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
   for (const size of SIZES) {
     const ctx = await browser.newContext({ viewport: size.viewport, deviceScaleFactor: size.deviceScaleFactor, isMobile: size.isMobile, hasTouch: size.hasTouch });
