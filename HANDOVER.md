@@ -1,25 +1,21 @@
-# Överlämning – School Tycoon (2026-12-23, avslutande: 1.2 är ute, inget arbete pågår)
-
-## Balansrundan 23 dec (grenen `balans`, väntar på släpp som 1.6.14)
-- Upprustning av rum, nya mål i skola 3–9 för nystartade skolor, snabbare start och `js/balans8.js` (händelserna b7). Se BESLUT.md.
-- `version.json` är inte höjd och inget paket är byggt. Släpps med `tools/slapp.mjs` på `main` efter merge.
+# Överlämning – School Tycoon (2026-12-23 kväll: omritat, 1.7.0 ute, 1.3 väntar på granskning)
 
 ## Läget nu
-- **Rapportvalen:** 27 av 28 är klara (`framsteg.mjs`: 27/28). p109 hoppades över. p101 väntar, se nedan.
-  Rapporten: https://kingensdator.taildec823.ts.net/rapport/school-tycoon/
-- **Självuppdatering 1.6.13 är live** (https://8bitcat.github.io/school-tycoon/version.json). Den har allt utom iCloud-delen,
-  som kräver bygge 5:
-  - butiksflikar och butiksmätning (p102–p103),
-  - lyxprovet och öknappen på stjärnrutan (p104–p105),
-  - skolmat och elevråd (s104–s105), sedan 1.6.12,
-  - vintersportveckan, grannens tomt och veckoligan (s101–s103), sedan 1.6.11.
-- **App Store 1.2** (bygge 5, hemmabygge) är ute sedan 23 dec 10:36 (inskick 7ae8f331). Den ersatte 1.1. Med i versionen:
-  - iCloud-sparningen (s107),
-  - Game Center på versionen och de 4 nya Idrottsö-prestationerna (s106; 28 totalt),
-  - ny kampanjtext och «Nyheter» på 15 språk (p106).
-- **In-App Event «Vintersportveckan 2027»** (6850345084) är APPROVED (inskick 9106cfa5).
-  Den publiceras 31 dec och pågår 7–13 jan.
-- Inga bakgrundsjobb finns kvar.
+- **Omritningen är klar** (Opus 5.6, `claude-opus-5-6`). Före och efter: https://kingensdator.taildec823.ts.net/rapport/school-tycoon-omritning/
+  - Grafiken ritas av `tools/pix/ny/*.py` (körs som `python tools/pix/ny/<fil>.py`, `--prov` = bara förhandsbild).
+  - Bilder på alla scener: `node tools/omritning.mjs efter`. Tornsidan byggs med `python tools/omritsida.py`.
+- **Självuppdatering 1.7.0 är live** (all ny grafik, plus balansen från 1.6.14).
+- **App Store 1.3 (bygge 6)** är inskickad 23 dec (inskick a704ae61, AFTER_APPROVAL). Den har ny appikon, ny startbild (den gamla visade
+  Cafe Tycoons kopp) och nya bilder på 15 språk. Bygget är IN_BETA_TESTING och Carl är INSTALLED.
+- **In-App Event «Vintersportveckan 2027»** (6850345084) är APPROVED med de gamla händelsebilderna. Den publiceras 31 dec och pågår 7–13 jan.
+  De nya bilderna ligger i `app/store/event/`. De är inte uppladdade, så att godkännandet inte rörs.
+
+## Gör när 1.3 är godkänd
+1. **Medaljerna i Game Center:** kolla kvoten (`node C:/GamesProjects/_lock/asc-kvot.mjs`), ladda upp de 28 nya bilderna i `app/gc/` i
+   bakgrunden med `node app/tools/asc-gamecenter.mjs allt --nya-bilder` och skicka dem i ett eget inskick.
+   Medan 1.3 granskas: gör ingen självuppdatering, bygg till TestFlight i stället.
+2. **PPO-testet 7c2e6829:** App Store-bilderna byts när 1.3 går ut. Varianternas bilder visar fortfarande den gamla grafiken, så siffror före och
+   efter det datumet går inte att jämföra. Skriv upp datumet här. Testet är inte stoppat (slut 15 mars). Kolla att det fortfarande är APPROVED.
 
 ## Väntar på
 - **p101 (PPO):** testet «Kompisar och universitet» (7c2e6829) har gått sedan 15 dec, med 1–2 visningar om dagen.
@@ -32,8 +28,7 @@
 ## När du väcks
 1. Kolla PPO-testet (p101, se ovan). Det är det enda som är kvar av rapportens 28 val.
 2. Efter 31 dec: kolla att Vintersportveckan syns i App Store. Inget behöver skickas in.
-3. Inget väntar på granskning, i byggkön eller på grafikkortet.
-4. Commits från 23 dec är bara lokala (main före origin/main, enbart dokument). De följer med vid nästa push.
+3. 1.3 väntar på granskning, se ovan. Inget ligger i byggkön eller på grafikkortet.
 
 ## Öppna frågor
 Inga.
@@ -52,6 +47,7 @@ Inga.
   - `node tools/i18n-sprak.mjs` gav SPRÅKEN GODKÄNDA.
 
 ## Att veta
+- Alla prov: `bash tools/alla-prov.sh` (fyra åt gången). `i18n-koll` är trasig sedan tidigare. `handelse-prov` kan falla på antalet kompispar, som är slumpat: kör om det ensamt.
 - Pusha med en 8bitcat-token i en engångs-credential.helper (`gh auth token -u 8bitcat`). Byt aldrig det globala gh-kontot.
 - Använd mobilfabrikens `asc-testflight.mjs` för TestFlight-kollen. Repots kopia visar inte testarläget.
 - Bygg hemma från Git Bash med `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/school-tycoon/ios-linux/bygg.sh schooltycoon <ver>`.
