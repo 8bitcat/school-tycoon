@@ -86,7 +86,7 @@ export function makeMenus(G) {
   M.draw = (c) => {
     if (!M.open) return;
     ui.block(0, 0, ui.W, ui.H, M.open === 'reward' ? M.hide : null);
-    c.fillStyle = 'rgba(29,21,32,0.6)'; c.fillRect(0, 0, ui.W, ui.H);
+    c.fillStyle = 'rgba(38,22,30,0.6)'; c.fillRect(0, 0, ui.W, ui.H);
     if (M.t0Kind !== M.open) { M.t0Kind = M.open; M.t0 = performance.now(); }
     const pp = popIn(c, M.t0);
     ({ pause: drawPause, settings: drawSettings, gift: drawGift, shop: drawShop, more: drawMore, notis: drawNotis, reward: drawReward, event: drawEvent, offer: drawOffer, langs: drawLangs, tavla: (cc) => G.tavla.draw(cc, panel) })[M.open]?.(c);
@@ -194,8 +194,8 @@ export function makeMenus(G) {
     SHOP_FLIKAR.forEach((F, i) => {
       const x = r.x - 2 + i * (tabW + 2), on = flik === F.id;
       nine(c, on ? 'tab_on' : 'tab', x, r.y, tabW, tabH, (cc, X, Y, Ww, Hh) => box(cc, X, Y, Ww, Hh, on ? C.gold : C.paper2, C.ink));
-      icon(c, F.icon, x + 3, r.y);
-      text(c, fit(t(F.name), tabW - 22), x + 20, r.y + 4, { color: C.ink });
+      icon(c, F.icon, x + 4, r.y);
+      text(c, fit(t(F.name), tabW - 25), x + 22, r.y + 6, { color: C.ink });
       ui.hit(x, r.y, tabW, tabH, () => { if (M.shopFlik === F.id) return; M.shopFlik = F.id; ui.resetScroll('m:shop'); play('tap'); G.st8('butik_flik:' + F.id); });
     });
     // Välkomstpaketet står alltid i butiken (granskaren ska hitta köpet); rutan och «{0} h kvar» bara i 72 h efter första stjärnan
@@ -328,7 +328,7 @@ export function makeMenus(G) {
     text(c, d.title || '', W >> 1, py + 26, { big: true, align: 'center', color: C.gold });
     (d.lines || []).forEach((l, i) => text(c, fit(l, pw - 12), W >> 1, py + 40 + i * 11, { align: 'center', color: C.chalk }));
     const tt = performance.now() / 1000;
-    for (let i = 0; i < 24; i++) { const a = i * 2.6 + tt * 1.5, rr = 30 + (tt * 50 + i * 9) % 90; c.fillStyle = ['#ffd95c', '#d9493d', '#5fa8e0', '#6cc05a', '#f29bb5'][i % 5]; c.fillRect(Math.round((W >> 1) + Math.cos(a) * rr * 1.5), Math.round((H >> 1) + Math.sin(a) * rr * 0.6), 2, 2); }
+    for (let i = 0; i < 24; i++) { const a = i * 2.6 + tt * 1.5, rr = 30 + (tt * 50 + i * 9) % 90; c.fillStyle = ['#ffe272', '#dc4c44', '#58a2e4', '#6cc04e', '#f08eaa'][i % 5]; c.fillRect(Math.round((W >> 1) + Math.cos(a) * rr * 1.5), Math.round((H >> 1) + Math.sin(a) * rr * 0.6), 2, 2); }
     text(c, t('Tryck för att fortsätta'), W >> 1, py + ph - 9, { align: 'center', color: C.chalkDim });
   }
   return M;
@@ -353,7 +353,7 @@ export function makeStart(G) {
       layers.world(sc.demo.cam, (wc) => drawWorld(wc, sc.demo.sim, sc.demo.cam, { w: W / sc.demo.cam.z, h: H / sc.demo.cam.z }));
     }
     layers.ui((c2) => {
-      c2.fillStyle = 'rgba(29,21,32,0.25)'; c2.fillRect(0, 0, W, H);
+      c2.fillStyle = 'rgba(38,22,30,0.25)'; c2.fillRect(0, 0, W, H);
       const L0 = ui.safeL + 8;
       // loggan
       const logo = uiImg('logo');
@@ -402,8 +402,8 @@ export function makeMap(G) {
     layers.ui((c2) => {
       const W = ui.W, H = ui.H;
       // bakgrund: griffeltavla med kritlinjer
-      c2.fillStyle = '#24382d'; c2.fillRect(0, 0, W, H);
-      c2.fillStyle = '#2f4a3a'; for (let y = 0; y < H; y += 2) c2.fillRect(0, y, W, 1);
+      c2.fillStyle = '#233c38'; c2.fillRect(0, 0, W, H);
+      c2.fillStyle = '#2f4f46'; for (let y = 0; y < H; y += 2) c2.fillRect(0, y, W, 1);
       const r0 = paperPanel(c2, ui.safeL + 8, 18, W - ui.safeL - ui.safeR - 16, H - 26, t('Skolorna'), () => G.goto(G.prevScene || 'start'));
       // världarna (1.4): Skolstaden och Kunskapsön som flikar
       // fritt bygge (apprapporten 17 dec, s3): en egen flik när första stjärnan är tagen
@@ -412,8 +412,8 @@ export function makeMap(G) {
       flikar.forEach((Wd, i) => {
         const x = r0.x - 4 + i * (tabW + 2), on = sc.world === Wd.id;
         nine(c2, on ? 'tab_on' : 'tab', x, r0.y, tabW, 16, (cc, X, Y, Ww, Hh) => box(cc, X, Y, Ww, Hh, on ? C.gold : C.paper2, C.ink));
-        icon(c2, Wd.icon, x + 2, r0.y);
-        text(c2, t(Wd.name), x + 20, r0.y + 5, { color: C.ink });
+        icon(c2, Wd.icon, x + 4, r0.y);
+        text(c2, t(Wd.name), x + 23, r0.y + 6, { color: C.ink });
         // röd prick i stället för «NY», som i Mål-rutan (apprapporten 21 dec, u104)
         if (Wd.isNew && isNew('varld_' + Wd.id)) { c2.fillStyle = C.ink; c2.fillRect(x + tabW - 8, r0.y - 1, 8, 8); c2.fillStyle = C.red; c2.fillRect(x + tabW - 7, r0.y, 6, 6); }
         ui.hit(x, r0.y, tabW, 16, () => { sc.world = Wd.id; if (Wd.isNew) seen('varld_' + Wd.id); play('tap'); });

@@ -318,7 +318,7 @@ const layers = {
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#1d1520'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#26161e'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ui.begin(); ui.markScrolls();
   if (G.menus.open && G.sim) G.sim.paused = true;
   G.scene?.draw(ctx, dt, layers);
@@ -328,7 +328,7 @@ function frame(now) {
     if (G.flash) {
       G.flash.life -= dt;
       if (G.flash.life <= 0) G.flash = null;
-      else { const w0 = tw(G.flash.s) + 16; c.fillStyle = '#2b1d2e'; c.fillRect((ui.W - w0) >> 1, ui.H - 30, w0, 13); uiText(c, G.flash.s, ui.W >> 1, ui.H - 26, { align: 'center', color: '#ffd95c' }); }
+      else { const w0 = tw(G.flash.s) + 16; c.fillStyle = '#35222c'; c.fillRect((ui.W - w0) >> 1, ui.H - 30, w0, 13); uiText(c, G.flash.s, ui.W >> 1, ui.H - 26, { align: 'center', color: '#ffe272' }); }
     }
   });
   // efter första dagen med vinst: skolans egen fråga om påminnelser (sedan Apples ruta om spelaren säger ja)

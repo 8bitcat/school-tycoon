@@ -4,9 +4,10 @@
 // (läses i js/handelse.js och sparas i meta.jul). ?jul=1 / ?jul=0 tvingar läget (tester, skärmbilder).
 import { meta } from './meta.js';
 import { T } from './world.js';
+import { floorImg, objImg } from './assets.js';
 import { vinterAktiv, huvud } from './vinter.js';
 
-const C = { ink: '#2a1c1e', g1: '#1f5a36', g2: '#2f7a44', g3: '#4ea35a', bark: '#6b3f26', gold: '#ffd95c', cream: '#fff8ec', red: '#d9493d', red2: '#a8323a' };
+const C = { ink: '#35222c', g1: '#1f5a36', g2: '#2f7a44', g3: '#4ea35a', bark: '#703f2a', gold: '#ffe272', cream: '#fffdf6', red: '#dc4c44', red2: '#ae343c', red0: '#f67c66', cream2: '#cfbfb0' };
 let tvinga = null;
 try { const q = new URLSearchParams(location.search).get('jul'); if (q === '1') tvinga = true; if (q === '0') tvinga = false; } catch { /* ingen URL */ }
 
@@ -26,10 +27,8 @@ export const snoHar = (sim) => (julAktiv() || vinterAktiv()) && sim?.L?.world !=
 const UTE = new Set(['grass', 'paving', 'curb', 'dirt', 'sand', 'gravel']);
 export function snoRuta(ctx, name, x, y) {
   if (!UTE.has(name)) return;
-  const px = x * T, py = y * T, h = (x * 73 + y * 151) % 7;
-  ctx.fillStyle = 'rgba(244,248,252,0.82)'; ctx.fillRect(px, py, T, T);
-  ctx.fillStyle = '#dde7f0'; ctx.fillRect(px + (h * 2) % 12, py + 11, 4, 1); ctx.fillRect(px + 3 + h, py + 4, 3, 1);
-  if (h < 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(px + 9, py + 7, 1, 1); }
+  const im = floorImg(name === 'paving' || name === 'curb' ? 'snowpath' : 'snow', x, y);
+  if (im) ctx.drawImage(im, x * T, y * T); else { ctx.fillStyle = '#f7fbfe'; ctx.fillRect(x * T, y * T, T, T); }
 }
 
 // julgranen: en ruta till höger om ingången, utanför väggen. Ritas i djupordningen så att eleverna går bakom/framför.
@@ -44,26 +43,16 @@ export function granPlats(w) {
 }
 export function ritaGran(ctx, w, t) {
   const { x, y } = granPlats(w), px = x * T, by = (y + 1) * T;   // stammens fot
-  ctx.fillStyle = 'rgba(43,29,46,0.25)'; ctx.fillRect(px - 2, by - 3, 20, 3);
-  ctx.fillStyle = C.ink; ctx.fillRect(px + 5, by - 7, 6, 6); ctx.fillStyle = C.bark; ctx.fillRect(px + 6, by - 7, 4, 5);
-  // tre våningar barr, mörkare åt höger (ljuset uppifrån vänster)
-  const lager = [[by - 14, 18], [by - 22, 14], [by - 29, 10]];
-  for (const [ly, lw] of lager) {
-    for (let i = 0; i < 9; i++) {
-      const ww = Math.round(lw * (i + 1) / 9), xx = px + 8 - (ww >> 1), yy = ly - 9 + i;
-      ctx.fillStyle = C.ink; ctx.fillRect(xx - 1, yy, ww + 2, 1);
-      ctx.fillStyle = C.g2; ctx.fillRect(xx, yy, ww, 1);
-      ctx.fillStyle = C.g3; ctx.fillRect(xx, yy, Math.max(1, ww >> 2), 1);
-      ctx.fillStyle = C.g1; ctx.fillRect(xx + ww - Math.max(1, ww >> 2), yy, Math.max(1, ww >> 2), 1);
-    }
-    ctx.fillStyle = C.ink; ctx.fillRect(px + 8 - (lw >> 1) - 1, ly, lw + 2, 1);
-    ctx.fillStyle = 'rgba(244,248,252,0.9)'; ctx.fillRect(px + 8 - (lw >> 1), ly - 1, lw >> 1, 1);   // snö på grenarna
-  }
+  const im = objImg('xmas_tree'); if (!im) return;
+  const X = px + 8 - (im.width >> 1), Y = by - im.height;
+  ctx.fillStyle = 'rgba(70,96,130,0.28)'; ctx.fillRect(X + 4, by - 4, 24, 1); ctx.fillRect(X + 1, by - 3, 30, 3); ctx.fillRect(X + 5, by, 22, 1);
+  ctx.drawImage(im, X, Y);
   // ljusslinga som blinkar
-  const ljus = [[3, -16], [12, -18], [7, -21], [5, -26], [11, -27], [8, -32]];
-  ljus.forEach(([dx, dy], i) => { const on = (Math.floor(t * 2) + i) % 3 !== 0; ctx.fillStyle = on ? [C.gold, C.red, '#5fa8e0'][i % 3] : C.g1; ctx.fillRect(px + dx, by + dy, 2, 2); });
-  // stjärnan i toppen
-  ctx.fillStyle = C.ink; ctx.fillRect(px + 6, by - 42, 5, 5); ctx.fillStyle = C.gold; ctx.fillRect(px + 7, by - 41, 3, 3); ctx.fillStyle = C.cream; ctx.fillRect(px + 7, by - 41, 1, 1);
+  [[7, 33], [15, 36], [21, 34], [11, 27], [18, 25], [9, 21], [15, 20], [12, 11], [16, 13]].forEach(([dx, dy], i) => {
+    if ((Math.floor(t * 2) + i) % 3 === 0) return;
+    ctx.fillStyle = ['#ffe272', '#ffb8a2', '#c8ecfa'][i % 3]; ctx.fillRect(X + dx, Y + dy, 1, 1);
+    ctx.globalAlpha = 0.35; ctx.fillRect(X + dx - 1, Y + dy, 3, 1); ctx.fillRect(X + dx, Y + dy - 1, 1, 3); ctx.globalAlpha = 1;
+  });
 }
 
 // tomteluvan på en figur: x,y = cellens övre vänstra hörn, ch = cellens höjd, face = riktning
@@ -73,7 +62,8 @@ export function ritaLuva(ctx, x, y, ch, face, im = null) {
   ctx.fillStyle = C.ink; ctx.fillRect(hx - 1, hy + 2, 10, 4); ctx.fillRect(hx + 1, hy, 6, 3);
   ctx.fillStyle = C.red; ctx.fillRect(hx + 2, hy + 1, 4, 2); ctx.fillRect(hx, hy + 3, 8, 1);
   ctx.fillStyle = C.red2; ctx.fillRect(hx + 5, hy + 1, 1, 2);
-  ctx.fillStyle = C.cream; ctx.fillRect(hx - 1 + 1, hy + 4, 8, 1);   // pälskanten
+  ctx.fillStyle = C.red0; ctx.fillRect(hx + 2, hy + 1, 2, 1); ctx.fillRect(hx, hy + 3, 2, 1);
+  ctx.fillStyle = C.cream; ctx.fillRect(hx, hy + 4, 8, 1); ctx.fillStyle = C.cream2; ctx.fillRect(hx + 6, hy + 4, 2, 1);   // pälskanten
   const px = tip > 0 ? hx + 7 : hx - 1;
   ctx.fillStyle = C.ink; ctx.fillRect(px - 1, hy - 1, 3, 3); ctx.fillStyle = C.cream; ctx.fillRect(px, hy, 1, 1);   // tofsen
 }

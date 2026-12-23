@@ -63,7 +63,7 @@ export function makeGuide(G) {
     // nedtoning med hål runt knappen; utanför hålet tas inga tryck emot
     if (!s.fri) {
       const [x, y, w, h] = r ? [r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4] : [0, 0, 0, 0];
-      c.fillStyle = 'rgba(29,21,32,0.62)';
+      c.fillStyle = 'rgba(38,22,30,0.62)';
       const parts = r ? [[0, 0, W, y], [0, y + h, W, H - y - h], [0, y, x, h], [x + w, y, W - x - w, h]] : [[0, 0, W, H]];
       for (const [px, py, pw, ph] of parts) if (pw > 0 && ph > 0) { c.fillRect(px, py, pw, ph); ui.block(px, py, pw, ph); }
     }
@@ -101,7 +101,7 @@ export function makeGuide(G) {
 // pil i pixelstil (guld med mörk kant) som pekar uppåt (mot en knapp ovanför) eller nedåt
 function arrow(c, x, y, up) {
   const rows = ['......#......', '.....#o#.....', '....#ooo#....', '...#ooooo#...', '..#oohoooo#..', '.#oohoooooo#.', '#####ooo#####', '....#ooo#....', '....#ooo#....', '....#ooo#....', '....#####....'];
-  const col = { '#': C.ink, o: C.gold, h: '#fff8ec' };
+  const col = { '#': C.ink, o: C.gold, h: '#fffdf6' };
   rows.forEach((row, j) => [...row].forEach((ch, i) => {
     if (ch === '.') return;
     c.fillStyle = col[ch];

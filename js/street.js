@@ -9,8 +9,8 @@ import { DAY_START, DAY_END } from './data.js';
 import { text, tw } from './ui.js';
 
 const BUS = { w: 96, h: 40, windows: [[5, 9, 10, 10], [17, 9, 10, 10], [29, 9, 10, 10], [41, 9, 10, 10], [53, 9, 10, 10]], door: [65, 9, 10, 22], exhaust: [1, 33] };
-const HAIR = ['#3b2a20', '#e8c46a', '#8a4b2a', '#2b1d2e', '#c46a3a', '#f0d890', '#5a3a28'];
-const SKIN = ['#f6c9a3', '#e0a878', '#c4885c', '#8a5a3c'];
+const HAIR = ['#3b2a20', '#e8c46a', '#703f2a', '#35222c', '#c46a3a', '#f6dc9c', '#5a3a28'];
+const SKIN = ['#f6cc9e', '#e0a878', '#c4885c', '#8a5a3c'];
 const hash = (n) => ((n + 7) * 2654435761) >>> 0;
 // universitetet har ingen skolbuss: de som annars åkt buss går
 export const rideOf = (st, noBus = false) => { const h = hash(st.id) % 100; return h < 45 ? (noBus ? 'walk' : 'bus') : h < 65 ? 'bike' : 'walk'; };
@@ -191,7 +191,7 @@ export function makeStreet(sim) {
     // gräs nedanför vägen (utanför kartan, syns när man scrollar ner till bussen)
     for (let y = w.H; y < w.H + 5; y++) for (let x = 0; x < w.W; x++) {
       const g = floorImg('grass', x, y);
-      if (g) ctx.drawImage(g, x * T, y * T); else { ctx.fillStyle = '#6cc05a'; ctx.fillRect(x * T, y * T, T, T); }
+      if (g) ctx.drawImage(g, x * T, y * T); else { ctx.fillStyle = '#6cc04e'; ctx.fillRect(x * T, y * T, T, T); }
     }
     const parked = kids().some((a) => ride(a.ref) === 'bike' && !a.bike);
     const rk = streetImg(parked ? 'bike_rack_full' : 'bike_rack');
@@ -217,19 +217,19 @@ export function makeStreet(sim) {
     const x = Math.round(B.x), y = busY - sh;
     if (utfl) {   // skylten «Utflykt» på taket och en vimpel
       const s = sim.T('Utflykt'), sw = tw(s) + 8, sx = x + ((BUS.w - sw) >> 1);
-      ctx.fillStyle = '#2a1c1e'; ctx.fillRect(sx + 4, y - 2, 2, 4); ctx.fillRect(sx + sw - 6, y - 2, 2, 4); ctx.fillRect(sx - 1, y - 12, sw + 2, 11);
-      ctx.fillStyle = '#fff8ec'; ctx.fillRect(sx, y - 11, sw, 9);
-      text(ctx, s, sx + 4, y - 9, { color: '#3e8f4a' });
-      const fl = Math.floor(B.t * 6) % 2; ctx.fillStyle = '#2a1c1e'; ctx.fillRect(x + BUS.w - 8, y - 14, 1, 14); ctx.fillStyle = '#d9493d'; ctx.fillRect(x + BUS.w - 7 - (B.phase === 'stop' ? 0 : 6), y - 14 + fl, 6, 3);
+      ctx.fillStyle = '#35222c'; ctx.fillRect(sx + 4, y - 2, 2, 4); ctx.fillRect(sx + sw - 6, y - 2, 2, 4); ctx.fillRect(sx - 1, y - 12, sw + 2, 11);
+      ctx.fillStyle = '#fffdf6'; ctx.fillRect(sx, y - 11, sw, 9);
+      text(ctx, s, sx + 4, y - 9, { color: '#357f3e' });
+      const fl = Math.floor(B.t * 6) % 2; ctx.fillStyle = '#35222c'; ctx.fillRect(x + BUS.w - 8, y - 14, 1, 14); ctx.fillStyle = '#dc4c44'; ctx.fillRect(x + BUS.w - 7 - (B.phase === 'stop' ? 0 : 6), y - 14 + fl, 6, 3);
     }
     if (im) ctx.drawImage(im, x, y);
-    else { ctx.fillStyle = '#f2b632'; ctx.fillRect(x, y + 6, BUS.w, BUS.h - 12); }
+    else { ctx.fillStyle = '#fac242'; ctx.fillRect(x, y + 6, BUS.w, BUS.h - 12); }
     // barnen i fönstren, två per fönster (ritas på det mörka glaset)
     for (let i = 0; i < Math.min(inside.length, BUS.windows.length * 2); i++) {
       const [wx, wy] = BUS.windows[i >> 1], lk = look(inside[i]);
       const hx = x + wx + 1 + (i & 1) * 5, hy = y + wy + 3 + ((i * 3) % 2);
       ctx.fillStyle = lk.skin; ctx.fillRect(hx, hy + 2, 4, 4);
-      ctx.fillStyle = '#2b1d2e'; ctx.fillRect(hx + 1, hy + 3, 1, 1); ctx.fillRect(hx + 3, hy + 3, 1, 1);
+      ctx.fillStyle = '#35222c'; ctx.fillRect(hx + 1, hy + 3, 1, 1); ctx.fillRect(hx + 3, hy + 3, 1, 1);
       ctx.fillStyle = lk.hair; ctx.fillRect(hx, hy, 4, 2);
     }
   }

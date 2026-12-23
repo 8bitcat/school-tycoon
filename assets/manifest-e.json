@@ -30,5 +30,15 @@
   "uniform_uni_06": "chars/uniform_uni_06.png",
   "uniform_uni_07": "chars/uniform_uni_07.png",
   "uniform_uni_08": "chars/uniform_uni_08.png"
+ },
+ "floors": {
+  "snow_a": "floors/snow_a.png",
+  "snow_b": "floors/snow_b.png",
+  "snow_c": "floors/snow_c.png",
+  "snowpath_a": "floors/snowpath_a.png",
+  "snowpath_b": "floors/snowpath_b.png"
+ },
+ "objects": {
+  "xmas_tree": "objects/xmas_tree.png"
  }
 }

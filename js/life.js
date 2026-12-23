@@ -109,7 +109,7 @@ export function makeLife(sim) {
   function burst(x, y, kind, n = 5, o = {}) {
     for (let i = 0; i < n; i++) {
       const ang = rnd() * Math.PI * 2, sp = (o.sp || 18) * (0.5 + rnd());
-      L.parts.push({ kind, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp * 0.6 - (o.up || 10), g: o.g ?? 30, life: o.life || 0.9, max: o.life || 0.9, color: o.color || pick(o.colors || ['#ffd95c']), img: o.img });
+      L.parts.push({ kind, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp * 0.6 - (o.up || 10), g: o.g ?? 30, life: o.life || 0.9, max: o.life || 0.9, color: o.color || pick(o.colors || ['#ffe272']), img: o.img });
     }
   }
   function floatIcon(x, y, img, o = {}) { L.parts.push({ kind: 'img', img, x, y, vx: (rnd() - 0.5) * 6, vy: -(o.up || 12), g: 0, life: o.life || 1.2, max: o.life || 1.2 }); }
@@ -144,14 +144,14 @@ export function makeLife(sim) {
         a.faceT = 'up'; a.faceTT = 1.5;
         const bb = room.items.map((id) => w.objs.get(id)).find((o) => o && (o.key === 'blackboard' || o.key === 'lecture_board'));
         const [hx, hy] = bb ? [bb.x * T + 8 + rnd() * 16, bb.y * T + 7] : head(a);
-        for (let i = 0; i < 4; i++) later(i * 0.3, () => burst(hx + (rnd() - 0.5) * 8, hy + rnd() * 4, 'dot', 3, { colors: ['#f4f1e6', '#ffffff', '#ffe680'], sp: 6, up: 0, g: 18, life: 0.7 }));
+        for (let i = 0; i < 4; i++) later(i * 0.3, () => burst(hx + (rnd() - 0.5) * 8, hy + rnd() * 4, 'dot', 3, { colors: ['#fbf3e4', '#ffffff', '#ffe272'], sp: 6, up: 0, g: 18, life: 0.7 }));
         break;
       }
       case 'ask': {
         say(a, pick(LINES.ask));
         const kid = pick(kids);
         later(0.9, () => { if (kid.goal === 'desk') { icon(kid, 'e_hand', { life: 1.8, dx: 6, dy: 3 }); say(kid, pick(LINES.hand), { life: 1.4 }); faceTo(a, kid); } });
-        later(2.4, () => { if (kid.goal === 'desk') { icon(kid, 'e_idea', { life: 1.6 }); say(a, pick(LINES.right), { force: true }); burst(...head(kid), 'dot', 6, { colors: ['#ffd95c', '#ffffff'], sp: 22, life: 0.7 }); } });
+        later(2.4, () => { if (kid.goal === 'desk') { icon(kid, 'e_idea', { life: 1.6 }); say(a, pick(LINES.right), { force: true }); burst(...head(kid), 'dot', 6, { colors: ['#ffe272', '#ffffff'], sp: 22, life: 0.7 }); } });
         break;
       }
       case 'praise': { const kid = pick(kids); faceTo(a, kid); say(a, pick(LINES.praise), { v: [kid.ref.name] }); later(0.6, () => { icon(kid, pick(['e_sparkle', 'e_heart', 'e_thumb'])); }); break; }
@@ -191,7 +191,7 @@ export function makeLife(sim) {
     const C0 = COND_FX[a.ref.cond.id]; if (!C0) return;
     if (C0.say && rnd() < 0.6) say(a, pick(C0.say), { life: 1.6 });
     if (C0.icon) icon(a, C0.icon, { dx: a.bub ? 10 : 0 });
-    if (C0.puff) burst(head(a)[0] + 4, head(a)[1] + 10, 'dot', 5, { colors: ['#ffffff', '#e6e0d4'], sp: 14, up: 2, g: 4, life: 0.6 });
+    if (C0.puff) burst(head(a)[0] + 4, head(a)[1] + 10, 'dot', 5, { colors: ['#ffffff', '#ebdfcd'], sp: 14, up: 2, g: 4, life: 0.6 });
     if (C0.hop) a.hopT = 1.2;
     if (C0.shake) a.shakeT = 1.2;
   }
@@ -245,7 +245,7 @@ export function makeLife(sim) {
                 if (pl[keeper] && rnd() < 0.4) { say(pl[keeper], pick(LINES.save), { force: true }); b.holder = keeper; b.hold = 0.8; }
                 else {
                   say(pl[me] || ha, 'MÅL!', { force: true, gold: true }); s.n++;
-                  burst(gx, gy - 4, 'dot', 12, { colors: ['#ffd95c', '#ffffff', '#d9493d', '#5fa8e0'], sp: 30, life: 0.9 });
+                  burst(gx, gy - 4, 'dot', 12, { colors: ['#ffe272', '#ffffff', '#dc4c44', '#58a2e4'], sp: 30, life: 0.9 });
                   const mates = ps.filter((i) => i !== me && (i < 4) === (me < 4));
                   if (mates.length) later(0.4, () => say(pl[pick(mates)], pick(LINES.cheer), { force: true }));
                   if (pl[keeper]) later(0.3, () => say(pl[keeper], 'Nej!', {}));
@@ -362,7 +362,7 @@ export function makeLife(sim) {
         const base = slotPx(o, i); put(s, a, i, base[0], base[1] - 2, base, dt);
         a.poseT = 'sit'; a.faceT = YARD.sandbox.slots[i][2]; a.faceTT = 0.3;
         a.hop = (Math.floor(L.t * 3 + i) % 4 === 0) ? 1 : 0;
-        if (rnd() < dt * 0.5) burst(base[0] + (rnd() - 0.5) * 8, base[1] - 2, 'dot', 3, { colors: ['#e8d07a', '#d9a441'], sp: 10, up: 8, g: 40, life: 0.5 });
+        if (rnd() < dt * 0.5) burst(base[0] + (rnd() - 0.5) * 8, base[1] - 2, 'dot', 3, { colors: ['#f6dc9c', '#e6c078'], sp: 10, up: 8, g: 40, life: 0.5 });
         if (rnd() < dt * 0.05) say(a, pick(LINES.castle), { life: 1.4 });
       });
     },
@@ -388,7 +388,7 @@ export function makeLife(sim) {
         b.t = 0; pl[b.who].hopT = 0.25;
         const swish = rnd() < 0.55, who = b.who;
         b.mv = { x0: b.x, y0: b.y, x1: rim[0], y1: rim[1] + 20, h0: 10, h1: 20, k: 0, dur: 0.75, h: 22, done: () => {
-          if (swish) { say(pl[who], 'Swish!', { force: true, gold: true }); burst(rim[0], rim[1], 'dot', 8, { colors: ['#ffd95c', '#ffffff'], sp: 20, life: 0.7 }); }
+          if (swish) { say(pl[who], 'Swish!', { force: true, gold: true }); burst(rim[0], rim[1], 'dot', 8, { colors: ['#ffe272', '#ffffff'], sp: 20, life: 0.7 }); }
           else say(pl[who], 'Nästan!', { force: true });
           const nx = ps[(ps.indexOf(who) + 1) % ps.length], np = s.pos[pl[nx].id];
           b.mv = { x0: rim[0], y0: rim[1] + 20, x1: np ? np.x + 5 : rim[0], y1: np ? np.y : rim[1] + 40, h0: swish ? 14 : 20, h1: 2, k: 0, dur: 0.6, h: swish ? 0 : 8, done: () => { b.who = nx; } };
@@ -458,7 +458,7 @@ export function makeLife(sim) {
   const FRIEND_ACTS = [
     (a, b) => {   // high five: båda hoppar, stjärnor och en klapp
       say(a, pick(LINES.five), { force: true });
-      later(0.45, () => { a.hopT = b.hopT = 0.35; const [x, y] = mid(a, b); burst(x, y + 8, 'dot', 7, { colors: ['#ffd95c', '#fff3a8', '#ffffff'], sp: 22, up: 16, life: 0.6 }); sayAt(x, y - 2, 'KLAPP!', { gold: true, life: 0.7 }); });
+      later(0.45, () => { a.hopT = b.hopT = 0.35; const [x, y] = mid(a, b); burst(x, y + 8, 'dot', 7, { colors: ['#ffe272', '#fff3a8', '#ffffff'], sp: 22, up: 16, life: 0.6 }); sayAt(x, y - 2, 'KLAPP!', { gold: true, life: 0.7 }); });
     },
     (a, b) => { say(a, pick(LINES.fchat), { force: true }); later(1.1, () => { say(b, pick(LINES.fwow), { force: true }); icon(b, 'e_exclaim'); }); },
     (a, b) => { say(a, pick(LINES.laugh), { force: true }); a.hopT = 0.5; later(0.4, () => { say(b, pick(LINES.laugh), { force: true }); b.hopT = 0.5; }); },
@@ -494,7 +494,7 @@ export function makeLife(sim) {
       say(a, pick(['Fånga!', 'Snöboll!', 'Haha!']), { force: true });
       const [x0, y0] = head(a), [x1, y1] = head(b);
       L.parts.push({ kind: 'snow', x: x0, y: y0, x0, y0, x1, y1, k: 0, dur: 0.5, life: 0.5, max: 0.5, vx: 0, vy: 0, g: 0 });
-      later(0.5, () => { burst(x1, y1 + 6, 'dot', 6, { colors: ['#ffffff', '#e6e0d4'], sp: 18, up: 10, life: 0.5 }); say(b, pick(['Träff!', 'Aj, kallt!', 'Hämnd!']), { force: true }); b.shakeT = 0.4; if (rnd() < 0.15) later(0.8, () => tryFight(b, a)); });
+      later(0.5, () => { burst(x1, y1 + 6, 'dot', 6, { colors: ['#ffffff', '#ebdfcd'], sp: 18, up: 10, life: 0.5 }); say(b, pick(['Träff!', 'Aj, kallt!', 'Hämnd!']), { force: true }); b.shakeT = 0.4; if (rnd() < 0.15) later(0.8, () => tryFight(b, a)); });
       return;
     }
     if (breakTime && r < (grumpy ? 0.45 : sim.events?.snowFights() ? 0.3 : 0.18)) {   // gräl som kan bli slagsmål
@@ -528,13 +528,13 @@ export function makeLife(sim) {
           }
         }
       } else if ((f.stop -= dt) <= 0) { f.a.wait = Math.min(f.a.wait, 0.01); f.b.wait = Math.min(f.b.wait, 0.01); }
-      if (rnd() < dt * 4) burst(f.x * T + 8 + (rnd() - 0.5) * 20, f.y * T + 8, 'dot', 2, { colors: ['#e6e0d4', '#c4bdb0'], sp: 16, life: 0.5 });
+      if (rnd() < dt * 4) burst(f.x * T + 8 + (rnd() - 0.5) * 20, f.y * T + 8, 'dot', 2, { colors: ['#ebdfcd', '#b9aca2'], sp: 16, life: 0.5 });
       // som i tecknat: POW! och BONK! och stjärnor som flyger ur molnet
       if ((f.pow -= dt) <= 0) {
         f.pow = 0.45 + rnd() * 0.35;
         const px = f.x * T + 8 + (rnd() - 0.5) * 26, py = f.y * T - 10 + (rnd() - 0.5) * 10;
         sayAt(px, py, pick(LINES.pow), { gold: true, life: 0.5 });
-        burst(px, py + 10, 'dot', 4, { colors: ['#ffd95c', '#ffffff', '#d9493d'], sp: 26, up: 18, life: 0.5 });
+        burst(px, py + 10, 'dot', 4, { colors: ['#ffe272', '#ffffff', '#dc4c44'], sp: 26, up: 18, life: 0.5 });
         if (rnd() < 0.5) floatIcon(px, py + 6, emoteImg('e_sparkle', L.t), { up: 18, life: 0.6 });
       }
     }
@@ -611,7 +611,7 @@ export function makeLife(sim) {
           const busy = [...sim.agents.values()].some((b) => b.task && b.task.room === p.room && b.task.state === 'treat');
           if (busy && ch(0.12)) { say(a, pick(LINES[p.role] || LINES.nurse)); if (p.role === 'nurse') icon(a, 'e_plus', { dx: 9 }); else if (p.role === 'counselor') icon(a, 'e_heart', { dx: 9 }); else if (p.role === 'psychologist') icon(a, 'e_note', { dx: 9 }); }
         } else if (use === 'research') {
-          if (ch(1.6)) { const [x, y] = head(a); burst(x + (rnd() - 0.5) * 10, y + 10, 'dot', 1, { colors: ['#7fd8c8', '#6cc05a', '#c77ab8', '#ffffff'], sp: 3, up: 14, g: -4, life: 0.9 }); }
+          if (ch(1.6)) { const [x, y] = head(a); burst(x + (rnd() - 0.5) * 10, y + 10, 'dot', 1, { colors: ['#7fd8c8', '#6cc04e', '#ca6694', '#ffffff'], sp: 3, up: 14, g: -4, life: 0.9 }); }
           if (ch(0.025)) { say(a, pick(LINES.researcher)); if (rnd() < 0.5) icon(a, 'e_idea', { dx: 9 }); }
         } else if (g === 'rest') {
           if (ch(0.03)) say(a, pick(LINES.rest), { life: 1.6 });
@@ -619,7 +619,7 @@ export function makeLife(sim) {
         } else if (g === 'duty') {
           if (ch(0.04)) { say(a, pick(LINES.duty)); if (rnd() < 0.4) { icon(a, 'e_whistle', { dx: 9 }); sim.hooks.sound?.('whistle'); } }
         } else if (a.cleaning != null) {
-          if (ch(3)) { const [x, y] = feet(a); burst(x + (rnd() - 0.5) * 10, y, 'dot', 1, { colors: ['#c4bdb0', '#e6e0d4'], sp: 8, up: 6, g: 10, life: 0.5 }); }
+          if (ch(3)) { const [x, y] = feet(a); burst(x + (rnd() - 0.5) * 10, y, 'dot', 1, { colors: ['#b9aca2', '#ebdfcd'], sp: 8, up: 6, g: 10, life: 0.5 }); }
           if (ch(0.05)) say(a, pick(LINES.janitor), { life: 1.3 });
         }
         if (p.energy < 0.3 && ch(0.02)) say(a, pick(LINES.tired));
@@ -706,7 +706,7 @@ export function makeLife(sim) {
         if (o && rnd() < 0.5) sayAt(o.x * T + 16, o.y * T - 8, pick(LINES.lady), { life: 1.6 });
       } else if (a.goal === 'vend') {   // köp: myntet klirrar, automaten blinkar och snacksen trillar ut
         const [x, y] = head(a);
-        burst(x, y + 2, 'dot', 6, { colors: ['#ffd95c', '#f2a93b', '#fff3a8'], sp: 16, up: 24, g: 70, life: 0.7 });
+        burst(x, y + 2, 'dot', 6, { colors: ['#ffe272', '#f2a93b', '#fff3a8'], sp: 16, up: 24, g: 70, life: 0.7 });
         const ci = iconImg('coin'); if (ci) floatIcon(x - 4, y - 6, ci, { up: 14, life: 1 });
         if (rnd() < 0.45) say(a, pick(['Godis!', 'Mums!', 'Chips!', 'Kaching!']), { life: 1.3 });
         if (L.t - (L.coinT || -9) > 1.2) { L.coinT = L.t; sim.sfx?.('coin'); }
@@ -717,7 +717,7 @@ export function makeLife(sim) {
         if (rnd() < 0.3) say(a, pick(['Var är min bok?', 'Klonk!', 'Gympapåsen!', 'Hittade den!']), { life: 1.3 });
         else if (rnd() < 0.3) icon(a, 'e_book');
       } else if (a.goal === 'admire') { say(a, pick(['Wow!', 'Snygg pokal!', 'Vi vann!']), { life: 1.4 }); icon(a, 'e_sparkle'); }
-      else if (a.goal === 'drink') { const [x, y] = head(a); burst(x, y + 6, 'dot', 4, { colors: ['#a6d8f0', '#5fa8e0'], sp: 10, up: 14, g: 50, life: 0.5 }); }
+      else if (a.goal === 'drink') { const [x, y] = head(a); burst(x, y + 6, 'dot', 4, { colors: ['#96d2f0', '#58a2e4'], sp: 10, up: 14, g: 50, life: 0.5 }); }
       else if (a.goal === 'play' && rnd() < 0.25) icon(a, pick(['e_sparkle', 'e_heart']));
     } else if (a.goal === 'duty') { say(a, 'Priiip!', { force: true }); icon(a, 'e_whistle', { dx: 9 }); }
   }
@@ -793,7 +793,7 @@ export function makeLife(sim) {
       const s = L.zones.get(o.id);
       if (!s || !s.ballOn || !s.ball) continue;
       const b = s.ball, kind = o.yard === 'basket' ? 'e_bball' : 'e_ball';
-      ctx.fillStyle = 'rgba(43,29,46,0.3)'; ctx.fillRect(Math.round(b.x) - 2, Math.round(b.y) + 1, 4, 1);
+      ctx.fillStyle = 'rgba(58,34,48,0.3)'; ctx.fillRect(Math.round(b.x) - 2, Math.round(b.y) + 1, 4, 1);
       ball(ctx, kind, Math.round(b.x) - 2, Math.round(b.y - 4 - (b.h || 0)));
     }
     for (const q of L.parts) {
@@ -808,14 +808,14 @@ export function makeLife(sim) {
       const x = Math.round(f.hx + Math.sin(L.t * 0.7 + f.ph) * 14 + Math.sin(L.t * 2.3 + f.ph) * 3), y = Math.round(f.hy + Math.sin(L.t * 1.1 + f.ph * 2) * 7 - 8);
       const im = emoteImg('e_butterfly', L.t + f.ph, 8);
       if (im) ctx.drawImage(im, x - 2, y - 2);
-      else { ctx.fillStyle = f.col ? '#ffd95c' : '#f29bb5'; const open = Math.floor(L.t * 8 + f.ph) % 2; ctx.fillRect(x - (open ? 2 : 1), y, open ? 2 : 1, 2); ctx.fillRect(x + 1, y, open ? 2 : 1, 2); ctx.fillStyle = C.ink; ctx.fillRect(x, y, 1, 2); }
+      else { ctx.fillStyle = f.col ? '#ffe272' : '#f08eaa'; const open = Math.floor(L.t * 8 + f.ph) % 2; ctx.fillRect(x - (open ? 2 : 1), y, open ? 2 : 1, 2); ctx.fillRect(x + 1, y, open ? 2 : 1, 2); ctx.fillStyle = C.ink; ctx.fillRect(x, y, 1, 2); }
     }
     // fåglar (med skugga på marken)
     for (const b of L.birds) {
-      ctx.fillStyle = 'rgba(43,29,46,0.18)'; ctx.fillRect(Math.round(b.x) - 2, Math.round(b.y) + 34, 4, 1);
+      ctx.fillStyle = 'rgba(58,34,48,0.18)'; ctx.fillRect(Math.round(b.x) - 2, Math.round(b.y) + 34, 4, 1);
       const im = emoteImg('e_bird', L.t + b.ph, 5);
       if (im) { if (b.vx < 0) { ctx.save(); ctx.translate(Math.round(b.x), 0); ctx.scale(-1, 1); ctx.drawImage(im, -3, Math.round(b.y) - 2); ctx.restore(); } else ctx.drawImage(im, Math.round(b.x) - 3, Math.round(b.y) - 2); }
-      else { ctx.fillStyle = '#3d2a3f'; const up = Math.floor(L.t * 5 + b.ph) % 2; ctx.fillRect(Math.round(b.x) - 2, Math.round(b.y) - (up ? 1 : 0), 2, 1); ctx.fillRect(Math.round(b.x) + 1, Math.round(b.y) - (up ? 1 : 0), 2, 1); ctx.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); }
+      else { ctx.fillStyle = '#4f3842'; const up = Math.floor(L.t * 5 + b.ph) % 2; ctx.fillRect(Math.round(b.x) - 2, Math.round(b.y) - (up ? 1 : 0), 2, 1); ctx.fillRect(Math.round(b.x) + 1, Math.round(b.y) - (up ? 1 : 0), 2, 1); ctx.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); }
     }
     // skolklockan på taket när det ringer
     if (L.bell > 0) {
@@ -874,13 +874,13 @@ export function makeLife(sim) {
     rects.push([x, y, wd, h]);
     cx = Math.max(x + 2, Math.min(x + wd - 3, cx));
     ctx.fillStyle = C.ink; ctx.fillRect(x + 1, y, wd - 2, h); ctx.fillRect(x, y + 1, wd, h - 2);
-    ctx.fillStyle = gold ? '#ffe680' : '#ffffff'; ctx.fillRect(x + 1, y + 1, wd - 2, h - 2);
+    ctx.fillStyle = gold ? '#ffe272' : '#ffffff'; ctx.fillRect(x + 1, y + 1, wd - 2, h - 2);
     ctx.fillStyle = C.ink; ctx.fillRect(cx - 1, y + h, 3, 1); ctx.fillRect(cx, y + h + 1, 1, 1);
-    ctx.fillStyle = gold ? '#ffe680' : '#ffffff'; ctx.fillRect(cx, y + h - 1, 1, 2);
-    text(ctx, s, x + 3, y + 2, { color: gold ? '#a8323a' : C.ink });
+    ctx.fillStyle = gold ? '#ffe272' : '#ffffff'; ctx.fillRect(cx, y + h - 1, 1, 2);
+    text(ctx, s, x + 3, y + 2, { color: gold ? '#ae343c' : C.ink });
   }
   function fallbackIcon(ctx, name, cx, by) {
-    const col = { e_heart: '#d9493d', e_idea: '#ffd95c', e_anger: '#d9493d', e_sweat: '#5fa8e0', e_sparkle: '#ffd95c', e_note: C.ink, e_apple: '#d9493d', e_book: '#3b6fc2', e_plus: '#6cc05a', e_rain: '#948c80', e_hand: '#f6c9a3', e_thumb: '#f6c9a3', e_whistle: '#c4bdb0', e_scribble: C.ink, e_zzz: '#3b6fc2', e_question: '#3b6fc2', e_exclaim: '#d9493d' }[name] || '#fff';
+    const col = { e_heart: '#dc4c44', e_idea: '#ffe272', e_anger: '#dc4c44', e_sweat: '#58a2e4', e_sparkle: '#ffe272', e_note: C.ink, e_apple: '#dc4c44', e_book: '#4470cc', e_plus: '#6cc04e', e_rain: '#85737a', e_hand: '#f6cc9e', e_thumb: '#f6cc9e', e_whistle: '#b9aca2', e_scribble: C.ink, e_zzz: '#4470cc', e_question: '#4470cc', e_exclaim: '#dc4c44' }[name] || '#fff';
     const ch = { e_question: '?', e_exclaim: '!', e_zzz: 'Z', e_plus: '+' }[name];
     if (ch) { text(ctx, ch, cx, by - 6, { align: 'center', color: col, shadow: '#fff' }); return; }
     ctx.fillStyle = C.ink; ctx.fillRect(cx - 3, by - 6, 7, 5); ctx.fillRect(cx - 2, by - 7, 5, 7);
@@ -890,7 +890,7 @@ export function makeLife(sim) {
     const im = emoteImg(kind);
     if (im) { ctx.drawImage(im, x, y); return; }
     ctx.fillStyle = C.ink; ctx.fillRect(x, y + 1, 5, 3); ctx.fillRect(x + 1, y, 3, 5);
-    ctx.fillStyle = kind === 'e_bball' ? '#ee7b3a' : '#ffffff'; ctx.fillRect(x + 1, y + 1, 3, 3);
+    ctx.fillStyle = kind === 'e_bball' ? '#f07c38' : '#ffffff'; ctx.fillRect(x + 1, y + 1, 3, 3);
   }
   function sprite(ctx, name, x, bottom, wd, ht, fall) {
     const im = yardImg(name);
@@ -918,20 +918,20 @@ export function makeLife(sim) {
       const a = pl[i];
       let seatY = bottom - 10;
       if (a) seatY = Math.round((a.y + (a.oy || 0)) * T + T - 24 - 3 - (a.hop || 0) + 16);
-      ctx.fillStyle = '#615a52'; ctx.fillRect(x + cx - 5, bar, 1, seatY - bar); ctx.fillRect(x + cx + 4, bar, 1, seatY - bar);
-      if (!a) { ctx.fillStyle = C.ink; ctx.fillRect(x + cx - 6, seatY, 12, 3); ctx.fillStyle = '#d9493d'; ctx.fillRect(x + cx - 5, seatY + 1, 10, 1); }
+      ctx.fillStyle = '#685c60'; ctx.fillRect(x + cx - 5, bar, 1, seatY - bar); ctx.fillRect(x + cx + 4, bar, 1, seatY - bar);
+      if (!a) { ctx.fillStyle = C.ink; ctx.fillRect(x + cx - 6, seatY, 12, 3); ctx.fillStyle = '#dc4c44'; ctx.fillRect(x + cx - 5, seatY + 1, 10, 1); }
     });
     sprite(ctx, 'swings', x, bottom, 48, 40, (c, X, Y) => {
       c.fillStyle = C.ink; c.fillRect(X + 1, Y + 3, 46, 4);
-      c.fillStyle = '#d9493d'; c.fillRect(X + 2, Y + 4, 44, 2);
-      for (const lx of [2, 42]) { c.fillStyle = C.ink; c.fillRect(X + lx, Y + 5, 4, 35); c.fillStyle = '#a8323a'; c.fillRect(X + lx + 1, Y + 6, 2, 33); }
+      c.fillStyle = '#dc4c44'; c.fillRect(X + 2, Y + 4, 44, 2);
+      for (const lx of [2, 42]) { c.fillStyle = C.ink; c.fillRect(X + lx, Y + 5, 4, 35); c.fillStyle = '#ae343c'; c.fillRect(X + lx + 1, Y + 6, 2, 33); }
     });
   }
   function rope(ctx, o, s) {
     const pl = players(o); if (!pl[1] || !pl[2]) return;
     const [ax, ay] = feet(pl[1]), [bx, by] = feet(pl[2]);
     const x0 = ax + 4, y0 = ay - 10, x1 = bx - 4, y1 = by - 10, ry = Math.cos(s.ph) * 13;
-    ctx.fillStyle = '#d9493d';
+    ctx.fillStyle = '#dc4c44';
     for (let i = 0; i <= 24; i++) { const k = i / 24, x = lerp(x0, x1, k), y = lerp(y0, y1, k) + 4 * k * (1 - k) * ry; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
   }
   function lunchLady(ctx, o) {
@@ -942,17 +942,17 @@ export function makeLife(sim) {
   }
   // veckans rätt på disken (s104): en tallrik med det som serveras
   function ratt(ctx, x, y, id) {
-    ctx.fillStyle = C.ink; ctx.fillRect(x - 1, y + 3, 12, 4); ctx.fillStyle = '#fff8ec'; ctx.fillRect(x, y + 4, 10, 2); ctx.fillStyle = '#e6e0d4'; ctx.fillRect(x + 1, y + 5, 8, 1);
+    ctx.fillStyle = C.ink; ctx.fillRect(x - 1, y + 3, 12, 4); ctx.fillStyle = '#fffdf6'; ctx.fillRect(x, y + 4, 10, 2); ctx.fillStyle = '#ebdfcd'; ctx.fillRect(x + 1, y + 5, 8, 1);
     if (id === 'pannkakor') {   // en trave pannkakor med sylt
-      for (let i = 0; i < 3; i++) { ctx.fillStyle = C.ink; ctx.fillRect(x + 1, y + 2 - i * 2, 8, 2); ctx.fillStyle = i % 2 ? '#f2b33d' : '#ffd95c'; ctx.fillRect(x + 2, y + 2 - i * 2, 6, 1); }
-      ctx.fillStyle = '#d9493d'; ctx.fillRect(x + 4, y - 3, 2, 1);
+      for (let i = 0; i < 3; i++) { ctx.fillStyle = C.ink; ctx.fillRect(x + 1, y + 2 - i * 2, 8, 2); ctx.fillStyle = i % 2 ? '#f2b03c' : '#ffe272'; ctx.fillRect(x + 2, y + 2 - i * 2, 6, 1); }
+      ctx.fillStyle = '#dc4c44'; ctx.fillRect(x + 4, y - 3, 2, 1);
     } else if (id === 'tacos') {   // två tacoskal med sallad
-      for (const dx of [0, 5]) { ctx.fillStyle = C.ink; ctx.fillRect(x + dx, y, 5, 4); ctx.fillStyle = '#f2b33d'; ctx.fillRect(x + dx + 1, y + 1, 3, 2); ctx.fillStyle = '#6cc05a'; ctx.fillRect(x + dx + 1, y, 3, 1); ctx.fillStyle = '#d9493d'; ctx.fillRect(x + dx + 2, y, 1, 1); }
+      for (const dx of [0, 5]) { ctx.fillStyle = C.ink; ctx.fillRect(x + dx, y, 5, 4); ctx.fillStyle = '#f2b03c'; ctx.fillRect(x + dx + 1, y + 1, 3, 2); ctx.fillStyle = '#6cc04e'; ctx.fillRect(x + dx + 1, y, 3, 1); ctx.fillStyle = '#dc4c44'; ctx.fillRect(x + dx + 2, y, 1, 1); }
     } else if (id === 'fisk') {   // en fisk och två potatisar
-      ctx.fillStyle = C.ink; ctx.fillRect(x + 1, y + 1, 7, 3); ctx.fillStyle = '#a6d8f0'; ctx.fillRect(x + 2, y + 2, 4, 1); ctx.fillStyle = '#5fa8e0'; ctx.fillRect(x + 6, y + 1, 2, 3);
-      ctx.fillStyle = '#d9a066'; ctx.fillRect(x + 1, y + 4, 2, 1); ctx.fillRect(x + 7, y + 4, 2, 1);
+      ctx.fillStyle = C.ink; ctx.fillRect(x + 1, y + 1, 7, 3); ctx.fillStyle = '#96d2f0'; ctx.fillRect(x + 2, y + 2, 4, 1); ctx.fillStyle = '#58a2e4'; ctx.fillRect(x + 6, y + 1, 2, 3);
+      ctx.fillStyle = '#efb87a'; ctx.fillRect(x + 1, y + 4, 2, 1); ctx.fillRect(x + 7, y + 4, 2, 1);
     } else {   // köttbullar och potatis
-      ctx.fillStyle = '#8f5a32'; ctx.fillRect(x + 2, y + 3, 2, 1); ctx.fillRect(x + 5, y + 3, 2, 1); ctx.fillStyle = '#ffd95c'; ctx.fillRect(x + 7, y + 3, 2, 1);
+      ctx.fillStyle = '#965a36'; ctx.fillRect(x + 2, y + 3, 2, 1); ctx.fillRect(x + 5, y + 3, 2, 1); ctx.fillStyle = '#ffe272'; ctx.fillRect(x + 7, y + 3, 2, 1);
     }
   }
   function fightCloud(ctx, f) {
@@ -963,35 +963,35 @@ export function makeLife(sim) {
       const a = i * 0.9 + L.t * 9, r = 3 + (i % 3);
       const x = Math.round(cx + Math.cos(a) * 8), y = Math.round(by - 10 + Math.sin(a * 1.3) * 5);
       ctx.fillStyle = C.ink; ctx.fillRect(x - r - 1, y - r, 2 * r + 2, 2 * r); ctx.fillRect(x - r, y - r - 1, 2 * r, 2 * r + 2);
-      ctx.fillStyle = i % 2 ? '#ffffff' : '#e6e0d4'; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      ctx.fillStyle = i % 2 ? '#ffffff' : '#ebdfcd'; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
     if (Math.floor(L.t * 8) % 2) { ctx.fillStyle = C.gold; ctx.fillRect(cx - 9, by - 20, 2, 2); ctx.fillRect(cx + 8, by - 16, 2, 2); }
   }
   const climberFall = (c, X, Y) => {
-    c.fillStyle = C.ink; c.fillRect(X + 4, Y + 10, 26, 3); c.fillStyle = '#d9a066'; c.fillRect(X + 5, Y + 11, 24, 1);
-    for (const lx of [4, 28]) { c.fillStyle = C.ink; c.fillRect(X + lx, Y + 10, 3, 34); c.fillStyle = '#b87a45'; c.fillRect(X + lx + 1, Y + 11, 1, 33); }
-    for (let yy = 18; yy < 44; yy += 6) { c.fillStyle = '#8f5a32'; c.fillRect(X + 6, Y + yy, 22, 1); }
-    c.fillStyle = C.ink; c.fillRect(X + 30, Y + 12, 4, 4); c.fillStyle = '#ffd95c';
+    c.fillStyle = C.ink; c.fillRect(X + 4, Y + 10, 26, 3); c.fillStyle = '#efb87a'; c.fillRect(X + 5, Y + 11, 24, 1);
+    for (const lx of [4, 28]) { c.fillStyle = C.ink; c.fillRect(X + lx, Y + 10, 3, 34); c.fillStyle = '#d2925a'; c.fillRect(X + lx + 1, Y + 11, 1, 33); }
+    for (let yy = 18; yy < 44; yy += 6) { c.fillStyle = '#965a36'; c.fillRect(X + 6, Y + yy, 22, 1); }
+    c.fillStyle = C.ink; c.fillRect(X + 30, Y + 12, 4, 4); c.fillStyle = '#ffe272';
     for (let k = 0; k < 14; k++) c.fillRect(X + 31 + k, Y + 13 + k * 2, 3, 2);
   };
   const sandFall = (c, X, Y) => {
-    c.fillStyle = '#6b3f22'; c.fillRect(X, Y + 2, 48, 46); c.fillStyle = '#e8d07a'; c.fillRect(X + 3, Y + 5, 42, 40);
-    c.fillStyle = '#d9a441'; for (let i = 0; i < 18; i++) c.fillRect(X + 4 + ((i * 17) % 38), Y + 6 + ((i * 11) % 36), 1, 1);
-    c.fillStyle = '#d9493d'; c.fillRect(X + 34, Y + 32, 5, 5);
+    c.fillStyle = '#703f2a'; c.fillRect(X, Y + 2, 48, 46); c.fillStyle = '#f6dc9c'; c.fillRect(X + 3, Y + 5, 42, 40);
+    c.fillStyle = '#e6c078'; for (let i = 0; i < 18; i++) c.fillRect(X + 4 + ((i * 17) % 38), Y + 6 + ((i * 11) % 36), 1, 1);
+    c.fillStyle = '#dc4c44'; c.fillRect(X + 34, Y + 32, 5, 5);
   };
   const hoopFall = (c, X, Y) => {
-    c.fillStyle = C.ink; c.fillRect(X + 9, Y + 8, 3, 36); c.fillStyle = '#948c80'; c.fillRect(X + 10, Y + 9, 1, 35);
-    c.fillStyle = C.ink; c.fillRect(X + 2, Y, 16, 11); c.fillStyle = '#fff'; c.fillRect(X + 3, Y + 1, 14, 9); c.fillStyle = '#d9493d'; c.fillRect(X + 7, Y + 4, 6, 4);
-    c.fillStyle = '#ee7b3a'; c.fillRect(X + 5, Y + 14, 10, 2); c.fillStyle = '#fff'; c.fillRect(X + 6, Y + 16, 1, 4); c.fillRect(X + 9, Y + 16, 1, 4); c.fillRect(X + 13, Y + 16, 1, 4);
+    c.fillStyle = C.ink; c.fillRect(X + 9, Y + 8, 3, 36); c.fillStyle = '#85737a'; c.fillRect(X + 10, Y + 9, 1, 35);
+    c.fillStyle = C.ink; c.fillRect(X + 2, Y, 16, 11); c.fillStyle = '#fff'; c.fillRect(X + 3, Y + 1, 14, 9); c.fillStyle = '#dc4c44'; c.fillRect(X + 7, Y + 4, 6, 4);
+    c.fillStyle = '#f07c38'; c.fillRect(X + 5, Y + 14, 10, 2); c.fillStyle = '#fff'; c.fillRect(X + 6, Y + 16, 1, 4); c.fillRect(X + 9, Y + 16, 1, 4); c.fillRect(X + 13, Y + 16, 1, 4);
   };
 
   // marken: planer och kritmålningar (egna, enkla pixlar – inga bilder behövs)
   const GROUND = {
     football(c, o) {
       const X = o.x * T, Y = o.y * T, Wd = o.fw * T, Hd = o.fh * T;
-      c.fillStyle = '#5fb84f'; c.fillRect(X, Y, Wd, Hd);
-      c.fillStyle = '#6cc05a'; for (let i = 0; i < o.fw; i += 2) c.fillRect(X + i * T, Y, T, Hd);
-      c.fillStyle = '#f4f1e6';
+      c.fillStyle = '#306a40'; c.fillRect(X - 1, Y - 1, Wd + 2, Hd + 2); c.fillStyle = '#5fb244'; c.fillRect(X, Y, Wd, Hd);
+      c.fillStyle = '#6cc04e'; for (let i = 0; i < o.fw; i += 2) c.fillRect(X + i * T, Y, T, Hd);
+      c.fillStyle = '#fbf3e4';
       c.fillRect(X + 1, Y + 1, Wd - 2, 1); c.fillRect(X + 1, Y + Hd - 2, Wd - 2, 1); c.fillRect(X + 1, Y + 1, 1, Hd - 2); c.fillRect(X + Wd - 2, Y + 1, 1, Hd - 2);
       c.fillRect(X + (Wd >> 1), Y + 1, 1, Hd - 2);
       for (let a = 0; a < 24; a++) { const ang = a / 24 * Math.PI * 2; c.fillRect(Math.round(X + Wd / 2 + Math.cos(ang) * 10), Math.round(Y + Hd / 2 + Math.sin(ang) * 8), 1, 1); }
@@ -999,29 +999,29 @@ export function makeLife(sim) {
     },
     king(c, o) {
       const X = o.x * T + 2, Y = o.y * T + 2, S0 = o.fw * T - 4;
-      c.fillStyle = '#948c80'; c.fillRect(X - 1, Y - 1, S0 + 2, S0 + 2); c.fillStyle = '#b5ada0'; c.fillRect(X, Y, S0, S0);
-      c.fillStyle = '#f4f1e6'; c.fillRect(X, Y, S0, 1); c.fillRect(X, Y + S0 - 1, S0, 1); c.fillRect(X, Y, 1, S0); c.fillRect(X + S0 - 1, Y, 1, S0);
+      c.fillStyle = '#85737a'; c.fillRect(X - 1, Y - 1, S0 + 2, S0 + 2); c.fillStyle = '#b9aca2'; c.fillRect(X, Y, S0, S0);
+      c.fillStyle = '#fbf3e4'; c.fillRect(X, Y, S0, 1); c.fillRect(X, Y + S0 - 1, S0, 1); c.fillRect(X, Y, 1, S0); c.fillRect(X + S0 - 1, Y, 1, S0);
       c.fillRect(X + (S0 >> 1), Y, 1, S0); c.fillRect(X, Y + (S0 >> 1), S0, 1);
-      text(c, 'K', X + 4, Y + 4, { color: '#ffd95c' }); text(c, '2', X + S0 - 8, Y + 4, { color: '#f4f1e6' }); text(c, '3', X + 4, Y + S0 - 9, { color: '#f4f1e6' }); text(c, '4', X + S0 - 8, Y + S0 - 9, { color: '#f4f1e6' });
+      text(c, 'K', X + 4, Y + 4, { color: '#ffe272' }); text(c, '2', X + S0 - 8, Y + 4, { color: '#fbf3e4' }); text(c, '3', X + 4, Y + S0 - 9, { color: '#fbf3e4' }); text(c, '4', X + S0 - 8, Y + S0 - 9, { color: '#fbf3e4' });
     },
     hopscotch(c, o) {
       const X = o.x * T, Y = o.y * T;
-      c.fillStyle = '#b5ada0'; c.fillRect(X + 13, Y + 4, 22, 76);
-      const box = (x, y, wd, ht, n, col) => { c.fillStyle = '#f4f1e6'; c.fillRect(X + x, Y + y, wd, 1); c.fillRect(X + x, Y + y + ht - 1, wd, 1); c.fillRect(X + x, Y + y, 1, ht); c.fillRect(X + x + wd - 1, Y + y, 1, ht); text(c, String(n), X + x + (wd >> 1) - 1, Y + y + 3, { color: col }); };
-      box(19, 63, 10, 11, 1, '#f29bb5'); box(14, 52, 10, 11, 2, '#ffd95c'); box(24, 52, 10, 11, 3, '#5fa8e0'); box(19, 41, 10, 11, 4, '#6cc05a');
-      box(14, 30, 10, 11, 5, '#f29bb5'); box(24, 30, 10, 11, 6, '#ffd95c'); box(19, 19, 10, 11, 7, '#5fa8e0');
-      c.fillStyle = '#f4f1e6'; for (let a = 0; a <= 12; a++) { const ang = Math.PI + a / 12 * Math.PI; c.fillRect(Math.round(X + 24 + Math.cos(ang) * 7), Math.round(Y + 19 + Math.sin(ang) * 9), 1, 1); }
-      c.fillStyle = '#ffd95c'; c.fillRect(X + 23, Y + 12, 2, 2);
+      c.fillStyle = '#b9aca2'; c.fillRect(X + 13, Y + 4, 22, 76);
+      const box = (x, y, wd, ht, n, col) => { c.fillStyle = '#fbf3e4'; c.fillRect(X + x, Y + y, wd, 1); c.fillRect(X + x, Y + y + ht - 1, wd, 1); c.fillRect(X + x, Y + y, 1, ht); c.fillRect(X + x + wd - 1, Y + y, 1, ht); text(c, String(n), X + x + (wd >> 1) - 1, Y + y + 3, { color: col }); };
+      box(19, 63, 10, 11, 1, '#f08eaa'); box(14, 52, 10, 11, 2, '#ffe272'); box(24, 52, 10, 11, 3, '#58a2e4'); box(19, 41, 10, 11, 4, '#6cc04e');
+      box(14, 30, 10, 11, 5, '#f08eaa'); box(24, 30, 10, 11, 6, '#ffe272'); box(19, 19, 10, 11, 7, '#58a2e4');
+      c.fillStyle = '#fbf3e4'; for (let a = 0; a <= 12; a++) { const ang = Math.PI + a / 12 * Math.PI; c.fillRect(Math.round(X + 24 + Math.cos(ang) * 7), Math.round(Y + 19 + Math.sin(ang) * 9), 1, 1); }
+      c.fillStyle = '#ffe272'; c.fillRect(X + 23, Y + 12, 2, 2);
     },
     jumprope(c, o) {
       const X = o.x * T, Y = o.y * T;
-      c.fillStyle = '#b5ada0'; c.fillRect(X + 2, Y + 18, o.fw * T - 4, 12);
-      c.fillStyle = '#f4f1e6'; for (let a = 0; a < 20; a++) { const ang = a / 20 * Math.PI * 2; c.fillRect(Math.round(X + 24 + Math.cos(ang) * 6), Math.round(Y + 25 + Math.sin(ang) * 3), 1, 1); }
+      c.fillStyle = '#b9aca2'; c.fillRect(X + 2, Y + 18, o.fw * T - 4, 12);
+      c.fillStyle = '#fbf3e4'; for (let a = 0; a < 20; a++) { const ang = a / 20 * Math.PI * 2; c.fillRect(Math.round(X + 24 + Math.cos(ang) * 6), Math.round(Y + 25 + Math.sin(ang) * 3), 1, 1); }
     },
     basket(c, o) {
       const X = o.x * T, Y = o.y * T;
-      c.fillStyle = '#948c80'; c.fillRect(X, Y + 8, o.fw * T, o.fh * T - 8); c.fillStyle = '#a89f92'; c.fillRect(X + 1, Y + 9, o.fw * T - 2, o.fh * T - 10);
-      c.fillStyle = '#f4f1e6'; c.fillRect(X + 14, Y + 12, 1, 22); c.fillRect(X + 33, Y + 12, 1, 22); c.fillRect(X + 14, Y + 34, 20, 1);
+      c.fillStyle = '#85737a'; c.fillRect(X, Y + 8, o.fw * T, o.fh * T - 8); c.fillStyle = '#a99c94'; c.fillRect(X + 1, Y + 9, o.fw * T - 2, o.fh * T - 10);
+      c.fillStyle = '#fbf3e4'; c.fillRect(X + 14, Y + 12, 1, 22); c.fillRect(X + 33, Y + 12, 1, 22); c.fillRect(X + 14, Y + 34, 20, 1);
       for (let a = 0; a <= 12; a++) { const ang = a / 12 * Math.PI; c.fillRect(Math.round(X + 24 + Math.cos(ang) * 10), Math.round(Y + 34 + Math.sin(ang) * 7), 1, 1); }
     },
     swings(c, o) { woodChips(c, o.x * T, o.y * T + 6, o.fw * T, o.fh * T - 6); },
@@ -1029,9 +1029,10 @@ export function makeLife(sim) {
     sandbox() { /* ramen är bilden */ },
   };
   function woodChips(c, X, Y, Wd, Hd) {
-    c.fillStyle = '#b87a45'; c.fillRect(X + 1, Y, Wd - 2, Hd); c.fillRect(X, Y + 1, Wd, Hd - 2);
-    c.fillStyle = '#d9a066'; for (let i = 0; i < Wd * Hd / 14; i++) c.fillRect(X + 1 + ((i * 37) % (Wd - 2)), Y + 1 + ((i * 23) % (Hd - 2)), 2, 1);
-    c.fillStyle = '#8f5a32'; for (let i = 0; i < Wd * Hd / 30; i++) c.fillRect(X + 1 + ((i * 53) % (Wd - 2)), Y + 1 + ((i * 29) % (Hd - 2)), 1, 1);
+    c.fillStyle = '#703f2a'; c.fillRect(X, Y - 1, Wd, Hd + 2); c.fillRect(X - 1, Y, Wd + 2, Hd);
+    c.fillStyle = '#d2925a'; c.fillRect(X + 1, Y, Wd - 2, Hd); c.fillRect(X, Y + 1, Wd, Hd - 2);
+    c.fillStyle = '#efb87a'; for (let i = 0; i < Wd * Hd / 14; i++) c.fillRect(X + 1 + ((i * 37) % (Wd - 2)), Y + 1 + ((i * 23) % (Hd - 2)), 2, 1);
+    c.fillStyle = '#965a36'; for (let i = 0; i < Wd * Hd / 30; i++) c.fillRect(X + 1 + ((i * 53) % (Wd - 2)), Y + 1 + ((i * 29) % (Hd - 2)), 1, 1);
   }
 
   return { update, arrive, cured, bell, clear, ground, depth, top, bubbles, say, icon, L, fight: tryFight };

@@ -141,7 +141,7 @@ export function makeGame(G) {
     const o = placeYard(w, g.yard, g.x, g.y);
     if (!o) { play('fel'); return; }
     S.cash -= g.chk.cost;
-    sim.float(g.x + g.w / 2 - 0.5, g.y, '-' + fmt(g.chk.cost), '#d9493d', true);
+    sim.float(g.x + g.w / 2 - 0.5, g.y, '-' + fmt(g.chk.cost), '#dc4c44', true);
     (sim.bygg ||= []).push({ x: g.x, y: g.y, w: g.w, h: g.h, t0: performance.now(), ute: true });
     play('build');
     try { window.stats8?.h('gard_' + g.yard); } catch { /* ingen statistik */ }
@@ -159,7 +159,7 @@ export function makeGame(G) {
     if (!r) { play('fel'); return; }
     if (g.type === 'pool' && !S.fritt) { meta.gcx ||= {}; meta.gcx.sim = 1; saveMeta(); }   // Game Center (s106)
     S.cash -= g.chk.cost;
-    sim.float(g.x + g.w / 2 - 0.5, g.y + 1, '-' + fmt(g.chk.cost), '#d9493d', true);
+    sim.float(g.x + g.w / 2 - 0.5, g.y + 1, '-' + fmt(g.chk.cost), '#dc4c44', true);
     (sim.bygg ||= []).push({ x: g.x, y: g.y, w: g.w, h: g.h, t0: performance.now() });   // byggställning och damm i 1 s (apprapporten a8)
     play('build');
     try { window.stats8?.h('rum_' + g.type); } catch { /* ingen statistik */ }
@@ -215,7 +215,7 @@ export function makeGame(G) {
     const o = placeDecor(w, st.decor, tx, ty);
     if (!o) { play('fel'); st.cursor = { x: tx, y: ty, ok: false, life: 0.6 }; return; }
     S.cash -= price; play('place');
-    if (price) sim.float(tx, ty, '-' + price, '#d9493d');
+    if (price) sim.float(tx, ty, '-' + price, '#dc4c44');
     if (d.rep) S.rep = Math.min(100, S.rep + d.rep);
     st.cursor = { x: tx, y: ty, ok: true, life: 0.4 };
     sim.afterBuild(); G.persist();
@@ -385,9 +385,9 @@ export function makeGame(G) {
       const e = k * k * (3 - 2 * k), cx = (m.x0 + tx) / 2 + 30, cy = Math.min(m.y0, ty) - 30;
       const x = Math.round((1 - e) * (1 - e) * m.x0 + 2 * (1 - e) * e * cx + e * e * tx), y = Math.round((1 - e) * (1 - e) * m.y0 + 2 * (1 - e) * e * cy + e * e * ty);
       const bw = [8, 6, 2, 6][Math.floor((now * 14 + m.x0) % 4)];   // myntet snurrar
-      c.fillStyle = '#2a1c1e'; c.fillRect(x - (bw >> 1) - 1, y - 4, bw + 2, 8); c.fillRect(x - (bw >> 1), y - 5, bw, 10);
-      c.fillStyle = '#ffd95c'; c.fillRect(x - (bw >> 1), y - 4, bw, 8);
-      c.fillStyle = '#fff8ec'; if (bw > 2) c.fillRect(x - (bw >> 1), y - 3, 1, 4);
+      c.fillStyle = '#35222c'; c.fillRect(x - (bw >> 1) - 1, y - 4, bw + 2, 8); c.fillRect(x - (bw >> 1), y - 5, bw, 10);
+      c.fillStyle = '#ffe272'; c.fillRect(x - (bw >> 1), y - 4, bw, 8);
+      c.fillStyle = '#fffdf6'; if (bw > 2) c.fillRect(x - (bw >> 1), y - 3, 1, 4);
       c.fillStyle = '#c98a2e'; if (bw > 2) c.fillRect(x + (bw >> 1) - 1, y - 2, 1, 5);
       return true;
     });
@@ -449,8 +449,8 @@ export function makeGame(G) {
       const lx = Math.round(ux - lw / 2), ly = Math.round(uy - 5);
       if (ly < HUD_TOP + 28 || ly > barY() - 12 || lx < 0 || lx + lw > W) continue;
       const blink = Math.floor(performance.now() / 600) % 2;
-      c.fillStyle = C.ink; c.fillRect(lx - 1, ly - 1, lw + 2, 12); c.fillStyle = blink ? C.red : '#a8323a'; c.fillRect(lx, ly, lw, 10);
-      text(c, s0, lx + 4, ly + 3, { color: '#fff8ec' });
+      c.fillStyle = C.ink; c.fillRect(lx - 1, ly - 1, lw + 2, 12); c.fillStyle = blink ? C.red : '#ae343c'; c.fillRect(lx, ly, lw, 10);
+      text(c, s0, lx + 4, ly + 3, { color: '#fffdf6' });
       ui.hit(lx - 1, ly - 1, lw + 2, 12, () => openPanel('staff', ro));
     }
     // ---- knapparna längst ner: 26 px höga (≈ 44 pt), ovanför hemlinjen ----
@@ -478,11 +478,11 @@ export function makeGame(G) {
     if (!st.panel && !st.report) {
       let y = barY() - 7 - 11 * st.ticker.length;
       for (const m of st.ticker.slice().reverse()) {
-        const col = m.kind === 'good' ? C.green : m.kind === 'bad' ? C.red : m.kind === 'warn' ? '#a8323a' : C.ink;
+        const col = m.kind === 'good' ? C.green : m.kind === 'bad' ? C.red : m.kind === 'warn' ? '#ae343c' : C.ink;
         const s = fit(m.txt, Math.min(260, R0 - L0 - 10));
         const mw = tw(s) + 8;
         const x = R0 - mw;
-        c.fillStyle = m.kind === 'warn' ? '#ffe680' : C.paper; c.fillRect(x, y, mw, 10); c.fillStyle = C.ink; c.fillRect(x, y + 10, mw, 1);
+        c.fillStyle = m.kind === 'warn' ? '#ffe272' : C.paper; c.fillRect(x, y, mw, 10); c.fillStyle = C.ink; c.fillRect(x, y + 10, mw, 1);
         text(c, s, x + 4, y + 3, { color: col });
         if (m.at) ui.hit(x, y, mw, 10, () => centerOn(m.at[0], m.at[1]));
         y += 11;
@@ -548,7 +548,7 @@ export function makeGame(G) {
     if (o.dot) { c.fillStyle = C.ink; c.fillRect(x + 13, 1, 7, 7); c.fillStyle = C.red; c.fillRect(x + 14, 2, 5, 5); }
     if (o.badge) { const bw = tw(o.badge) + 4; c.fillStyle = C.ink; c.fillRect(x + 22 - bw, 15, bw, 8); text(c, o.badge, x + 24 - bw, 17, { color: C.gold }); }
     const lw = tw(label), lx = x + 10 - (lw >> 1);
-    c.fillStyle = '#2b1d2ecc'; c.fillRect(lx - 2, 23, lw + 4, 8);
+    c.fillStyle = '#35222ccc'; c.fillRect(lx - 2, 23, lw + 4, 8);
     text(c, label, lx, 24, { color: C.white });
     ui.hit(hx, 0, hw, HUD_TOP, f);
   }
@@ -575,8 +575,8 @@ export function makeGame(G) {
   function drawHandle(c, g) {
     const [hx, hy] = handleUi(g), x = Math.round(hx) - 10, y = Math.round(hy) - 10, p = drag?.what === 'resize' ? 1 : 0;
     c.fillStyle = C.ink; c.fillRect(x - 1, y - 1, 22, 22);
-    c.fillStyle = p ? C.gold : '#fff8ec'; c.fillRect(x, y, 20, 20);
-    c.fillStyle = p ? '#e0a63a' : C.gold; c.fillRect(x + 1, y + 1, 18, 18);
+    c.fillStyle = p ? C.gold : '#fffdf6'; c.fillRect(x, y, 20, 20);
+    c.fillStyle = p ? '#dc922e' : C.gold; c.fillRect(x + 1, y + 1, 18, 18);
     // diagonal dubbelpil ↖↘
     c.fillStyle = C.ink;
     for (let i = 0; i < 10; i++) c.fillRect(x + 5 + i, y + 5 + i, 1, 1), c.fillRect(x + 5 + i, y + 6 + i, 1, 1);
@@ -585,7 +585,7 @@ export function makeGame(G) {
   }
   function hand(c, x, y) {   // pekande hand, 12×14, fingertoppen i (x, y)
     const rows = ['...##.......', '..#oo#......', '..#oo#......', '..#oo###....', '..#oo#oo##..', '###oo#oo#o#.', '#o#oooooo#o#', '#oooooooooo#', '.#ooooooooo#', '.#ooooooooo#', '..#oooooooo#', '..#ooooooo#.', '...#######..'];
-    rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') { c.fillStyle = r[i] === '#' ? C.ink : '#fff8ec'; c.fillRect(x - 3 + i, y + j, 1, 1); } });
+    rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') { c.fillStyle = r[i] === '#' ? C.ink : '#fffdf6'; c.fillRect(x - 3 + i, y + j, 1, 1); } });
   }
   function drawHandHint(c, g) {
     if (g.yard || !isNew('hand_resize')) return;
@@ -604,7 +604,7 @@ export function makeGame(G) {
     const mw = Math.min(W - 160, tw(msg, true) + 16);
     chalkPanel(c, (W - mw) >> 1, HUD_TOP + 2, mw, 18);
     text(c, fit(msg, mw - 10, true), W >> 1, HUD_TOP + 8, { big: true, align: 'center', color: ok ? C.chalk : '#ff9a8a' });
-    { const hs = g.yard ? t('Dra lekplatsen dit du vill ha den.') : t('Dra rummet. Dra i hörnet för storlek. Vrid flyttar dörren.'), hw = tw(hs) + 10; c.fillStyle = '#2b1d2ecc'; c.fillRect((W - hw) >> 1, HUD_TOP + 21, hw, 11); text(c, hs, W >> 1, HUD_TOP + 24, { align: 'center', color: C.white }); }
+    { const hs = g.yard ? t('Dra lekplatsen dit du vill ha den.') : t('Dra rummet. Dra i hörnet för storlek. Vrid flyttar dörren.'), hw = tw(hs) + 10; c.fillStyle = '#35222ccc'; c.fillRect((W - hw) >> 1, HUD_TOP + 21, hw, 11); text(c, hs, W >> 1, HUD_TOP + 24, { align: 'center', color: C.white }); }
     const bx0 = g.yard ? (W >> 1) - 92 : (W >> 1) - 138;
     button(c, bx0, y, 88, BAR_H, t('Bygg'), confirmBuild, { color: 'green', icon: 'check', disabled: !ok || S.cash < cost, sub: ok && S.cash < cost ? t('Fattas {0} kr', fmt(cost - S.cash)) : null, onDisabled: ok && S.cash < cost ? () => pengarSaknas(cost) : null });
     game.rects.buildok = [bx0, y, 88, BAR_H];
@@ -725,7 +725,7 @@ export function makeGame(G) {
           const pris = kursPris(p.skill, S.level), harRum = [...w.rooms.values()].some((q) => q.type === 'staff');
           button(c, inner.x, yy, inner.w, 16, t('Kurs: {0} kr (+1 stjärna)', fmt(pris)), () => {
             S.cash -= pris; p.kurs = true; play('buy'); G.persist(); G.st8('kurs_' + p.role);
-            sim.float(Math.round(a.x), Math.round(a.y) - 1, '-' + fmt(pris), '#d9493d', true);
+            sim.float(Math.round(a.x), Math.round(a.y) - 1, '-' + fmt(pris), '#dc4c44', true);
             toast(t('{0} går en kurs i personalrummet. Klar när terminen är slut.', p.name.split(' ')[0]), 3);
           }, { color: 'green', big: false, disabled: !harRum || S.cash < pris, onDisabled: () => (harRum ? pengarSaknas(pris) : toast(t('Bygg ett personalrum först: där går personalen sina kurser'), 3)) });
           game.rects.kurs = [inner.x, yy, inner.w, 16];
@@ -876,7 +876,7 @@ export function makeGame(G) {
   game.skolanFull = skolanFull;
   function tomtKort(c, x, y, wd, h) {
     const n = S.tomt || 0, max = n >= TOMT_MAX, pris = tomtPris(S.level, n), full = skolanFull();
-    nine(c, 'panel_note', x, y, wd, h, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, full && !max ? '#fff0b8' : C.note, '#b8774f'));
+    nine(c, 'panel_note', x, y, wd, h, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, full && !max ? '#fff0b8' : C.note, '#bd7d4a'));
     icon(c, 'hammer', x + 3, y + 3);
     text(c, t('Grannens tomt'), x + 21, y + 5, { big: true });
     if (max) { text(c, t('Tomten är så stor den kan bli'), x + 21, y + 15, { color: C.grey }); return; }
@@ -899,7 +899,7 @@ export function makeGame(G) {
         for (let k = 0; k < cols; k++) {
           const i = row * cols + k; if (i >= YARD_ORDER.length) break;
           const key = YARD_ORDER[i], d = YARD[key], x = r.x + k * (cw + 4);
-          nine(c, 'panel_note', x, y, cw, ch, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, '#d8f0c0', '#3e8f4a'));
+          nine(c, 'panel_note', x, y, cw, ch, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, '#d8f0c0', '#357f3e'));
           const im = d.sprite ? yardImg(d.sprite) : null;
           if (im) { const sc = 16 / Math.max(im.width, im.height); c.drawImage(im, x + 3, y + 3 + (16 - im.height * sc) / 2, Math.round(im.width * sc), Math.round(im.height * sc)); }
           else { const e = emoteImg(d.icon); if (e) c.drawImage(e, x + 11 - (e.width >> 1), y + 11 - (e.height >> 1)); }
@@ -922,7 +922,7 @@ export function makeGame(G) {
         const type = all[i], def = ROOMS[type], x = r.x + k * (cw + 4);
         const allowed = L.rooms.includes(type);
         const exists = def.unique && [...w.rooms.values()].some((q) => q.type === type);
-        nine(c, 'panel_note', x, y, cw, ch, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, allowed ? C.note : C.paper2, '#b8774f'));
+        nine(c, 'panel_note', x, y, cw, ch, (cc, X, Y, Wd, Hd) => box(cc, X, Y, Wd, Hd, allowed ? C.note : C.paper2, '#bd7d4a'));
         icon(c, def.icon, x + 3, y + 3);
         text(c, fit(t(def.name), cw - 24 - (allowed ? 0 : 16), true), x + 21, y + 5, { big: true, color: allowed ? C.ink : C.grey });
         if (def.isNew && isNew('rum_' + type)) { nyBadge(c, x + cw - 18, y + 2); if (allowed) seenLater('rum_' + type); }
@@ -964,10 +964,10 @@ export function makeGame(G) {
   // och en röd rad om vilket rum som saknar personal
   const ROLE_KORT = { teacher: 'Lärare', nurse: 'Sköterska', principal: 'Rektor', counselor: 'Kurator', psychologist: 'Psykolog', researcher: 'Forskare', janitor: 'Vaktm.' };
   function broom(c, x, y) {   // kvasten, 16×16 som ikonerna
-    c.fillStyle = '#2a1c1e'; for (let i = 0; i < 9; i++) c.fillRect(x + 12 - i, y + 1 + i, 3, 2);
-    c.fillStyle = '#b8774f'; for (let i = 0; i < 9; i++) c.fillRect(x + 13 - i, y + 1 + i, 1, 1);
-    c.fillStyle = '#2a1c1e'; c.fillRect(x + 1, y + 9, 7, 6);
-    c.fillStyle = '#ffd95c'; c.fillRect(x + 2, y + 10, 5, 4); c.fillStyle = '#e0a63a'; c.fillRect(x + 2, y + 13, 5, 1); c.fillRect(x + 4, y + 10, 1, 4);
+    c.fillStyle = '#35222c'; for (let i = 0; i < 9; i++) c.fillRect(x + 12 - i, y + 1 + i, 3, 2);
+    c.fillStyle = '#d2925a'; for (let i = 0; i < 9; i++) c.fillRect(x + 13 - i, y + 1 + i, 1, 1); c.fillStyle = '#efb87a'; for (let i = 0; i < 9; i += 3) c.fillRect(x + 13 - i, y + 1 + i, 1, 1);
+    c.fillStyle = '#35222c'; c.fillRect(x + 1, y + 9, 7, 6);
+    c.fillStyle = '#dc4c44'; c.fillRect(x + 2, y + 9, 5, 1); c.fillStyle = '#ffe272'; c.fillRect(x + 2, y + 10, 5, 4); c.fillStyle = '#dc922e'; c.fillRect(x + 2, y + 13, 5, 1); c.fillRect(x + 4, y + 10, 1, 4);
   }
   function lacking(role) {   // rum av rollens typ utan personal: [{ n, type }]
     const R = ROLES[role]; if (!R.room) return [];
@@ -1116,9 +1116,9 @@ export function makeGame(G) {
       text(c, `${fmt(Math.min(v, g.n))} / ${fmt(g.n)}`, r.x + 24 + Math.min(160, r.w - 80), y + 11, { color: C.ink2 });
       y += 24;
     });
-    text(c, t('En stjärna låser upp nästa skola.'), r.x, y + 2, { color: C.ink2 });
+    text(c, fit(t('En stjärna låser upp nästa skola.'), r.w - 118), r.x + 116, r.y + r.h - 16, { color: C.ink2 });   // bredvid knappen, inte under den (omritningen)
     const prog = S.stats.terms.length ? S.stats.terms[S.stats.terms.length - 1] : null;
-    if (prog) text(c, t('Förra terminen: {0} A, {1} B, {2} C', prog.count.A, prog.count.B, prog.count.C), r.x, y + 12, { color: C.ink2 });
+    if (prog) text(c, t('Förra terminen: {0} A, {1} B, {2} C', prog.count.A, prog.count.B, prog.count.C), r.x + 116, r.y + r.h - 7, { color: C.ink2 });
     button(c, r.x, r.y + r.h - 20, 110, 20, t('Alla skolor'), () => G.goto('map'), { color: 'blue', icon: 'trophy' });
   }
   // ---- rektorns dagliga uppdrag (apprapporten 17 dec, s1): tre om dagen, nya varje morgon ----
@@ -1155,9 +1155,9 @@ export function makeGame(G) {
     text(c, lista.every((x) => x.tagen) ? t('Alla klara! Nya uppdrag i morgon.') : t('Uppdragen räknas i skolan du spelar.'), r.x, y + 4, { color: C.ink2 });
   }
   function medalj(c, x, y, k, tagen) {
-    const ytt = ['#7a4a22', '#7d776e', '#a8781a'][k], fyll = ['#c98a4b', '#d8d2c6', '#ffd95c'][k], ljus = ['#e8b07a', '#fff8ec', '#fff0a8'][k];
-    if (tagen) { c.fillStyle = ['#d9493d', '#3b6fc2', '#3e8f4a'][k]; c.fillRect(x + 1, y, 2, 4); c.fillRect(x + 5, y, 2, 4); }
-    c.fillStyle = tagen ? ytt : '#b5aa98'; c.fillRect(x + 1, y + 4, 6, 6); c.fillRect(x, y + 5, 8, 4);
+    const ytt = ['#703f2a', '#7d776e', '#a8781a'][k], fyll = ['#c98a4b', '#d8d2c6', '#ffe272'][k], ljus = ['#e8b07a', '#fffdf6', '#fff0a8'][k];
+    if (tagen) { c.fillStyle = ['#dc4c44', '#4470cc', '#357f3e'][k]; c.fillRect(x + 1, y, 2, 4); c.fillRect(x + 5, y, 2, 4); }
+    c.fillStyle = tagen ? ytt : '#b9aca2'; c.fillRect(x + 1, y + 4, 6, 6); c.fillRect(x, y + 5, 8, 4);
     c.fillStyle = tagen ? fyll : '#ece4d4'; c.fillRect(x + 1, y + 5, 6, 4); c.fillRect(x + 2, y + 4, 4, 6);
     if (tagen) { c.fillStyle = ljus; c.fillRect(x + 2, y + 5, 2, 2); }
   }
@@ -1194,12 +1194,12 @@ export function makeGame(G) {
     text(c, `${n}/${YRKEN.length}`, r.x + 6 + tw(t('Alumniväggen'), true), r.y + 2, { big: true, color: C.ink2 });
     text(c, fit(t('Elever som slutar med A kommer tillbaka som vuxna med ett yrke.'), r.w), r.x, r.y + 14, { color: C.ink2 });
     const wx = r.x, wy = r.y + 24, ww = kol * (fw + 2) + 6, wh = 2 * (fh + 3) + 6;
-    c.fillStyle = '#2a1c1e'; c.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
-    c.fillStyle = '#8a5a34'; c.fillRect(wx, wy, ww, wh);
+    c.fillStyle = '#35222c'; c.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
+    c.fillStyle = '#965a36'; c.fillRect(wx, wy, ww, wh);
     c.fillStyle = '#a06a3e'; for (let y = wy + 2; y < wy + wh; y += 6) c.fillRect(wx, y, ww, 2);
     YRKEN.forEach((y, i) => {
       const x = wx + 4 + (i % kol) * (fw + 2), yy = wy + 4 + Math.floor(i / kol) * (fh + 3), a = meta.alumni?.[y.id];
-      c.fillStyle = a ? '#e8c547' : '#5a3a24'; c.fillRect(x, yy, fw, fh);
+      c.fillStyle = a ? '#fac242' : '#5a3a24'; c.fillRect(x, yy, fw, fh);
       c.fillStyle = a ? '#b8902a' : '#4a2e1c'; c.fillRect(x + 1, yy + fh - 2, fw - 2, 1);
       c.fillStyle = a ? '#cfe6f0' : '#3a2416'; c.fillRect(x + 2, yy + 2, fw - 4, fh - 4);
       if (a) {
@@ -1254,7 +1254,7 @@ export function makeGame(G) {
   function drawCard(c) {
     const e = sim.events.card, W = ui.W, H = ui.H;
     ui.block();
-    c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(38,22,30,0.55)'; c.fillRect(0, 0, W, H);
     const pw = Math.min(W - 40, 290), txt = t(e.text, ...e.v.map((x) => t(String(x))));
     const lines = wrap(txt, pw - 24, true), bh = 24;
     const ph = 44 + lines.length * 10 + e.opts.length * (bh + 4);
@@ -1282,7 +1282,7 @@ export function makeGame(G) {
   }
   // studentmössan, centrerad på x med brättet på y; snurr 0 = platt, 1 och 3 = lutad, 2 = på kant
   function ritaMossa(c, x, y, snurr) {
-    const ink = '#2a1c1e', svart = '#3a3048', guld = '#e8c547';
+    const ink = '#35222c', svart = '#3a3048', guld = '#fac242';
     if (snurr === 2) { c.fillStyle = ink; c.fillRect(x - 2, y - 4, 4, 9); c.fillStyle = svart; c.fillRect(x - 1, y - 3, 2, 7); c.fillStyle = guld; c.fillRect(x + 2, y, 1, 4); return; }
     if (snurr === 1 || snurr === 3) {
       const d = snurr === 1 ? 1 : -1;
@@ -1303,30 +1303,38 @@ export function makeGame(G) {
     const tDipl = 0.9, steg = 0.55, tSlut = tDipl + aList.length * steg + (uni ? 2.4 : 0.8);
     const klar = () => { rep.cer = false; rep.t0 = null; play('report'); };
     ui.block();
-    c.fillStyle = 'rgba(29,21,32,0.6)'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(38,22,30,0.6)'; c.fillRect(0, 0, W, H);
     const pw = Math.min(W - 30, 320), ph = Math.min(H - 34, 160), px = (W - pw) >> 1, py = Math.max(22, (H - ph) >> 1);
     const r = paperPanel(c, px, py, pw, ph, t('Terminsavslutning'), null);
     // gården: himmel, träd, gräs och en scen med flagga
     const gx = r.x, gy = r.y, gw = r.w, gh = r.h - 36;   // u103: plats för texten på egen rad och knappen under
-    c.fillStyle = '#9fd3e6'; c.fillRect(gx, gy, gw, gh);
-    c.fillStyle = '#b8e0ee'; c.fillRect(gx, gy + 6, gw, 3);
-    c.fillStyle = '#6aa84f'; c.fillRect(gx, gy + 30, gw, gh - 30);
-    c.fillStyle = '#5b9443'; for (let x = gx + 3; x < gx + gw; x += 11) c.fillRect(x, gy + 40 + ((x * 7) % 5) * (gh - 46) / 5, 2, 1);
-    for (const tx of [gx + 8, gx + gw - 22]) { c.fillStyle = '#6b4a2f'; c.fillRect(tx + 6, gy + 22, 3, 14); c.fillStyle = '#2a1c1e'; c.fillRect(tx - 1, gy + 7, 17, 17); c.fillStyle = '#3f7a35'; c.fillRect(tx, gy + 8, 15, 15); c.fillStyle = '#5a9a45'; c.fillRect(tx + 2, gy + 9, 7, 5); }
-    const sw = Math.min(gw - 70, 26 + aList.length * 18 + 30), sx = gx + ((gw - sw) >> 1), sy = gy + 52;
-    c.fillStyle = '#2a1c1e'; c.fillRect(sx - 1, sy - 1, sw + 2, 13);
-    c.fillStyle = '#b87a45'; c.fillRect(sx, sy, sw, 11); c.fillStyle = '#d8a06a'; c.fillRect(sx, sy, sw, 2); c.fillStyle = '#8a5a34'; c.fillRect(sx, sy + 9, sw, 2);
-    // flaggstång och banderoll med terminens nummer
-    c.fillStyle = '#2a1c1e'; c.fillRect(sx + 4, sy - 30, 2, 30);
-    const fv = Math.floor(now * 4) % 2; c.fillStyle = '#d9493d'; c.fillRect(sx + 6, sy - 30 + fv, 10, 6); c.fillStyle = '#fff8ec'; c.fillRect(sx + 9, sy - 30 + fv, 2, 6);
-    text(c, t('Termin {0}', rep.term), sx + sw / 2, sy + 3, { align: 'center', color: '#fff8ec' });
+    const band = [['#7ebcf0', 0, 8], ['#9ccff4', 8, 8], ['#bfe4f8', 16, 8], ['#def2fa', 24, 8]];
+    for (const [f, y0, h0] of band) { c.fillStyle = f; c.fillRect(gx, gy + y0, gw, h0); }
+    for (const [mx, my] of [[gx + 50, gy + 5], [gx + gw - 78, gy + 9]]) { c.fillStyle = '#ffffff'; c.fillRect(mx + 3, my, 9, 2); c.fillRect(mx, my + 2, 18, 3); c.fillStyle = '#d6ecf8'; c.fillRect(mx + 1, my + 5, 16, 1); }
+    c.fillStyle = '#6cb450'; for (let x = gx; x < gx + gw; x += 2) { const h0 = 4 + Math.round(2 * Math.sin(x * 0.09) + 1.5 * Math.sin(x * 0.23)); c.fillRect(x, gy + 32 - h0, Math.min(2, gx + gw - x), h0); }
+    for (let yy = 32, i = 0; yy < gh; yy += 9, i++) { c.fillStyle = i % 2 ? '#64b84a' : '#6cc04e'; c.fillRect(gx, gy + yy, gw, Math.min(9, gh - yy)); }
+    for (let i = 0; i < 40; i++) { const x = gx + 3 + (i * 61) % (gw - 8), y = gy + 36 + (i * 37) % Math.max(1, gh - 40); c.fillStyle = i % 6 ? '#469848' : i % 12 ? '#ffe272' : '#fcb8c4'; c.fillRect(x, y, i % 6 ? 2 : 1, 1); }
+    // riktiga träd och buskar ur spelet på var sida
+    const trad = objImg('tree'), buske = objImg('bush');
+    c.save(); c.beginPath(); c.rect(gx, gy, gw, gh); c.clip();
+    for (const [im, x, yb] of [[trad, gx - 2, gy + 45], [trad, gx + gw - 30, gy + 45], [buske, gx + 26, gy + 50], [buske, gx + gw - 44, gy + 50]]) if (im) { c.fillStyle = 'rgba(58,34,48,0.2)'; c.fillRect(x + 4, yb - 2, im.width - 6, 3); c.drawImage(im, x, yb - im.height); }
+    c.restore();
+    const sw = Math.min(gw - 96, 26 + aList.length * 18 + 30), sx = gx + ((gw - sw) >> 1), sy = gy + 50;
+    c.fillStyle = 'rgba(58,34,48,0.22)'; c.fillRect(sx + 1, sy + 13, sw + 2, 2);
+    c.fillStyle = '#583224'; c.fillRect(sx - 1, sy - 5, sw + 2, 18);
+    c.fillStyle = '#efb87a'; c.fillRect(sx, sy - 4, sw, 5); c.fillStyle = '#ffdca4'; c.fillRect(sx, sy - 4, sw, 1); c.fillStyle = '#d2925a'; for (let x = sx + 11; x < sx + sw; x += 12) c.fillRect(x, sy - 3, 1, 4);
+    c.fillStyle = '#ae343c'; c.fillRect(sx, sy + 1, sw, 11); c.fillStyle = '#dc4c44'; for (let x = sx; x < sx + sw; x += 6) c.fillRect(x, sy + 1, Math.min(3, sx + sw - x), 10); c.fillStyle = '#7c2638'; c.fillRect(sx, sy + 1, sw, 1); c.fillStyle = '#f2b03c'; c.fillRect(sx, sy + 11, sw, 1);
+    // flaggstång och en skylt med terminens nummer ovanför scenen (förut hamnade texten bakom eleverna)
+    c.fillStyle = '#4f3a40'; c.fillRect(sx + 4, sy - 34, 3, 32); c.fillStyle = '#fbf3e4'; c.fillRect(sx + 5, sy - 34, 1, 31); c.fillStyle = '#f2b03c'; c.fillRect(sx + 4, sy - 36, 3, 2);
+    const fv = Math.floor(now * 4) % 2; for (let k = 0; k < 12; k++) { const d = Math.floor(k / 4) % 2 === fv ? 0 : 1; c.fillStyle = k < 3 ? '#6c9ce8' : '#4470cc'; c.fillRect(sx + 7 + k, sy - 33 + d, 1, 8); c.fillStyle = '#fac242'; if (k > 3 && k < 9) c.fillRect(sx + 7 + k, sy - 31 + d, 1, 4); }
+    { const s = t('Termin {0}', rep.term), bw = tw(s) + 10, bx = gx + ((gw - bw) >> 1); c.fillStyle = '#4f3a40'; c.fillRect(bx, gy - 1, bw, 11); c.fillStyle = '#d2925a'; c.fillRect(bx + 1, gy, bw - 2, 9); c.fillStyle = '#ffdca4'; c.fillRect(bx + 1, gy, bw - 2, 1); c.fillStyle = '#fffdf6'; c.fillRect(bx + 2, gy + 2, bw - 4, 6); text(c, s, gx + (gw >> 1), gy + 3, { align: 'center', color: C.ink }); }
     // publiken: alla elever i två led framför scenen, de som inte är på scenen
     const pa = rep.elever.filter((e) => !aList.includes(e) || el < tDipl + aList.indexOf(e) * steg);
     const per = Math.max(1, Math.ceil(pa.length / 2)), dx = Math.min(16, Math.floor((gw - 20) / per));
     const huvuden = [];   // var mössorna sitter, så att de kan kastas från just de huvudena (a102)
     const rita = (e, x, yb, hop, mossa) => {
       const im = elevBild(e.sprite), CH = cellH(e.sprite);
-      c.fillStyle = 'rgba(43,29,46,0.25)'; c.fillRect(x + 4, yb - 2, 8, 2);
+      c.fillStyle = 'rgba(58,34,48,0.24)'; c.fillRect(x + 3, yb - 2, 12, 2); c.fillRect(x + 5, yb, 8, 1);
       if (im) c.drawImage(im, 0, 0, 16, CH, x, yb - CH - hop, 16, CH);
       const my = yb - CH - hop + (CH - 24) + 2;
       if (uni) huvuden.push([x + 8, my + 1, yb]);
@@ -1342,12 +1350,12 @@ export function makeGame(G) {
     // A-eleverna går upp en i taget och får diplomet
     aList.forEach((e, i) => {
       const t1 = tDipl + i * steg; if (el < t1) return;
-      const k = Math.min(1, (el - t1) / 0.3), x = sx + 22 + i * 18, yb = sy + 2 - Math.round(Math.sin(k * Math.PI) * 6);
+      const k = Math.min(1, (el - t1) / 0.3), x = sx + 22 + i * 18, yb = sy + 1 - Math.round(Math.sin(k * Math.PI) * 6);
       rita(e, x, yb, 0, uni && !kast);
       if (k >= 1) {
         if (!(rep.dl ||= {})[i]) { rep.dl[i] = true; play('star'); }
         const CH = cellH(e.sprite), dy = yb - CH - 8 - Math.floor(now * 3 % 2);
-        c.fillStyle = '#2a1c1e'; c.fillRect(x + 3, dy - 1, 10, 6); c.fillStyle = '#fff8ec'; c.fillRect(x + 4, dy, 8, 4); c.fillStyle = '#d9493d'; c.fillRect(x + 7, dy, 2, 4);
+        c.fillStyle = '#35222c'; c.fillRect(x + 3, dy - 1, 10, 6); c.fillStyle = '#fffdf6'; c.fillRect(x + 4, dy, 8, 4); c.fillStyle = '#dc4c44'; c.fillRect(x + 7, dy, 2, 4);
       }
     });
     // studentmössorna i luften
@@ -1372,7 +1380,7 @@ export function makeGame(G) {
     }
     // konfetti när alla diplom är utdelade
     if (el > tDipl + aList.length * steg - 0.2) {
-      const kol = ['#d9493d', '#e8c547', '#4a90d9', '#5bb04a', '#fff8ec'];
+      const kol = ['#dc4c44', '#fac242', '#58a2e4', '#5bb04a', '#fffdf6'];
       for (let i = 0; i < 26; i++) { const fx = gx + ((i * 37 + Math.floor(now * 9) * (i % 3)) % gw), fy = gy + ((i * 23 + el * (30 + i % 4 * 9)) % gh); c.fillStyle = kol[i % 5]; c.fillRect(fx, fy, 2, 2); }
     }
     // texten på en egen rad, sedan namnen på A-eleverna (eller att ett tryck hoppar fram) bredvid knappen (apprapporten 21 dec, u103)
@@ -1394,7 +1402,7 @@ export function makeGame(G) {
     const rep = st.report, W = ui.W, H = ui.H;
     if (rep.cer) { drawCeremoni(c, rep); return; }
     ui.block();
-    c.fillStyle = 'rgba(29,21,32,0.6)'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(38,22,30,0.6)'; c.fillRect(0, 0, W, H);
     const pw = Math.min(W - 30, 300), ph = H - 34, px = (W - pw) >> 1, py = 22;
     const r = paperPanel(c, px, py, pw, ph, t('Betyg termin {0}', rep.term), null);
     // staplar
@@ -1447,7 +1455,7 @@ export function makeGame(G) {
   function drawBorta(c) {
     const b = st.borta, W = ui.W, H = ui.H;
     ui.block();
-    c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(38,22,30,0.55)'; c.fillRect(0, 0, W, H);
     const pw = 220, ph = 92, px = (W - pw) >> 1, py = (H - ph) >> 1;
     chalkPanel(c, px, py, pw, ph);
     text(c, t('Medan du var borta'), W >> 1, py + 9, { big: true, align: 'center', color: C.chalk });
@@ -1461,21 +1469,21 @@ export function makeGame(G) {
     const d = st.idrott, W = ui.W, H = ui.H, now = performance.now() / 1000;
     d.t0 ||= now; const el = now - d.t0;
     ui.block();
-    c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(38,22,30,0.55)'; c.fillRect(0, 0, W, H);
     const pw = 240, ph = 150, px = (W - pw) >> 1, py = (H - ph) >> 1;
     chalkPanel(c, px, py, pw, ph);
     text(c, t('Idrottsdag!'), W >> 1, py + 9, { big: true, align: 'center', color: C.gold });
-    const cx = W >> 1, base = py + 92, kol = ['#ffd95c', '#e6e0d4', '#d9a066'], hojd = [22, 14, 8], dx = [0, -34, 34];
+    const cx = W >> 1, base = py + 92, kol = ['#ffe272', '#ebdfcd', '#efb87a'], hojd = [22, 14, 8], dx = [0, -34, 34];
     d.pall.forEach((p, i) => {
       if (el < 0.4 + (2 - i) * 0.5) return;
       const x = cx + dx[i] - 15, top = base - hojd[i];
-      c.fillStyle = '#2a1c1e'; c.fillRect(x - 1, top - 1, 32, hojd[i] + 2);
-      c.fillStyle = '#fff8ec'; c.fillRect(x, top, 30, hojd[i]);
+      c.fillStyle = '#35222c'; c.fillRect(x - 1, top - 1, 32, hojd[i] + 2);
+      c.fillStyle = ['#f2b03c', '#b9aca2', '#d2925a'][i]; c.fillRect(x, top, 30, hojd[i]); c.fillStyle = ['#ffe070', '#ebdfcd', '#ffdca4'][i]; c.fillRect(x, top, 30, 2); c.fillRect(x, top, 1, hojd[i]); c.fillStyle = 'rgba(58,34,48,0.25)'; c.fillRect(x + 28, top + 2, 2, hojd[i] - 2);
       text(c, String(i + 1), x + 15, top + 3, { big: true, align: 'center', color: C.ink });
       const im = elevBild(p.sprite), CH = cellH(p.sprite);
       if (im) c.drawImage(im, 0, 0, 16, CH, x + 7, top - CH, 16, CH);
       const my = top - CH + (CH - 24) + 14;   // medaljen på bröstet
-      c.fillStyle = '#d9493d'; c.fillRect(x + 14, my - 3, 2, 3); c.fillStyle = '#2a1c1e'; c.fillRect(x + 12, my, 6, 6); c.fillStyle = kol[i]; c.fillRect(x + 13, my + 1, 4, 4);
+      c.fillStyle = '#dc4c44'; c.fillRect(x + 14, my - 3, 2, 3); c.fillStyle = '#35222c'; c.fillRect(x + 12, my, 6, 6); c.fillStyle = kol[i]; c.fillRect(x + 13, my + 1, 4, 4);
       text(c, fit(p.name, 60), x + 15, base + 4, { align: 'center', color: C.chalk });
     });
     const rad = d.har ? t('Medaljer till eleverna, +{0} kr och +{1} rykte', fmt(d.kr), d.rep) : t('Bygg Gympasalen eller Simhallen så ger idrottsdagen pengar och rykte!');
@@ -1487,7 +1495,7 @@ export function makeGame(G) {
     const s = st.star, W = ui.W, H = ui.H;
     s.life += 1 / 60;
     ui.block(0, 0, W, H, () => { st.star = null; });
-    c.fillStyle = 'rgba(29,21,32,0.55)'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(38,22,30,0.55)'; c.fillRect(0, 0, W, H);
     // p105 (apprapporten 21 dec): skolans tredje stjärna och en ö är låst → köpet av ön på en egen rad
     const ny = S.stars.filter(Boolean).length === 3 && !S.fritt ? WORLDS.find((Wd) => Wd.iap && !G.levelOpen?.(Wd.levels[0]) && !owns(Wd.iap) && forSale(Wd.iap)) : null;
     const pw = 230, ph = ny ? 128 : 102, px = (W - pw) >> 1, py = (H - ph) >> 1, by = py + 72;
@@ -1502,7 +1510,7 @@ export function makeGame(G) {
     const next = LEVELS[S.level + 1];
     if (next && S.stars.filter(Boolean).length === 1) text(c, t('{0} är upplåst!', t(next.name)), W >> 1, py + 58, { align: 'center', color: C.chalk });
     // konfetti
-    for (let i = 0; i < 30; i++) { const a = i * 2.4 + s.life * 2, rr = 20 + (s.life * 60 + i * 7) % 80; c.fillStyle = ['#ffd95c', '#d9493d', '#5fa8e0', '#6cc05a', '#f29bb5'][i % 5]; c.fillRect(Math.round((W >> 1) + Math.cos(a) * rr * 1.6), Math.round(py + 40 + Math.sin(a) * rr * 0.7 + s.life * 10), 2, 2); }
+    for (let i = 0; i < 30; i++) { const a = i * 2.4 + s.life * 2, rr = 20 + (s.life * 60 + i * 7) % 80; c.fillStyle = ['#ffe272', '#dc4c44', '#58a2e4', '#6cc04e', '#f08eaa'][i % 5]; c.fillRect(Math.round((W >> 1) + Math.cos(a) * rr * 1.6), Math.round(py + 40 + Math.sin(a) * rr * 0.7 + s.life * 10), 2, 2); }
     // apprapporten 17 dec (m17): nästa skola är upplåst – en knapp dit direkt
     if (next && G.levelOpen?.(S.level + 1)) {
       button(c, (W >> 1) - 108, by, 100, 24, t('Stanna kvar'), () => { st.star = null; }, { color: 'yellow' });

@@ -34,21 +34,21 @@ export const ECON = {
 export const ROOMS = {
   class: { name: 'Klassrum', icon: 'room_class', floor: 'wood', wall: 'wall_class', min: [4, 4], max: [11, 9], start: [6, 5], base: 1200, staff: 'teacher', color: '#e8c25a', desc: 'Här går en klass med sin lärare. Fler bänkar = fler elever.' },
   nurse: { name: 'Skolsköterskan', icon: 'room_nurse', floor: 'tile_white', wall: 'wall_nurse', min: [3, 4], max: [6, 6], base: 1400, staff: 'nurse', color: '#7fd8c8', desc: 'Skolsköterskan tar hand om snuva, skrubbsår och annat i kroppen.' },
-  toilet: { name: 'Toaletter', icon: 'room_toilet', floor: 'tile_blue', wall: 'wall_toilet', min: [3, 3], max: [6, 5], base: 700, staff: null, color: '#5fa8e0', desc: 'Eleverna måste kunna gå på toa. Ger trivsel.' },
-  staff: { name: 'Personalrum', icon: 'room_staff', floor: 'staff', wall: 'wall_staff', min: [3, 4], max: [6, 6], base: 900, staff: null, color: '#ee7b3a', desc: 'Personalen vilar och hämtar kraft här på rasterna.' },
-  principal: { name: 'Rektorn', icon: 'room_principal', floor: 'carpet_blue', wall: 'wall_office', min: [3, 4], max: [6, 6], base: 2200, staff: 'principal', color: '#3b6fc2', desc: 'Rektorn reder ut busfrön och klotter och höjer skolans rykte.', unique: true },
-  counsel: { name: 'Kuratorn', icon: 'room_counsel', floor: 'carpet_red', wall: 'wall_counsel', min: [3, 4], max: [6, 6], base: 1800, staff: 'counselor', color: '#f29bb5', desc: 'Kuratorn hjälper med kompisgnabb, ensamhet och hemlängtan.' },
-  psych: { name: 'Skolpsykologen', icon: 'room_psych', floor: 'carpet_green', wall: 'wall_psych', min: [3, 4], max: [6, 6], base: 2000, staff: 'psychologist', color: '#c77ab8', desc: 'Skolpsykologen lugnar provnerver, siffersnurr och dagdrömmar.' },
-  lab: { name: 'Labbet', icon: 'room_lab', floor: 'lab', wall: 'wall_lab', min: [4, 4], max: [8, 7], base: 2600, staff: 'researcher', color: '#6cc05a', desc: 'Forskarna tar fram nya botemedel och bättre undervisning.' },
-  cafe: { name: 'Matsalen', icon: 'room_cafe', floor: 'checker', wall: 'wall_cafe', min: [5, 4], max: [10, 8], base: 2400, staff: null, color: '#d9493d', desc: 'Lunch! Mätta elever trivs och orkar lära sig mer.' },
-  library: { name: 'Biblioteket', icon: 'room_library', floor: 'carpet_blue', wall: 'wall_library', min: [4, 4], max: [9, 7], base: 2000, staff: null, color: '#3e8f4a', desc: 'Eleverna läser på rasterna. Hela skolan lär sig lite snabbare.' },
+  toilet: { name: 'Toaletter', icon: 'room_toilet', floor: 'tile_blue', wall: 'wall_toilet', min: [3, 3], max: [6, 5], base: 700, staff: null, color: '#58a2e4', desc: 'Eleverna måste kunna gå på toa. Ger trivsel.' },
+  staff: { name: 'Personalrum', icon: 'room_staff', floor: 'staff', wall: 'wall_staff', min: [3, 4], max: [6, 6], base: 900, staff: null, color: '#f07c38', desc: 'Personalen vilar och hämtar kraft här på rasterna.' },
+  principal: { name: 'Rektorn', icon: 'room_principal', floor: 'carpet_blue', wall: 'wall_office', min: [3, 4], max: [6, 6], base: 2200, staff: 'principal', color: '#4470cc', desc: 'Rektorn reder ut busfrön och klotter och höjer skolans rykte.', unique: true },
+  counsel: { name: 'Kuratorn', icon: 'room_counsel', floor: 'carpet_red', wall: 'wall_counsel', min: [3, 4], max: [6, 6], base: 1800, staff: 'counselor', color: '#f08eaa', desc: 'Kuratorn hjälper med kompisgnabb, ensamhet och hemlängtan.' },
+  psych: { name: 'Skolpsykologen', icon: 'room_psych', floor: 'carpet_green', wall: 'wall_psych', min: [3, 4], max: [6, 6], base: 2000, staff: 'psychologist', color: '#ca6694', desc: 'Skolpsykologen lugnar provnerver, siffersnurr och dagdrömmar.' },
+  lab: { name: 'Labbet', icon: 'room_lab', floor: 'lab', wall: 'wall_lab', min: [4, 4], max: [8, 7], base: 2600, staff: 'researcher', color: '#6cc04e', desc: 'Forskarna tar fram nya botemedel och bättre undervisning.' },
+  cafe: { name: 'Matsalen', icon: 'room_cafe', floor: 'checker', wall: 'wall_cafe', min: [5, 4], max: [10, 8], base: 2400, staff: null, color: '#dc4c44', desc: 'Lunch! Mätta elever trivs och orkar lära sig mer.' },
+  library: { name: 'Biblioteket', icon: 'room_library', floor: 'carpet_blue', wall: 'wall_library', min: [4, 4], max: [9, 7], base: 2000, staff: null, color: '#357f3e', desc: 'Eleverna läser på rasterna. Hela skolan lär sig lite snabbare.' },
   // Kunskapsön (1.4): rum utan personal som eleverna besöker på rasterna
-  music: { name: 'Musiksalen', icon: 'room_music', floor: 'parquet', wall: 'wall_music', min: [4, 4], max: [9, 7], base: 2400, staff: null, color: '#8d5ba8', isNew: true, desc: 'Eleverna spelar och sjunger på rasterna: gladare elever i hela skolan.' },
-  art: { name: 'Bildsalen', icon: 'room_art', floor: 'paint', wall: 'wall_art', min: [4, 4], max: [9, 7], base: 2200, staff: null, color: '#f2b33d', isNew: true, desc: 'Eleverna målar och drejar på rasterna. Kreativa elever lär sig snabbare.' },
-  observatory: { name: 'Observatoriet', icon: 'room_observatory', floor: 'starfloor', wall: 'wall_observatory', min: [4, 4], max: [8, 7], base: 3200, staff: null, color: '#2c4a8a', isNew: true, desc: 'Teleskop och planeter: labbet forskar snabbare och ryktet växer.' },
+  music: { name: 'Musiksalen', icon: 'room_music', floor: 'parquet', wall: 'wall_music', min: [4, 4], max: [9, 7], base: 2400, staff: null, color: '#7852aa', isNew: true, desc: 'Eleverna spelar och sjunger på rasterna: gladare elever i hela skolan.' },
+  art: { name: 'Bildsalen', icon: 'room_art', floor: 'paint', wall: 'wall_art', min: [4, 4], max: [9, 7], base: 2200, staff: null, color: '#f2b03c', isNew: true, desc: 'Eleverna målar och drejar på rasterna. Kreativa elever lär sig snabbare.' },
+  observatory: { name: 'Observatoriet', icon: 'room_observatory', floor: 'starfloor', wall: 'wall_observatory', min: [4, 4], max: [8, 7], base: 3200, staff: null, color: '#3452a4', isNew: true, desc: 'Teleskop och planeter: labbet forskar snabbare och ryktet växer.' },
   // Idrottsön (apprapporten 17 dec, s9)
-  gymhall: { name: 'Gympasalen', icon: 'room_gym', floor: 'gymfloor', wall: 'wall_gym', min: [5, 4], max: [11, 8], base: 2600, staff: null, color: '#d9a066', isNew: true, desc: 'Basket och gympa på rasterna: gladare elever som orkar mer.' },
-  pool: { name: 'Simhallen', icon: 'room_pool', floor: 'pooltile', wall: 'wall_pool', min: [6, 5], max: [11, 8], base: 3400, staff: null, color: '#5fa8e0', isNew: true, desc: 'Eleverna simmar på rasterna: gladare elever och färre krämpor.' },
+  gymhall: { name: 'Gympasalen', icon: 'room_gym', floor: 'gymfloor', wall: 'wall_gym', min: [5, 4], max: [11, 8], base: 2600, staff: null, color: '#efb87a', isNew: true, desc: 'Basket och gympa på rasterna: gladare elever som orkar mer.' },
+  pool: { name: 'Simhallen', icon: 'room_pool', floor: 'pooltile', wall: 'wall_pool', min: [6, 5], max: [11, 8], base: 3400, staff: null, color: '#58a2e4', isNew: true, desc: 'Eleverna simmar på rasterna: gladare elever och färre krämpor.' },
 };
 // Skolmaten (apprapporten 21 dec, s104): veckans meny i matsalen. kr = per elev och skoldag, happy = trivsel,
 // learn = lärtakt (fisk). rop = vad eleverna ropar när det är lunch.
@@ -275,7 +275,7 @@ export const RESEARCH_ORDER = ['cure_screen', 'cure_forget', 'cure1', 'learn1', 
 // ---------- betyg ----------
 export const GRADES = ['A', 'B', 'C', 'D', 'E', 'F'];
 export function gradeOf(k) { return k >= 85 ? 'A' : k >= 70 ? 'B' : k >= 55 ? 'C' : k >= 40 ? 'D' : k >= 25 ? 'E' : 'F'; }
-export const GRADE_COLOR = { A: '#3e8f4a', B: '#6cc05a', C: '#f2b33d', D: '#ee7b3a', E: '#d9493d', F: '#a8323a' };
+export const GRADE_COLOR = { A: '#357f3e', B: '#6cc04e', C: '#f2b03c', D: '#f07c38', E: '#dc4c44', F: '#ae343c' };
 
 // ---------- banorna (skolorna) ----------
 // size: tomtens storlek i rutor (byggnaden), out: gräs runt om. rooms: vilka rum som går att bygga.
