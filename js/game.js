@@ -1029,7 +1029,7 @@ export function makeGame(G) {
     else text(c, fit(t(R.desc), r.w - tw(t(R.plural), true) - 6), r.x + tw(t(R.plural), true) + 6, ly + 2, { color: C.ink2 });
     const mine = S.staff.filter((p) => p.role === role);
     const cands = sim.candidates(role);
-    if (G.recruitBoost() && !cands.some((q) => q.skill === 5)) { cands[cands.length - 1].skill = 5; cands[cands.length - 1].salary = ROLES[role].salary + ROLES[role].per * 4; }
+    if (G.recruitBoost() && cands.length && !cands.some((q) => q.skill === 5)) { cands[cands.length - 1].skill = 5; cands[cands.length - 1].salary = ROLES[role].salary + ROLES[role].per * 4; }
     const rows = [...(cands.length ? [{ head: t('Sökande') }] : []), ...cands.map((q) => ({ cand: q })), ...(mine.length ? [{ head: t('Anställda ({0})', mine.length) }] : []), ...mine.map((p) => ({ staff: p }))];
     const lr = { x: r.x, y: ly + 11, w: r.w, h: r.h - (ly + 11 - r.y) };
     list(c, 'staff', lr, 24, rows.length, (i, y) => {
