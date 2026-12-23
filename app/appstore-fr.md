@@ -60,14 +60,10 @@ prof,professeur,élèves,classe,gestion,simulation,construction,pixel,rétro,not
 
 **What's New**
 ```
-Nouveautés de la 1.2 :
-• Ton école est sauvegardée dans iCloud et te suit sur un nouvel iPhone ou iPad
-• 4 nouveaux succès Game Center pour l'Île du Sport
-• Ligue de la semaine : affronte dix directeurs du monde entier
-• Achète le terrain du voisin et agrandis ton école
-• Choisis le menu de la cantine, et le conseil des élèves propose trois idées par trimestre
-• La boutique a des onglets avec des suggestions adaptées à ton école
-• Semaine des sports d'hiver du 7 au 13 janvier avec patinoire et boules de neige
+Nouveautés de la 1.3 :
+• Tous les graphismes sont redessinés : élèves, professeurs, salles de classe, cour, menus et icône
+• Améliorez vos salles en quatre étapes
+• De nouveaux objectifs dans les écoles suivantes et un départ plus rapide
 ```
 
 **Support URL**

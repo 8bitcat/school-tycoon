@@ -60,14 +60,10 @@ skolespill,lærer,elever,klasserom,klasse,simulator,bygge,piksel,retro,karaktere
 
 **What's New**
 ```
-Nytt i 1.2:
-• Skolen din lagres i iCloud og blir med til en ny iPhone eller iPad
-• 4 nye prestasjoner i Game Center for Idrettsøya
-• Ukeligaen: konkurrer mot ti rektorer fra hele verden
-• Kjøp naboens tomt og bygg ut skolen
-• Velg ukens skolemat, og elevrådet kommer med tre forslag hvert semester
-• Butikken har faner med forslag som passer skolen din
-• Vintersportuken 7.–13. januar med skøytebane og snøballer
+Nytt i 1.3:
+• All grafikk er tegnet på nytt: elever, lærere, klasserom, skolegård, menyer og appikon
+• Oppgrader rommene dine i fire trinn
+• Nye mål i de senere skolene og en raskere start
 ```
 
 **Support URL**

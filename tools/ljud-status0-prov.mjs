@@ -3,9 +3,9 @@
 // inget ska hamna i «failed», och grafiken ska ändå komma fram. Kör: node tools/ljud-status0-prov.mjs
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
-const PORT = 8976;
+const PORT = +(process.env.PROV_PORT || 8976);
 const srv = await startServer(PORT);
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await (await browser.newContext({ viewport: { width: 874, height: 402 } })).newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));

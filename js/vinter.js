@@ -58,14 +58,16 @@ export function banRuta(w, rnd) {
 }
 
 // isen: snövall runt om, blank is med ljus uppe till vänster och skuggad kant nere till höger, skärspår som rör sig lite
-const IS = { vall: '#fff8ec', vall2: '#dde7f0', vall3: '#b9c8d6', is: '#bfe0ee', is2: '#dff0f6', is3: '#9cc8dc', spar: '#eef8fb' };
+const IS = { vall: '#ffffff', vall2: '#d3e2ef', vall3: '#94adc8', is: '#aedcf2', is2: '#dcf3fb', is3: '#7fb9dc', spar: '#f0fcff' };
 export function ritaBana(ctx, w, t) {
   const b = banan(w); if (!b) return;
   const px = b.x * T, py = b.y * T, pw = b.w * T, ph = b.h * T;
-  // snövallen (1 bildpunkt = 2 px i spelets skala, men världen ritas i 1:1 – vallen är 3 px)
-  ctx.fillStyle = IS.vall3; ctx.fillRect(px - 2, py - 1, pw + 4, ph + 4);
-  ctx.fillStyle = IS.vall; ctx.fillRect(px - 3, py - 3, pw + 6, ph + 4);
-  ctx.fillStyle = IS.vall2; ctx.fillRect(px - 3, py + ph - 1, pw + 6, 2);
+  // snövallen: rundade drivor runt isen, ljusa upptill och blå skugga nertill
+  ctx.fillStyle = 'rgba(70,96,130,0.25)'; ctx.fillRect(px - 3, py + ph + 3, pw + 9, 2); ctx.fillRect(px + pw + 4, py - 1, 2, ph + 5);
+  ctx.fillStyle = IS.vall3; ctx.fillRect(px - 4, py - 3, pw + 8, ph + 6); ctx.fillRect(px - 2, py - 4, pw + 4, ph + 8);
+  ctx.fillStyle = IS.vall; ctx.fillRect(px - 3, py - 3, pw + 6, ph + 5);
+  ctx.fillStyle = IS.vall2; ctx.fillRect(px - 3, py + ph + 1, pw + 6, 1); ctx.fillRect(px + pw + 2, py, 1, ph + 1); for (let x = px + 4; x < px + pw - 6; x += 13) { ctx.fillRect(x, py + ph, 6, 1); ctx.fillRect(x + 4, py - 2, 4, 1); }
+  ctx.fillStyle = IS.is3; ctx.fillRect(px - 1, py - 1, pw + 2, 1); ctx.fillRect(px - 1, py, 1, ph);
   // isen
   ctx.fillStyle = IS.is; ctx.fillRect(px, py, pw, ph);
   ctx.fillStyle = IS.is3; ctx.fillRect(px, py + ph - 3, pw, 3); ctx.fillRect(px + pw - 3, py, 3, ph);
@@ -106,13 +108,13 @@ export function huvud(im, ch) {
 }
 
 // vintermössan på en elev ute (blå eller röd stickad med vit tofs): x,y = cellens övre vänstra hörn
-const M = { ink: '#2a1c1e', b1: '#3f7fc4', b2: '#5fa8e0', b3: '#2d5f99', cream: '#fff8ec', red: '#d9493d' };
+const M = { ink: '#35222c', b1: '#58a2e4', b2: '#8eccf6', b3: '#3c74c4', cream: '#fffdf6', red: '#dc4c44' };
 export function ritaVintermossa(ctx, x, y, ch, id = 0, im = null) {
   // dras ner över håret till strax ovanför ögonen, lika bred som huvudet, med tofs
   const h = huvud(im, ch), l = x + h.l, r = x + h.r, t = y + h.top, m = (l + r) >> 1;
-  const fg = id % 3 === 0 ? [M.red, '#f07a6a', '#a8323a'] : [M.b1, M.b2, M.b3];
+  const fg = id % 3 === 0 ? [M.red, '#f67c66', '#ae343c'] : [M.b1, M.b2, M.b3];
   ctx.fillStyle = M.ink; ctx.fillRect(m - 2, t - 4, 4, 4); ctx.fillRect(l + 2, t - 1, r - l - 4, 1); ctx.fillRect(l, t, r - l, 5);
-  ctx.fillStyle = M.cream; ctx.fillRect(m - 1, t - 3, 2, 2);   // tofsen
+  ctx.fillStyle = M.cream; ctx.fillRect(m - 1, t - 3, 2, 2); ctx.fillStyle = '#cfbfb0'; ctx.fillRect(m, t - 2, 1, 1);   // tofsen
   ctx.fillStyle = fg[0]; ctx.fillRect(l + 1, t, r - l - 2, 3);
   ctx.fillStyle = fg[1]; ctx.fillRect(l + 2, t, 2, 1); ctx.fillRect(l + 1, t + 1, 1, 1);   // ljuset uppifrån vänster
   ctx.fillStyle = fg[2]; ctx.fillRect(r - 3, t + 1, 2, 2);

@@ -1,0 +1,44 @@
+{
+ "chars": {
+  "uniform_student_01": "chars/uniform_student_01.png",
+  "uniform_student_02": "chars/uniform_student_02.png",
+  "uniform_student_03": "chars/uniform_student_03.png",
+  "uniform_student_04": "chars/uniform_student_04.png",
+  "uniform_student_05": "chars/uniform_student_05.png",
+  "uniform_student_06": "chars/uniform_student_06.png",
+  "uniform_student_07": "chars/uniform_student_07.png",
+  "uniform_student_08": "chars/uniform_student_08.png",
+  "uniform_student_09": "chars/uniform_student_09.png",
+  "uniform_student_10": "chars/uniform_student_10.png",
+  "uniform_student_11": "chars/uniform_student_11.png",
+  "uniform_student_12": "chars/uniform_student_12.png",
+  "uniform_teen_01": "chars/uniform_teen_01.png",
+  "uniform_teen_02": "chars/uniform_teen_02.png",
+  "uniform_teen_03": "chars/uniform_teen_03.png",
+  "uniform_teen_04": "chars/uniform_teen_04.png",
+  "uniform_teen_05": "chars/uniform_teen_05.png",
+  "uniform_teen_06": "chars/uniform_teen_06.png",
+  "uniform_teen_07": "chars/uniform_teen_07.png",
+  "uniform_teen_08": "chars/uniform_teen_08.png",
+  "uniform_teen_09": "chars/uniform_teen_09.png",
+  "uniform_teen_10": "chars/uniform_teen_10.png",
+  "uniform_uni_01": "chars/uniform_uni_01.png",
+  "uniform_uni_02": "chars/uniform_uni_02.png",
+  "uniform_uni_03": "chars/uniform_uni_03.png",
+  "uniform_uni_04": "chars/uniform_uni_04.png",
+  "uniform_uni_05": "chars/uniform_uni_05.png",
+  "uniform_uni_06": "chars/uniform_uni_06.png",
+  "uniform_uni_07": "chars/uniform_uni_07.png",
+  "uniform_uni_08": "chars/uniform_uni_08.png"
+ },
+ "floors": {
+  "snow_a": "floors/snow_a.png",
+  "snow_b": "floors/snow_b.png",
+  "snow_c": "floors/snow_c.png",
+  "snowpath_a": "floors/snowpath_a.png",
+  "snowpath_b": "floors/snowpath_b.png"
+ },
+ "objects": {
+  "xmas_tree": "objects/xmas_tree.png"
+ }
+}

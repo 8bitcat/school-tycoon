@@ -154,7 +154,7 @@ export function makeTavla(G) {
     }
     if (T.msgT > 0 && T.msg) {
       const W = ui.W, w = Math.min(W - 20, Math.max(120, T.msg.length * 5 + 16));
-      c.fillStyle = 'rgba(29,21,32,0.92)'; c.fillRect((W - w) >> 1, ui.H - 26, w, 14);
+      c.fillStyle = 'rgba(38,22,30,0.92)'; c.fillRect((W - w) >> 1, ui.H - 26, w, 14);
       text(c, T.msg, W >> 1, ui.H - 22, { align: 'center', color: C.gold });
     }
   };
@@ -162,7 +162,7 @@ export function makeTavla(G) {
   function drawMeny(c) {
     const W = ui.W, H = ui.H;
     ui.block(0, 0, W, H, () => { T.meny = null; });
-    c.fillStyle = 'rgba(29,21,32,0.5)'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(38,22,30,0.5)'; c.fillRect(0, 0, W, H);
     const w = 200, x = (W - w) >> 1;
     if (T.meny.lista) {
       const bl = V.state.blockerade.slice(0, 6), h = 24 + bl.length * 20, y = (H - h) >> 1;

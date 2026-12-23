@@ -3,11 +3,11 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { startServer } from './serve.mjs';
-const PORT = 8975;
+const PORT = +(process.env.PROV_PORT || 8975);
 const en = process.argv.includes('--en');
 fs.mkdirSync('shots', { recursive: true });
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await br.newPage({ viewport: { width: 1152, height: 648 } });
 const errs = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });

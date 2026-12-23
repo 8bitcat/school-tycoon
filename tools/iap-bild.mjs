@@ -10,7 +10,7 @@ const PORT = +(process.env.PP_PORT || 8986);   // aldrig 8792
 const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app', 'store', 'iap', 'granskning.jpg');
 fs.mkdirSync(path.dirname(UT), { recursive: true });
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
   const page = await browser.newPage({ viewport: { width: 736, height: 414 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await page.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('schooltycoon.lang', 'en'); } catch { /* */ } });

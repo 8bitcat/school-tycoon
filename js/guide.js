@@ -24,7 +24,7 @@ const STEPS = [
     bas: (gm) => rooms(gm, 'class'), klar: (gm, b) => rooms(gm, 'class') > b, vakt: (gm) => gm.st.mode === 'build' && gm.st.ghost?.type === 'class', till: 1,
     bjud: (gm) => { const c = gm.st.ghost?.chk?.cost || 0; return c > gm.sim.S.cash ? c - gm.sim.S.cash + 500 : 0; },
   },
-  { txt: 'Klassrummet behöver en lärare. Tryck på Personal.', mal: 'bar:staff', klar: (gm) => gm.st.panel === 'staff' },
+  { txt: 'Klassrummet behöver en lärare. Tryck på Personal.', fore2: (gm) => (gm.forstaKr ? t('Kommunen ger {0} kr för ditt första klassrum!', gm.forstaKr) + ' ' : ''), mal: 'bar:staff', klar: (gm) => gm.st.panel === 'staff' },
   {
     txt: 'Tryck på Anställ. Fler stjärnor betyder en skickligare lärare.', mal: 'hire:teacher', bas: teachers, klar: (gm, b) => teachers(gm) > b,
     vakt: (gm) => gm.st.panel === 'staff', till: 4, flik: 'teacher', bjud: (gm) => { const q = gm.sim.candidates('teacher')[0], c = q ? gm.sim.hireCost(q) : 0; return c > gm.sim.S.cash ? c - gm.sim.S.cash + 200 : 0; },
@@ -63,7 +63,7 @@ export function makeGuide(G) {
     // nedtoning med hål runt knappen; utanför hålet tas inga tryck emot
     if (!s.fri) {
       const [x, y, w, h] = r ? [r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4] : [0, 0, 0, 0];
-      c.fillStyle = 'rgba(29,21,32,0.62)';
+      c.fillStyle = 'rgba(38,22,30,0.62)';
       const parts = r ? [[0, 0, W, y], [0, y + h, W, H - y - h], [0, y, x, h], [x + w, y, W - x - w, h]] : [[0, 0, W, H]];
       for (const [px, py, pw, ph] of parts) if (pw > 0 && ph > 0) { c.fillRect(px, py, pw, ph); ui.block(px, py, pw, ph); }
     }
@@ -79,13 +79,13 @@ export function makeGuide(G) {
       arrow(c, ax, below ? r[1] + r[3] + 3 + bob : r[1] - 3 - bob, below);
     }
     // tavlan med texten: på motsatt halva mot knappen; när man bygger står den till vänster, bredvid rutan man drar
-    const bw = s.fri ? 150 :Math.min(250, W - 40), lines = wrap(t(s.txt), bw - 12, true);
+    const bw = s.fri ? 150 :Math.min(250, W - 40), txt = (s.fore2?.(gm) || '') + t(s.txt), lines = wrap(txt, bw - 12, true);
     const bh = 10 + lines.length * 10 + 30;
     const bx = s.fri ? ui.safeL + 3 : (W - bw) >> 1;
     const by = s.fri ? 60 : r ? (below ? Math.min(H - bh - 30, r[1] + r[3] + 22) : Math.max(24, r[1] - bh - 22)) : (H - bh) >> 1;
     chalkPanel(c, bx, by, bw, bh);
     ui.block(bx, by, bw, bh);
-    para(c, t(s.txt), bx + 6, by + 6, bw - 12, { big: true, color: C.chalk });
+    para(c, txt, bx + 6, by + 6, bw - 12, { big: true, color: C.chalk });
     // apprapporten 17 dec (u7): Nästa är stor och grön, Hoppa över en liten textlänk
     text(c, `${g.i + 1}/${STEPS.length}`, bx + 6, by + bh - 14, { color: C.chalkDim });
     const sl = t('Hoppa över'), sx = bx + 24, sw = tw(sl), sy = by + bh - 14;
@@ -101,7 +101,7 @@ export function makeGuide(G) {
 // pil i pixelstil (guld med mörk kant) som pekar uppåt (mot en knapp ovanför) eller nedåt
 function arrow(c, x, y, up) {
   const rows = ['......#......', '.....#o#.....', '....#ooo#....', '...#ooooo#...', '..#oohoooo#..', '.#oohoooooo#.', '#####ooo#####', '....#ooo#....', '....#ooo#....', '....#ooo#....', '....#####....'];
-  const col = { '#': C.ink, o: C.gold, h: '#fff8ec' };
+  const col = { '#': C.ink, o: C.gold, h: '#fffdf6' };
   rows.forEach((row, j) => [...row].forEach((ch, i) => {
     if (ch === '.') return;
     c.fillStyle = col[ch];

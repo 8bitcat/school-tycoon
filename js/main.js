@@ -6,7 +6,7 @@ import { loadAssets } from './assets.js';
 import { unlockAudio, play } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { LEVELS } from './data.js';
-import { newSave, makeSim } from './sim.js';
+import { newSave, makeSim, bortaKr } from './sim.js';
 import { makeGame } from './game.js';
 import { makeMenus, makeStart, makeMap } from './menus.js';
 import { VERSION, STATS_APP } from './config.js';
@@ -125,10 +125,11 @@ const G = {
   playLevel(i, fresh = false, fritt = false) {
     if (!G.levelOpen(i)) return;
     if (G.sim) G.persist();
+    const g0 = fresh && !fritt ? readJSON(saveKey(i), null) : null;
     let s = fresh ? null : readJSON(fritt ? frittKey(i) : saveKey(i), null);
     const sparad = s?.sparad || 0;
     if (fritt && (!s || s.v !== 1)) { s = newSave(i); s.fritt = true; s.cash = FRITT_KASSA; s.introShown = true; G.st8('fritt_start'); }
-    if (!s || s.v !== 1) { s = newSave(i); claimPendingCash(s); if (i === 0 && !prog.started) { prog.started = true; G.st8('spel_start'); } }
+    if (!s || s.v !== 1) { s = newSave(i); if (g0?.v === 1 && g0.malv !== 2) delete s.malv; claimPendingCash(s); if (i === 0 && !prog.started) { prog.started = true; G.st8('spel_start'); } }
     else if (!s.fritt) claimPendingCash(s);
     if (s.min === undefined) s.min = 0;
     G.sim = makeSim(s, { sound: play, researchBoost: () => (owns('research') ? 1.5 : 1), pets: () => petList() });
@@ -162,6 +163,7 @@ const G = {
   happy(why) { if (G.sim) happyMoment(why, prog.days.length); },
   onStar(i) {
     G.st8(i === 0 ? 'forsta_vinst' : 'stjarna');
+    window.balans8?.niva(LEVELS.reduce((n, L, k) => n + (k === G.sim.S.level ? G.sim.S.stars : G.levelStars(k)).filter(Boolean).length, 0));
     G.notisEfterStjarna?.();
     setTimeout(() => { G.metaCheck(); G.offerCheck(); }, 400);
     if (i === 0 && LEVELS[G.sim.S.level + 1]) play('fanfare');
@@ -207,21 +209,20 @@ G.metaCheck = () => {
     return T;
   } catch (e) { console.warn('meta', e); return null; }
 };
-// Välkomstpaketet (G2): en gång, i 72 timmar. Sedan apprapporten 17 dec (p6) efter första terminsbetyget (när rutan stängs),
+// Välkomstpaketet (G2): rutan visas en gång. Paketet finns alltid i butiken, så det räknas inte ner; offerOn lägger det överst i Förslag i tre dagar. Sedan apprapporten 17 dec (p6) efter första terminsbetyget (när rutan stängs),
 // eller efter första stjärnan för den som redan har en. Köpet finns först när 1.1 är godkänd (forSale).
-// medan du var borta (apprapporten 17 dec, p7): halva gårdagens vinst per 8 timmar borta, högst 8 timmar, minst 15 minuter
+// medan du var borta (apprapporten 17 dec, p7): två skoldagars överskott per 8 timmar borta (bortaKr i sim.js), högst 8 timmar, minst 15 minuter
 G.bortaKoll = (sedan) => {
   const S = G.sim?.S, g = G.game;
   if (!sedan || !S || S.fritt || !g || G.sceneName !== 'game' || g.st.borta) return;
-  const h = Math.min(8, (Date.now() - sedan) / 3600e3), dag = S.lastDay;
-  if (h < 0.25 || !dag) return;
-  const kr = Math.round(Math.max(0, dag.income - dag.salaries) * 0.5 * h / 8 / 10) * 10;
+  const h = Math.min(8, (Date.now() - sedan) / 3600e3);
+  if (h < 0.25) return;
+  const kr = bortaKr(S, h);
   if (kr < 20) return;
   g.st.borta = { kr, h: Math.max(1, Math.round(h)) };
   G.st8('borta_visad');
 };
 G.offerOn = () => !!meta.offer && Date.now() - meta.offer < 72 * 3600e3 && !owns('valkommen');
-G.offerTimmar = () => Math.max(1, Math.ceil((72 * 3600e3 - (Date.now() - (meta.offer || 0))) / 3600e3));
 G.offerCheck = () => {
   if (meta.offer || owns('valkommen') || owns('allt') || !forSale('valkommen')) return;
   const stars = LEVELS.reduce((n, L, i) => n + G.levelStars(i).filter(Boolean).length, 0);
@@ -317,8 +318,9 @@ const layers = {
 };
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (G.sceneName === 'game' && !G.menus?.open) window.balans8?.tick(dt);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#1d1520'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#26161e'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ui.begin(); ui.markScrolls();
   if (G.menus.open && G.sim) G.sim.paused = true;
   G.scene?.draw(ctx, dt, layers);
@@ -328,7 +330,7 @@ function frame(now) {
     if (G.flash) {
       G.flash.life -= dt;
       if (G.flash.life <= 0) G.flash = null;
-      else { const w0 = tw(G.flash.s) + 16; c.fillStyle = '#2b1d2e'; c.fillRect((ui.W - w0) >> 1, ui.H - 30, w0, 13); uiText(c, G.flash.s, ui.W >> 1, ui.H - 26, { align: 'center', color: '#ffd95c' }); }
+      else { const w0 = tw(G.flash.s) + 16; c.fillStyle = '#35222c'; c.fillRect((ui.W - w0) >> 1, ui.H - 30, w0, 13); uiText(c, G.flash.s, ui.W >> 1, ui.H - 26, { align: 'center', color: '#ffe272' }); }
     }
   });
   // efter första dagen med vinst: skolans egen fråga om påminnelser (sedan Apples ruta om spelaren säger ja)

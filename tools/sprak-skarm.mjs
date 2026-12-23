@@ -8,7 +8,7 @@ const ALLA = ['sv', 'en', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'nb', 'da', 'fi', 
 const IDS = process.argv.slice(3).length ? process.argv.slice(3) : ALLA;
 fs.mkdirSync(OUT, { recursive: true });
 const srv = await startServer(9023);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 let fel = 0;
 for (const id of IDS) {
   const page = await (await browser.newContext({ viewport: { width: 874, height: 402 }, deviceScaleFactor: 2 })).newPage();

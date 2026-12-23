@@ -60,14 +60,10 @@ Hesap yok, reklam yok. İsteğe bağlı tek seferlik satın almalar – her şey
 
 **What's New**
 ```
-1.2'de yenilikler:
-• Okulun iCloud'a kaydedilir ve yeni iPhone ya da iPad'ine seninle gelir
-• Spor Adası için Game Center'da 4 yeni başarı
-• Haftalık lig: dünyanın dört bir yanından on müdürle yarış
-• Komşunun arsasını satın al ve okulunu büyüt
-• Haftanın okul yemeğini seç; öğrenci konseyi her dönem üç öneri getirir
-• Mağazada okuluna uygun önerilerle sekmeler var
-• 7–13 Ocak Kış Sporları Haftası: buz pisti ve kartopları
+1.3 sürümündeki yenilikler:
+• Tüm grafikler yeniden çizildi: öğrenciler, öğretmenler, sınıflar, okul bahçesi, menüler ve uygulama simgesi
+• Odalarını dört adımda geliştir
+• Sonraki okullarda yeni hedefler ve daha hızlı bir başlangıç
 ```
 
 **Support URL**

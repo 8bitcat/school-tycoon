@@ -7,9 +7,9 @@ import { startServer } from './serve.mjs';
 const OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'shots/on';
 const LANG = process.argv.includes('--lang') ? process.argv[process.argv.indexOf('--lang') + 1] : 'sv';
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8994;
+const PORT = +(process.env.PROV_PORT || 8994);
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: 874, height: 402 }, deviceScaleFactor: 3 })).newPage();
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
@@ -57,11 +57,11 @@ r = await bygg(5, ['music', 'art']);
 console.log('färgklick:', JSON.stringify(r));
 check(r.ground === 'sand' && r.palms > 0 && r.trees === 0, 'ön har sand och palmer');
 check(r.built.music > 2 && r.built.art > 2, `Musiksalen och Bildsalen inreds (${r.built.music}, ${r.built.art} saker)`);
-// en hel förmiddag till och med rasten: besök i rummen
+// skoldagen till och med eftermiddagsrasten: besök i rummen (sedan a104 går eleven bara om hen hinner fram, stanna och tillbaka)
 r = await page.evaluate(() => {
   const { G } = window.__st, sim = G.sim, S = sim.S;
   sim.paused = false; sim.speed = 3;
-  for (let i = 0; i < 4000 && S.min < 9 * 60 + 18; i++) { if (sim.events.card) sim.events.choose(0); sim.update(0.05); }
+  for (let i = 0; i < 4000 && S.min < 14 * 60 + 23; i++) { if (sim.events.card) sim.events.choose(0); sim.update(0.05); }
   const ks = [...sim.agents.values()].filter((a) => a.kind === 's');
   return { min: Math.round(S.min), culture: S.stats.culture || 0, inRooms: ks.filter((a) => ['jam', 'paint'].includes(a.goal)).length, students: ks.length };
 });

@@ -6,9 +6,9 @@ import { uiImg, uiDef, iconImg } from './assets.js';
 import { play } from './sound.js';
 
 export const C = {
-  ink: '#2b1d2e', ink2: '#3d2a3f', paper: '#fbf7ef', paper2: '#e6e0d4', line: '#a6d8f0', margin: '#d9493d',
-  chalk: '#f4f1e6', chalkDim: '#a9b8aa', board: '#2f4a3a', wood: '#8f5a32', gold: '#ffd95c', red: '#d9493d',
-  green: '#3e8f4a', green2: '#6cc05a', blue: '#3b6fc2', note: '#ffe680', grey: '#948c80', white: '#ffffff', dark: '#1d1520',
+  ink: '#35222c', ink2: '#4f3842', paper: '#fffdf6', paper2: '#ebdfcd', line: '#96d2f0', margin: '#dc4c44',
+  chalk: '#fbf3e4', chalkDim: '#a9bcae', board: '#2f4f46', wood: '#965a36', gold: '#ffe272', red: '#dc4c44',
+  green: '#357f3e', green2: '#6cc04e', blue: '#4470cc', note: '#ffe272', grey: '#85737a', white: '#ffffff', dark: '#26161e',
 };
 export const FONT = { s: SMALL, b: BIG };
 
@@ -145,7 +145,7 @@ export function popIn(ctx, t0, cx = ui.W / 2, cy = ui.H / 2) {
 
 // ---------- knappar och rutor ----------
 const BTN = { yellow: 'btn_yellow', green: 'btn_green', red: 'btn_red', blue: 'btn_blue' };
-const BTN_FALL = { yellow: ['#ffd95c', '#b8774f'], green: ['#6cc05a', '#2a6142'], red: ['#ee7b3a', '#a8323a'], blue: ['#5fa8e0', '#2c4a8a'] };
+const BTN_FALL = { yellow: ['#ffe272', '#bd7d4a'], green: ['#6cc04e', '#306a40'], red: ['#f07c38', '#ae343c'], blue: ['#58a2e4', '#3452a4'] };
 // button(ctx, x, y, w, h, label, onTap, { color, icon, big, disabled, sub })
 export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   const color = o.color || 'yellow';
@@ -164,7 +164,7 @@ export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   if (o.icon) { icon(ctx, o.icon, cx, y + ((h - 16) >> 1) + dy - (o.sub ? 3 : 0)); cx += iconW; }
   if (label) text(ctx, label, cx, y + ((h - (big ? 7 : 5)) >> 1) + dy - (o.sub ? 3 : 0), { big, color: tc, shadow: color === 'yellow' ? null : '#00000055' });
   if (o.sub) text(ctx, o.sub, x + (w >> 1), y + h - 9 + dy, { align: 'center', color: color === 'yellow' ? C.ink2 : '#ffffffcc' });
-  if (o.disabled) { ctx.fillStyle = '#e6e0d488'; ctx.fillRect(x, y, w, h); }
+  if (o.disabled) { ctx.fillStyle = '#ebdfcd88'; ctx.fillRect(x, y, w, h); }
   if (onTap) ui.hit(x, y, w, h, (px, py) => { if (o.disabled) { o.onDisabled?.(); play('fel'); return; } onTap(px, py); }, { sound: o.disabled ? false : (o.sound || 'click') });
 }
 export const isDown = (x, y, w, h) => !!(down && down.x === x && down.y === y && down.w === w && down.h === h);
@@ -200,15 +200,15 @@ export function chalkPanel(ctx, x, y, w, h) {
   nine(ctx, 'panel_chalk', x, y, w, h, (c, X, Y, W, H) => { box(c, X, Y, W, H, C.board, C.wood); });
 }
 export function notePanel(ctx, x, y, w, h) {
-  nine(ctx, 'panel_note', x, y, w, h, (c, X, Y, W, H) => { box(c, X, Y, W, H, C.note, '#b8774f'); });
+  nine(ctx, 'panel_note', x, y, w, h, (c, X, Y, W, H) => { box(c, X, Y, W, H, C.note, '#bd7d4a'); });
 }
 // mätare
 export function bar(ctx, x, y, w, v, color = C.green2, h = 5) {
   x = Math.round(x); y = Math.round(y);
   ctx.fillStyle = C.ink; ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = C.paper2; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.fillStyle = C.paper2; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); ctx.fillStyle = '#cfbfb0'; ctx.fillRect(x + 1, y + 1, w - 2, 1);
   const f = Math.round((w - 2) * Math.max(0, Math.min(1, v)));
-  if (f > 0) { ctx.fillStyle = color; ctx.fillRect(x + 1, y + 1, f, h - 2); ctx.fillStyle = '#ffffff55'; ctx.fillRect(x + 1, y + 1, f, 1); }
+  if (f > 0) { ctx.fillStyle = color; ctx.fillRect(x + 1, y + 1, f, h - 2); ctx.fillStyle = '#ffffff66'; ctx.fillRect(x + 1, y + 1, f, 1); if (h > 4) { ctx.fillStyle = '#3a223033'; ctx.fillRect(x + 1, y + h - 2, f, 1); } }
 }
 export function stars(ctx, x, y, n, of = 3, size = 16) {
   for (let i = 0; i < of; i++) icon(ctx, i < n ? 'star' : 'star_empty', x + i * (size + 1), y, size);

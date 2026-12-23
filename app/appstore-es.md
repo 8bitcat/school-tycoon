@@ -60,14 +60,10 @@ colegio,profesor,alumnos,aula,clase,simulador,gestión,retro,notas,instituto,dir
 
 **What's New**
 ```
-Novedades de la 1.2:
-• Tu escuela se guarda en iCloud y te acompaña a un nuevo iPhone o iPad
-• 4 nuevos logros de Game Center para la Isla Deporte
-• Liga semanal: compite con diez directores de todo el mundo
-• Compra el terreno del vecino y amplía tu escuela
-• Elige el menú escolar de la semana, y el consejo estudiantil trae tres ideas cada trimestre
-• La tienda tiene pestañas con sugerencias para tu escuela
-• Semana de deportes de invierno del 7 al 13 de enero con pista de hielo y bolas de nieve
+Novedades de la 1.3:
+• Todos los gráficos se han redibujado: alumnos, profesores, aulas, patio, menús e icono
+• Mejora tus salas en cuatro pasos
+• Nuevos objetivos en las escuelas posteriores y un comienzo más rápido
 ```
 
 **Support URL**

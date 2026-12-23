@@ -60,14 +60,10 @@ szkoła,nauczyciel,uczniowie,klasa,symulator,zarządzanie,budowanie,pikselowa,re
 
 **What's New**
 ```
-Nowości w 1.2:
-• Twoja szkoła zapisuje się w iCloud i przechodzi z tobą na nowego iPhone'a lub iPada
-• 4 nowe osiągnięcia w Game Center na Wyspie Sportu
-• Liga tygodnia: rywalizuj z dziesięcioma dyrektorami z całego świata
-• Kup działkę sąsiada i rozbuduj szkołę
-• Wybierz szkolny obiad tygodnia, a samorząd co semestr przynosi trzy pomysły
-• Sklep ma zakładki z propozycjami dopasowanymi do twojej szkoły
-• Tydzień sportów zimowych 7–13 stycznia z lodowiskiem i śnieżkami
+Nowości w 1.3:
+• Cała grafika narysowana od nowa: uczniowie, nauczyciele, klasy, podwórko, menu i ikona
+• Ulepszaj sale w czterech krokach
+• Nowe cele w późniejszych szkołach i szybszy start
 ```
 
 **Support URL**

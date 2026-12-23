@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för School Tycoon via API (kopierad från Frostline Angler 2026-12-15, E5 i
 // «Expandera School Tycoon»). Händelsen syns på produktsidan och i sökresultaten på alla 15 språk.
 // Nyckeln (94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.

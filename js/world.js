@@ -57,7 +57,7 @@ export function rensaForTomt(sw, level, tomt) {
 export function serializeWorld(w) {
   return {
     nextId: w.nextId,
-    rooms: [...w.rooms.values()].map((r) => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, door: r.door, cost: r.cost })),
+    rooms: [...w.rooms.values()].map((r) => ({ id: r.id, type: r.type, x: r.x, y: r.y, w: r.w, h: r.h, door: r.door, cost: r.cost, niva: r.niva || 0 })),
     objs: [...w.objs.values()].map((o) => ({ id: o.id, key: o.key, x: o.x, y: o.y, fw: o.fw, fh: o.fh, room: o.room, deco: o.deco, wall: o.wall, out: o.out, price: o.price, yard: o.yard, zone: o.zone, dir: o.dir, earned: o.earned })),
     litter: [...w.litter.entries()].filter(([, v]) => v > 0.05),
   };

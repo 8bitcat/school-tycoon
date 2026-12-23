@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import { startServer } from 'file:///D:/GamesProjects/school-tycoon/tools/serve.mjs';
 const srv = await startServer(8976);
-const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 874, height: 402 } });
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: 874, height: 402 } });
 p.on('response', (r) => { if (r.status() === 404) console.log('404', r.url()); });
 p.on('pageerror', (e) => console.log('ERR', e.message));
 await p.goto('http://127.0.0.1:8976/?lang=sv'); await p.waitForFunction(() => window.__st?.scene === 'start');

@@ -6,9 +6,9 @@ import { startServer } from './serve.mjs';
 
 const OUT = process.argv[2] || 'shots/rum';
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8981;
+const PORT = +(process.env.PROV_PORT || 8981);
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: 874, height: 402 }, deviceScaleFactor: 3 })).newPage();
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

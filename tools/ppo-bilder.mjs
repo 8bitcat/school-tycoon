@@ -59,7 +59,7 @@ const stang = (page) => page.evaluate(() => { window.__st.G.sim.S.cash = 18450; 
 
 const fel = [];
 const srv = await startServer(PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
   for (const lang of SPRAK) for (const id of ENHETER) {
     const E = ENHET[id];

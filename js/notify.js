@@ -1,6 +1,5 @@
 // Notiserna (Carls grundregler: notiser som får folk att komma tillbaka + push från vår egen server).
-// - Lokala notiser schemaläggs i telefonen när appen går i bakgrunden: «kaféet väntar» nästa dag, påminnelse
-//   om sviten (dagar i rad) på kvällen, «terminen är snart slut» och en sista efter 3 dagar.
+// - Lokala notiser schemaläggs i telefonen när appen går i bakgrunden: «kaféet väntar» nästa dag, «terminen är snart slut» och en sista efter 3 dagar.
 // - Pushkoden skickas till schooltycoon.8bitcat.io (server/), som skickar en «eleverna saknar dig»-push till den som
 //   inte öppnat spelet på 6 dagar (högst var 4:e dag, aldrig 21–08 i telefonens tid, inget efter 3 veckor).
 // Regler (som Santa Surfer): högst 2 lokala per dag, inga 21–08, lov frågas efter första stjärnan (inte vid
@@ -39,8 +38,6 @@ const usualHour = () => Math.min(20, Math.max(9, new Date().getHours()));
 export function plan(save, now = Date.now()) {
   const out = [];
   if (!save) return out;
-  const ss = streak(now);
-  if (ss.today && ss.n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 18, 30), body: t('Håll sviten vid liv: {0} dagar i rad. Öppna skolan i kväll!', ss.n) });
   const sick = (save.students || []).filter((s) => s.cond).length;
   out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: sick ? t('{0} elever väntar på hjälp. Skolklockan ringer snart!', sick) : (new Date().getDate() % 2 ? t('Rektorn har tre nya uppdrag åt dig i dag!') : t('Skolklockan ringer! Dag {0} väntar på dina elever.', save.day)) });   // rektorns uppdrag (s1)
   if (save.termDay >= ((save.level === 0 && save.term === 1 && !save.fritt) ? 4 : 6)) out.push({ id: IDS.upgrade, prio: 2, t: now + 20 * H, body: t('Terminen är snart slut. Hur många A blir det?') });

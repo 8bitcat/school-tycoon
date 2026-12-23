@@ -60,14 +60,10 @@ lehrer,schüler,klassenzimmer,klasse,simulation,aufbauspiel,wirtschaftsspiel,ret
 
 **What's New**
 ```
-Neu in 1.2:
-• Deine Schule wird in iCloud gesichert und kommt mit auf ein neues iPhone oder iPad
-• 4 neue Erfolge im Game Center für die Sportinsel
-• Wochenliga: Tritt gegen zehn Rektoren aus aller Welt an
-• Kaufe das Nachbargrundstück und baue deine Schule aus
-• Wähle das Schulessen der Woche, und der Schülerrat bringt jedes Halbjahr drei Ideen
-• Der Shop hat Reiter mit Vorschlägen, die zu deiner Schule passen
-• Wintersportwoche vom 7. bis 13. Januar mit Eisbahn und Schneebällen
+Neu in 1.3:
+• Die gesamte Grafik ist neu gezeichnet: Schüler, Lehrer, Klassenzimmer, Schulhof, Menüs und App-Symbol
+• Verbessere deine Räume in vier Stufen
+• Neue Ziele in den späteren Schulen und ein schnellerer Start
 ```
 
 **Support URL**
