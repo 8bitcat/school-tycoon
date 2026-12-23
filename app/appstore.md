@@ -60,12 +60,8 @@ lärare,elever,klassrum,klass,rektor,simulator,pixel,retro,management,spel,gymna
 
 **What's New**
 ```
-Nytt i 1.2:
-• Din skola sparas i iCloud och följer med till en ny iPhone eller iPad
-• 4 nya prestationer i Game Center för Idrottsön
-• Veckoligan: tävla mot tio rektorer från hela världen
-• Köp grannens tomt och bygg ut skolan
-• Välj veckans skolmat, och elevrådet kommer med tre förslag varje termin
-• Butiken har flikar med förslag som passar din skola
-• Vintersportveckan 7–13 januari med isbana och snöbollar
+Nytt i 1.3:
+• All grafik är omritad: elever, lärare, klassrum, skolgård, menyer och appikon
+• Rusta upp dina rum i fyra steg
+• Nya mål i de senare skolorna och en snabbare start
 ```

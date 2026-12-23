@@ -12,7 +12,7 @@ import { startServer } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = +(process.env.PP_PORT || 8984);
-const URL = `http://127.0.0.1:${PORT}/index.html`;
+const URL = `http://127.0.0.1:${PORT}/index.html?testkop=1&jul=0&vinter=0`;   // utan jul- och vinterpynt: bilderna ligger uppe hela året
 const SPRAK = process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
 const ENHET = {
   iphone69: { vp: [956, 440], dpr: 3 },    // 2868×1320 – iPhone 6,9"
@@ -31,7 +31,10 @@ async function byggSkola(page) {
     G.playLevel(2, true);
     await new Promise((r) => setTimeout(r, 300));
     const sim = G.sim, w = sim.w, S = sim.S, W = await import('/js/world.js');
-    S.cash = 99999;
+    S.cash = 99999; G.game.st.intro = null;
+    // händelser och elevråd svaras direkt, annars täcker rutan bilden
+    const upd = sim.update.bind(sim); sim.update = (d) => { if (sim.events.card) sim.events.choose(0); return upd(d); };
+    S.rep = 70;
     const out = {};
     const bygg = (namn, type, x, y, ww, hh) => { const c = W.canPlaceRoom(w, type, w.bx + x, w.by + y, ww, hh); if (!c.ok) { out[namn] = c.why; return; } W.buildRoom(w, type, w.bx + x, w.by + y, ww, hh); sim.afterBuild(); out[namn] = 'ok'; };
     bygg('klass1', 'class', 1, 0, 7, 6);
@@ -47,7 +50,7 @@ async function byggSkola(page) {
     const anst = (role, n = 1) => { for (let i = 0; i < n; i++) { const cs = sim.candidates(role); const c = cs.reduce((a, b) => (b.skill > a.skill ? b : a), cs[0]); sim.hire(c); } };
     anst('teacher', 3); anst('nurse'); anst('counselor'); anst('principal'); anst('psychologist'); anst('researcher'); anst('janitor');
     // lite inredning i korridoren
-    for (const [k, x, y] of [['plant', 8, 7], ['bench', 13, 8], ['lockers_red', 17, 7], ['lockers_blue', 18, 7], ['vending', 21, 12], ['plant', 13, 13], ['trash_bin', 20, 8]]) {
+    for (const [k, x, y] of [['plant', 8, 7], ['bench', 13, 8], ['locker_red', 17, 7], ['locker_blue', 18, 7], ['locker_green', 19, 7], ['water_fountain', 9, 7], ['trophy_case', 11, 7], ['vending', 21, 12], ['plant', 13, 13], ['trash_bin', 20, 8]]) {
       try { W.placeDecor ? W.placeDecor(w, k, w.bx + x, w.by + y) : W.tryPlace(w, k, w.bx + x, w.by + y); } catch { /* upptagen ruta */ }
     }
     sim.afterBuild();
@@ -65,13 +68,13 @@ async function tillLektion(page) {
   // in i dagen tills andra lektionen pågår och några elever har krämpor
   await page.evaluate(() => {
     const sim = window.__st.G.sim; sim.speed = 3;
-    for (let i = 0; i < 1400; i++) {
+    for (let i = 0; i < 6000; i++) {
       sim.update(0.05);
       const p = sim.periodNow?.(); if (i < 200 || !p || p.kind !== 'lesson') continue;
       // de flesta eleverna sitter i bänkarna och minst en har en krämpa (bubbla eller på väg till hjälp)
       const ag = sim.S.students.map((s) => sim.agents.get('s' + s.id)).filter(Boolean);
       const vidBank = ag.filter((a) => a.goal === 'desk' && !a.path).length;
-      if (vidBank >= ag.length * 0.75 && sim.S.students.some((s) => s.cond)) break;
+      if (vidBank >= ag.length * 0.7 && sim.S.students.some((s) => s.cond)) break;
     }
     sim.speed = 1; sim.S.cash = 18450;
     const g = window.__st.G.game; g.st.toast = null; g.st.report = null; g.st.star = null; g.st.panel = null;
@@ -93,7 +96,7 @@ try {
     page.on('pageerror', (e) => fel.push(`[${lang}/${id}] ${e.message}`));
     // stats8 får inte skicka något från bildtagningen
     await page.route('https://stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-    await page.addInitScript((l) => { try { localStorage.clear(); localStorage.setItem('schooltycoon.lang', l); } catch { /* */ } }, lang);
+    await page.addInitScript((l) => { try { localStorage.clear(); localStorage.setItem('schooltycoon.guide', 'hoppad'); localStorage.setItem('schooltycoon.lang', l); } catch { /* */ } }, lang);
     await page.goto(URL);
     await page.waitForFunction(() => window.__st?.scene === 'start', null, { timeout: 20000 });
     const b = await byggSkola(page);
@@ -111,7 +114,7 @@ try {
     await page.evaluate(() => window.__st.G.game.openPanel('staff', 'teacher'));
     await wait(400); await ta(5, 'personal');
     // 5: byggläget – ett bibliotek dras ut
-    await page.evaluate(() => { const g = window.__st.G.game; g.st.panel = null; g.startBuild('library'); });
+    await page.evaluate(() => { const g = window.__st.G.game; const w = window.__st.G.sim.w; g.st.panel = null; g.cam.z = 1; g.centerOn(w.bx + w.bw / 2 - 0.5, w.by + w.bh / 2 - 1.6); g.startBuild('library'); });
     await wait(400); await ta(6, 'bygga');
     // 6: betygsskärmen efter terminen (sist i tid, nummer 3 i butiken)
     await page.evaluate(() => { const g = window.__st.G.game; g.st.mode = null; g.st.ghost = null; });
@@ -121,9 +124,11 @@ try {
     await page.evaluate(() => { const g = window.__st.G.game, w = window.__st.G.sim.w; g.cam.z = 1; g.centerOn(w.bx + w.bw / 2 - 0.5, w.by + w.bh / 2 - 1.6); g.openPanel('students'); });
     await wait(400); await ta(4, 'elever');
     await page.evaluate(() => { window.__st.G.game.st.panel = null; });
-    await korDagar(page, 3);
-    await page.evaluate(() => { const g = window.__st.G.game; g.st.star = null; g.st.panel = null; g.st.toast = null; });
-    await wait(500); await ta(3, 'betyg');
+    // fram till terminens betyg: avslutningen i aulan visas först, sedan betygsrutan
+    await page.evaluate(() => { const { G } = window.__st, sim = G.sim, g = G.game; sim.speed = 3; for (let i = 0; i < 24000 && !g.st.report; i++) sim.update(0.05); g.st.star = null; g.st.panel = null; g.st.toast = null; });
+    await wait(1200); await page.mouse.click(E.vp[0] / 2, E.vp[1] / 2); await wait(4500);
+    await page.evaluate(() => { const g = window.__st.G.game; g.st.star = null; g.st.toast = null; });
+    await wait(300); await ta(3, 'betyg');
     await ctx.close();
   }
 } finally {

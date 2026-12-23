@@ -60,14 +60,10 @@ opettaja,oppilaat,luokka,simulaattori,rakennuspeli,pikseli,retro,arvosanat,johta
 
 **What's New**
 ```
-Uutta versiossa 1.2:
-• Koulusi tallentuu iCloudiin ja siirtyy uuteen iPhoneen tai iPadiin
-• 4 uutta Game Center -saavutusta Urheilusaarelle
-• Viikkoliiga: kilpaile kymmentä rehtoria vastaan eri puolilta maailmaa
-• Osta naapurin tontti ja laajenna kouluasi
-• Valitse viikon kouluruoka, ja oppilaskunta tuo kolme ehdotusta joka lukukausi
-• Kaupassa on välilehdet ja ehdotuksia juuri sinun koulullesi
-• Talviurheiluviikko 7.–13. tammikuuta: luistinrata ja lumipalloja
+Uutta versiossa 1.3:
+• Kaikki grafiikka on piirretty uudelleen: oppilaat, opettajat, luokkahuoneet, piha, valikot ja kuvake
+• Paranna huoneitasi neljässä vaiheessa
+• Uusia tavoitteita myöhemmissä kouluissa ja nopeampi alku
 ```
 
 **Support URL**

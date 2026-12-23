@@ -60,14 +60,10 @@ Vytvořilo 8bitcat.
 
 **What's New**
 ```
-Novinky ve verzi 1.2:
-• Tvoje škola se ukládá na iCloud a přejde s tebou na nový iPhone nebo iPad
-• 4 nové úspěchy v Game Center pro Sportovní ostrov
-• Týdenní liga: soupeř s deseti řediteli z celého světa
-• Kup sousední pozemek a rozšiř školu
-• Vyber školní oběd na týden a žákovská rada přinese každé pololetí tři nápady
-• Obchod má karty s návrhy, které sedí tvé škole
-• Týden zimních sportů 7.–13. ledna s kluzištěm a koulovačkou
+Novinky ve verzi 1.3:
+• Celá grafika je překreslená: žáci, učitelé, třídy, dvůr, nabídky i ikona
+• Vylepšuj své místnosti ve čtyřech krocích
+• Nové cíle v pozdějších školách a rychlejší začátek
 ```
 
 **Support URL**

@@ -60,14 +60,10 @@ teacher,student,classroom,class,management,simulator,campus,grades,principal,col
 
 **What's New**
 ```
-New in 1.2:
-• Your school is saved in iCloud and comes with you to a new iPhone or iPad
-• 4 new Game Center achievements for Sports Island
-• Weekly league: compete with ten principals from around the world
-• Buy the neighbor's lot and expand your school
-• Pick the week's school lunch, and the student council brings three ideas every term
-• The shop has tabs with suggestions that fit your school
-• Winter Sports Week January 7–13 with an ice rink and snowballs
+New in 1.3:
+• All graphics redrawn: students, teachers, classrooms, schoolyard, menus and app icon
+• Upgrade your rooms in four steps
+• New goals in the later schools and a faster start
 ```
 
 **Support URL**

@@ -60,14 +60,10 @@ skole,lærer,elever,klasse,karakterer,simulator,bygge,pixel,retro,spil,manager,c
 
 **What's New**
 ```
-Nyt i 1.2:
-• Din skole gemmes i iCloud og følger med til en ny iPhone eller iPad
-• 4 nye præstationer i Game Center for Idrætsøen
-• Ugeligaen: dyst mod ti skoleledere fra hele verden
-• Køb naboens grund og byg skolen ud
-• Vælg ugens skolemad, og elevrådet kommer med tre forslag hvert semester
-• Butikken har faner med forslag, der passer til din skole
-• Vintersportsugen 7.–13. januar med skøjtebane og snebolde
+Nyt i 1.3:
+• Al grafik er tegnet om: elever, lærere, klasselokaler, skolegård, menuer og appikon
+• Opgrader dine lokaler i fire trin
+• Nye mål i de senere skoler og en hurtigere start
 ```
 
 **Support URL**

@@ -60,14 +60,10 @@ guru,murid,siswa,kelas,simulasi,simulator,manajemen,pixel,retro,kampus,game,meng
 
 **What's New**
 ```
-Baru di 1.2:
-• Sekolahmu tersimpan di iCloud dan ikut pindah ke iPhone atau iPad baru
-• 4 pencapaian baru di Game Center untuk Pulau Olahraga
-• Liga mingguan: bersaing dengan sepuluh kepala sekolah dari seluruh dunia
-• Beli lahan tetangga dan perluas sekolahmu
-• Pilih menu makan siang minggu ini, dan OSIS membawa tiga usulan tiap semester
-• Toko punya tab dengan saran yang cocok untuk sekolahmu
-• Pekan Olahraga Musim Dingin 7–13 Januari dengan arena es dan bola salju
+Baru di 1.3:
+• Semua grafis digambar ulang: siswa, guru, ruang kelas, halaman sekolah, menu, dan ikon
+• Tingkatkan ruanganmu dalam empat langkah
+• Target baru di sekolah lanjutan dan awal yang lebih cepat
 ```
 
 **Support URL**

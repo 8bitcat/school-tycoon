@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.schooltycoon",
   "appName": "School Tycoon",
   "webDir": "www",
-  "backgroundColor": "#100e15",
+  "backgroundColor": "#26151d",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#100e15"
+    "backgroundColor": "#26151d"
   },
   "plugins": {
     "CapacitorUpdater": {

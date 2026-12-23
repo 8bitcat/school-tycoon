@@ -60,14 +60,10 @@ leraar,leerlingen,klas,juf,meester,simulatie,bouwen,management,pixel,retro,cijfe
 
 **What's New**
 ```
-Nieuw in 1.2:
-• Je school wordt bewaard in iCloud en gaat mee naar een nieuwe iPhone of iPad
-• 4 nieuwe prestaties in Game Center voor het Sporteiland
-• Weekcompetitie: neem het op tegen tien directeuren van over de hele wereld
-• Koop het perceel van de buren en breid je school uit
-• Kies de schoollunch van de week, en de leerlingenraad komt elk trimester met drie ideeën
-• De winkel heeft tabbladen met voorstellen die bij je school passen
-• Wintersportweek van 7 tot 13 januari met ijsbaan en sneeuwballen
+Nieuw in 1.3:
+• Alle graphics zijn opnieuw getekend: leerlingen, leraren, klaslokalen, schoolplein, menu's en app-icoon
+• Verbeter je lokalen in vier stappen
+• Nieuwe doelen in de latere scholen en een snellere start
 ```
 
 **Support URL**
