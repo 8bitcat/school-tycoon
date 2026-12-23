@@ -1,4 +1,4 @@
-# Överlämning – School Tycoon (2026-12-23, uppdrag «Bygg alla 28 val i apprapport 2»)
+# Överlämning – School Tycoon (2026-12-23, avslutande: 1.2 är ute, inget arbete pågår)
 
 ## Läget nu
 - **Rapportvalen:** 27 av 28 är klara (`framsteg.mjs`: 27/28). p109 hoppades över. p101 väntar, se nedan.
@@ -26,9 +26,17 @@
   - Bocka sedan av med `framsteg.mjs --rapport school-tycoon --klar p101`.
 
 ## När du väcks
-1. **1.2 är ute** (klart 23 dec). Kolla PPO-testet (se ovan).
+1. Kolla PPO-testet (p101, se ovan). Det är det enda som är kvar av rapportens 28 val.
+2. Efter 31 dec: kolla att Vintersportveckan syns i App Store. Inget behöver skickas in.
+3. Inget väntar på granskning, i byggkön eller på grafikkortet.
+4. Commits från 23 dec är bara lokala (main före origin/main, enbart dokument). De följer med vid nästa push.
+
+## Öppna frågor
+Inga.
 
 ## Bevis
+- 23 dec: iTunes lookup (id 6846571825) visar 1.2, släppt 2026-12-23T09:36:05Z. ASC API kl. 12: inskick 7ae8f331 och 9106cfa5
+  COMPLETE, händelsen APPROVED, testet 7c2e6829 APPROVED. API:t gav 429 i ungefär 20 minuter innan det svarade.
 - BESLUT.md: en rad per del och för varje släpp.
 - Byggloggen: scratchpad `rap/bygg-12.log` («KLART: School Tycoon 1.2 (5) är VALID i TestFlight»).
   Signeringssteget visar ICLOUD på App ID:t och en ny profil med `ubiquity-kvstore-identifier`.
