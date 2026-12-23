@@ -5,7 +5,7 @@ const img = (src) => new Promise((res) => { const i = new Image(); i.onload = ()
 async function json(src) { try { const r = await fetch(src, { cache: 'no-cache' }); return (r.ok || r.status === 0) ? await r.json() : null; } catch { return null; } }
 
 export async function loadAssets() {
-  const [ma, mb, mc, md] = await Promise.all([json('assets/manifest-a.json'), json('assets/manifest-b.json'), json('assets/manifest-c.json'), json('assets/manifest-d.json')]);
+  const [ma, mb, mc, md, me] = await Promise.all([json('assets/manifest-a.json'), json('assets/manifest-b.json'), json('assets/manifest-c.json'), json('assets/manifest-d.json'), json('assets/manifest-e.json')]);
   const jobs = [];
   const take = (group, key, v) => {
     const file = typeof v === 'string' ? v : v.file;
@@ -14,7 +14,7 @@ export async function loadAssets() {
     jobs.push(img('assets/' + file).then((i) => { A[group][key] = { ...meta, img: i }; }));
     if (frames) jobs.push(Promise.all(frames.map((f) => img('assets/' + f))).then((list) => { A[group][key + '#frames'] = list.filter(Boolean); }));
   };
-  for (const m of [ma, mb, mc, md]) {   // d: Kunskapsön (1.4)
+  for (const m of [ma, mb, mc, md, me]) {   // d: Kunskapsön (1.4), e: skoluniformerna (omritningen)
     if (!m) continue;
     for (const g of ['floors', 'walls', 'objects', 'chars', 'icons', 'ui', 'emotes', 'yard', 'street']) for (const [k, v] of Object.entries(m[g] || {})) take(g, k, v);
   }

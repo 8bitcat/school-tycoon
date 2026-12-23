@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // School Tycoon: test av produktsidan (Product Page Optimization, bonus 13) och framhävda köp i App Store Connect (2026-12-15).
 //   node app/tools/asc-ppo.mjs lage       testen, varianterna med språk och bilder, framhävda köp och inskicken
 //   node app/tools/asc-ppo.mjs kop        bild (app/store/kop/<köp>.png) + framhävt köp för Allt och Startpaketet (påslagna)

@@ -166,29 +166,7 @@ export function drawWorld(ctx, sim, cam, view, opt = {}) {
 // Lyxpaketets skoluniformer (apprapporten 17 dec, p8): tröjan i varje bildruta blir en marinblå kavaj, med en röd slips
 // framifrån. Färger som också finns i huvudet (hår, hud) och konturen lämnas, så att långt hår och armar inte färgas.
 const UNIFORM = new Map();
-function uniformBild(im, sprite) {
-  if (UNIFORM.has(sprite)) return UNIFORM.get(sprite);
-  let ut = im;
-  try {
-    const CH = cellH(sprite), o = CH - 24, cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
-    const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
-    const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data, W = cv.width;
-    const ramp = [[39, 50, 94], [59, 79, 143], [109, 132, 196]];
-    for (let fy = 0; fy + CH <= cv.height; fy += CH) for (let fx = 0; fx + 16 <= W; fx += 16) {
-      const huvud = new Set();
-      for (let y = 0; y <= o + 11; y++) for (let x = 0; x < 16; x++) { const i = ((fy + y) * W + fx + x) * 4; if (px[i + 3] > 200) huvud.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]); }
-      for (let y = o + 13; y <= o + 20; y++) for (let x = 0; x < 16; x++) {
-        const i = ((fy + y) * W + fx + x) * 4, r = px[i], gg = px[i + 1], b = px[i + 2];
-        if (px[i + 3] < 200 || r + gg + b < 150 || huvud.has((r << 16) | (gg << 8) | b)) continue;
-        const l = 0.299 * r + 0.587 * gg + 0.114 * b, c = l > 170 ? ramp[2] : l > 105 ? ramp[1] : ramp[0];
-        const slips = fy === 0 && (x === 7 || x === 8) && y >= o + 14 && y <= o + 18;
-        px[i] = slips ? 217 : c[0]; px[i + 1] = slips ? 73 : c[1]; px[i + 2] = slips ? 61 : c[2];
-      }
-    }
-    g.putImageData(d, 0, 0); ut = cv;
-  } catch { /* behåll originalet */ }
-  UNIFORM.set(sprite, ut); return ut;
-}
+function uniformBild(im, sprite) { return charImg('uniform_' + sprite) || im; }   // ritade i tools/pix/ny/figurer.py
 
 // hudfärgen ur figurens ansikte (framifrån): den vanligaste färgen mitt i ansiktet
 const HUD = new Map();
