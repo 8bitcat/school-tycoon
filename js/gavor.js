@@ -1,7 +1,7 @@
 // DAGENS BELÖNING och sviten (streak). Sju kort, ett per kalenderdag man öppnar skolan: dag 1–4 kronor,
 // dag 5 en mysterielåda, dag 6 kronor och dag 7 den stora (kronor + rykte). En missad dag tar inte
 // bort något: kortserien fortsätter där man var. Sviten (dagar i rad) är en bonus ovanpå, +10 % per dag och högst
-// +100 %; en missad dag nollar bara bonusen. Dagen räknas på telefonens lokala datum.
+// +100 %. Bonusen man nått ligger kvar även efter en missad dag (gv.best, balansrundan 23 dec). Dagen räknas på telefonens lokala datum.
 // Läget sparas för sig (schooltycoon.gavor), så att «Börja om» inte tar bort sviten.
 const KEY = 'schooltycoon.gavor';
 export const CARDS = [
@@ -24,7 +24,7 @@ export function streakNow(now = Date.now()) {
 export const bonusFor = (streak) => Math.min(1, Math.max(0, streak - 1) * 0.1);
 // vad dagens kort ger (med sviten inräknad). Mysterielådan slumpas en gång per dag (fast för dagen).
 export function preview(now = Date.now()) {
-  const card = CARDS[gv.ix % 7], st = giftReady(now) ? streakNow(now) + 1 : gv.streak, b = bonusFor(st);
+  const card = CARDS[gv.ix % 7], st = giftReady(now) ? streakNow(now) + 1 : gv.streak, b = bonusFor(Math.max(st, gv.best || 0));
   if (card.kind === 'mystery') {
     let h = 0; for (const c of dayKey(now)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const roll = h % 3;

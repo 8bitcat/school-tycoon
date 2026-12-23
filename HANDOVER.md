@@ -1,5 +1,9 @@
 # Överlämning – School Tycoon (2026-12-22, uppdrag «Bygg alla 28 val i apprapport 2»)
 
+## Balansrundan 23 dec (grenen `balans`, väntar på släpp som 1.6.14)
+- Upprustning av rum, nya mål i skola 3–9 för nystartade skolor, snabbare start och `js/balans8.js` (händelserna b7). Se BESLUT.md.
+- `version.json` är inte höjd och inget paket är byggt. Släpps med `tools/slapp.mjs` på `main` efter merge.
+
 ## Läget nu
 - **Rapportvalen:** 27 av 28 är klara (`framsteg.mjs`: 27/28). p109 hoppades över. p101 väntar, se nedan.
   Rapporten: https://kingensdator.taildec823.ts.net/rapport/school-tycoon/

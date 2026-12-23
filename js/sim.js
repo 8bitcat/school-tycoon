@@ -2,7 +2,7 @@
 // Allt som sparas ligger i S (sparfilen). Figurernas positioner (agents) räknas fram igen vid start.
 import {
   DAY_START, DAY_END, MIN_PER_SEC, TERM_DAYS, periodAt, ECON, ROOMS, ROLES, TRAITS, AMNEN, erfBonus, UTFLYKT_MAL, utflyktPris, FIRST, LAST, STUDENT_SPRITES, applyStage,
-  CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD, VISIT, PETS, MENYER,
+  CONDITIONS, RESEARCH, RESEARCH_ORDER, LEVELS, gradeOf, GRADES, DECOR, YARD, VISIT, PETS, MENYER, goalsFor, rustPris,
 } from './data.js';
 import { makeLife } from './life.js';
 import { makeEvents } from './events.js';
@@ -25,12 +25,20 @@ export function newSave(levelIx) {
     world: null, staff: [], students: [], nextId: 1,
     research: { done: [], cur: null, pts: 0 },
     stats: { aBest: 0, cured: 0, studentsMax: 0, terms: [], happyDays: 0, firstClass: false, firstTeacher: false },
-    stars: [false, false, false], tut: 0, cands: null, candDay: 0, seen: {},
+    malv: 2, stars: [false, false, false], tut: 0, cands: null, candDay: 0, seen: {},
   };
 }
 
+// medan appen är stängd: två skoldagars överskott per 8 timmar (högst 8), med terminens betygsbonus utslagen per dag.
+// Alltid minst lika mycket som förut (en halv dags skolpeng minus löner).
+export function bortaKr(S, h) {
+  const dag = S.lastDay; if (!dag) return 0;
+  const bonus = S.stats?.terms?.length ? S.stats.terms[S.stats.terms.length - 1].bonus || 0 : 0;
+  return Math.round(Math.max(0, dag.income - dag.salaries + bonus / TERM_DAYS) * 2 * Math.min(8, h) / 8 / 10) * 10;
+}
+
 export function makeSim(S, hooks = {}) {
-  const L = LEVELS[S.level];
+  const L = { ...LEVELS[S.level], goals: goalsFor(S, S.level) };
   const stage = applyStage(L);   // lågstadium, högstadium, gymnasium eller universitet
   const w = makeWorld(L, S.world, S.tomt || 0);   // S.tomt: köpta grannetomter (s103)
   const sim = { S, L, stage, w, agents: new Map(), msgs: [], floats: [], hooks, speed: 1, paused: false, night: 0, t: 0 };
@@ -586,7 +594,7 @@ export function makeSim(S, hooks = {}) {
     const staff = r && S.staff.find((s) => s.room === r.id);
     const sa = staff && sim.agents.get('p' + staff.id);
     if (!r || !staff || !sa || sa.path || !st.cond) { a.task.state = 'queue'; releaseSpot(a); return; }
-    a.task.left -= dm * (0.7 + staff.skill * 0.12) * (1 + fx(staff, 'speed')) * (staff.energy < 0.3 ? 0.7 : 1);
+    a.task.left -= dm * (1 + (r.niva || 0) * 0.1) * (0.7 + staff.skill * 0.12) * (1 + fx(staff, 'speed')) * (staff.energy < 0.3 ? 0.7 : 1);
     if (a.task.left > 0) return;
     const chance = clamp(0.55 + staff.skill * 0.08 + resVal('cure_all') + fx(staff, 'cure'), 0.3, 0.97);
     if (rnd() < chance) {
@@ -614,6 +622,7 @@ export function makeSim(S, hooks = {}) {
     const items = r.items.map((id) => w.objs.get(id)).filter(Boolean);
     const deco = items.filter((o) => o.deco).reduce((s, o) => s + (DECOR[o.deco].learn || 0) + (DECOR[o.deco].decor || 0) * 0.008, 0);
     m += Math.min(0.15, deco) + resVal('learn');
+    m += (r.niva || 0) * 0.03;   // upprustat klassrum
     if (roomsOf(w, 'library').length) m += 0.05;
     if (roomsOf(w, 'art').length) m += 0.04;   // Bildsalen: kreativa elever
     if (roomsOf(w, 'cafe').length) m += sim.meny().learn;   // skolmaten: fisk
@@ -689,7 +698,7 @@ export function makeSim(S, hooks = {}) {
       if (p.role !== 'researcher') continue;
       const a = sim.agents.get('p' + p.id);
       if (!a || a.path || !a.spot || a.spot.use !== 'research') continue;
-      pts += dm * (0.55 + p.skill * 0.2) * (1 + fx(p, 'research')) * (p.energy < 0.3 ? 0.7 : 1);
+      pts += dm * (1 + (w.rooms.get(p.room)?.niva || 0) * 0.1) * (0.55 + p.skill * 0.2) * (1 + fx(p, 'research')) * (p.energy < 0.3 ? 0.7 : 1);
     }
     S.research.pts += pts * (sim.hooks.researchBoost?.() || 1) * (roomsOf(w, 'observatory').length ? 1.25 : 1);
     const R = RESEARCH[S.research.cur];
@@ -815,7 +824,8 @@ export function makeSim(S, hooks = {}) {
     const fun = yards().reduce((s, o) => s + (YARD[o.yard]?.fun || 0) * YARD[o.yard].slots.length, 0);
     const yardScore = Math.min(10, (fun / Math.max(4, n)) * 6);
     // Musiksalen och skoldjuren (Kunskapsön)
-    const extraHappy = (roomsOf(w, 'music').length ? 4 : 0) + (roomsOf(w, 'gymhall').length ? 3 : 0) + Math.min(6, sim.petIds().length * 2);
+    const rustHappy = Math.min(12, [...w.rooms.values()].reduce((s, r) => s + (sim.rustSlag(r) === 'trivsel' ? (r.niva || 0) * 0.75 : 0), 0));   // upprustade rum
+    const extraHappy = rustHappy + (roomsOf(w, 'music').length ? 4 : 0) + (roomsOf(w, 'gymhall').length ? 3 : 0) + Math.min(6, sim.petIds().length * 2);
     for (const st of S.students) {
       let target = 52 + decoScore - litter + (toilets ? 6 : -15) + (cafes ? 8 + sim.meny().happy : 0) + (sim.events?.radTrivsel?.() || 0) + resVal('happy') * 100 + yardScore + extraHappy;
       const t = S.staff.find((p) => p.room === st.cls);
@@ -873,6 +883,7 @@ export function makeSim(S, hooks = {}) {
       case 'research': return S.research.done.length;
       case 'culture': return S.stats.culture || 0;
       case 'sport': return S.stats.sport || 0;
+      case 'rust': return S.stats.rust || 0;
       case 'idrottsdag': return S.stats.idrottsdagar || 0;
       default: return 0;
     }
@@ -885,6 +896,25 @@ export function makeSim(S, hooks = {}) {
     });
   }
   sim.checkGoals = checkGoals;
+
+  // ---------- rusta upp rum (balansrundan 23 dec) ----------
+  // klassrum: +3 % lärtakt per steg, behandlingsrum och labbet: +10 % fart, övriga rum: trivsel i hela skolan. Alltid +1 rykte.
+  sim.rustSlag = (r) => (r.type === 'class' ? 'larande' : r.type === 'lab' ? 'forskning' : ROOMS[r.type].staff ? 'behandling' : 'trivsel');
+  sim.rustPris = (r) => rustPris(r.niva || 0, S.level);
+  sim.rusta = (r) => {
+    const pris = sim.rustPris(r);
+    if (pris == null || S.cash < pris) return 0;
+    S.cash -= pris; r.niva = (r.niva || 0) + 1; r.cost += pris;   // rivs rummet kommer halva tillbaka
+    S.stats.rust = (S.stats.rust || 0) + 1; S.rep = clamp(S.rep + 1, 0, 100);
+    checkGoals();
+    return pris;
+  };
+  // rummet som är billigast att rusta upp (klassrummen först), eller null när allt har högsta nivån
+  sim.rustNasta = () => {
+    let b = null, bp = Infinity;
+    for (const r of w.rooms.values()) { const p = sim.rustPris(r); if (p == null) continue; const v = p - (r.type === 'class' ? 1 : 0); if (v < bp) { bp = v; b = r; } }
+    return b;
+  };
 
   // ---------- bygga ----------
   sim.afterBuild = () => {
