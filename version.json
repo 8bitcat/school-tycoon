@@ -1,6 +1,6 @@
 {
-  "version": "1.7.1",
-  "title": "Personalrutan fryser inte längre när alla sökande är anställda",
-  "zip": "app-paket/schooltycoon-1.7.1.zip",
-  "sha256": "3c602b7d946230b7e322686e5eefba145f1b94feff2ee9826b5b94631eeeed0e"
+  "version": "1.7.2",
+  "title": "Safer purchases",
+  "zip": "app-paket/schooltycoon-1.7.2.zip",
+  "sha256": "a9ccf667f2edc521d6b27bf5081981304a53724a5b5e56d1fee14ddd16c34006"
 }
