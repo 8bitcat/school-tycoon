@@ -11,6 +11,7 @@ try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* 
 //   node app/tools/asc-gamecenter.mjs inskick [--version 1.1]   lägger topplistornas och prestationernas nya versioner
 //                                              i samma inskick (reviewSubmission) som appversionen. Skickar INTE:
 //                                              kör sedan node app/tools/asc-app.mjs skicka, som tar samma utkast.
+//   node app/tools/asc-gamecenter.mjs inskick --fristaende [--skicka]   eget inskick utan appversion
 //   --nya-bilder   (allt) byter prestationsbilder som redan finns, om versionen går att ändra
 // Första gången Game Center används måste topplistor och prestationer granskas tillsammans med en appversion
 // (Apple: «submit them with a new version of your app») – därför «version» + «inskick» när 1.1 finns i ASC.
@@ -201,7 +202,7 @@ async function texter(s, res, x, textAv) {
     return { ls, andra: onskat.filter(([loc, t]) => { const l = ls.find((y) => y.attributes.locale === loc); return !l || Object.keys(skillnad(l.attributes, t)).length; }) };
   };
   let { ls, andra } = await behov(v);
-  const bildSaknas = s === 'ach' && x.bild ? await bilderSaknas(ls, onskat) : false;
+  const bildSaknas = s === 'ach' && x.bild && !flagga('nya-bilder') ? await bilderSaknas(ls, onskat) : false;
   if (!andra.length && !bildSaknas && !(s === 'ach' && x.bild && flagga('nya-bilder'))) { console.log(`  ✓ språk ${onskat.map(([l]) => l).join(', ')} oförändrade (version ${v?.attributes.version} ${v?.attributes.state})`); return; }
   if (!v || !REDIGERBAR.includes(v.attributes.state)) {
     if (v && ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'READY_FOR_REVIEW', 'PENDING_RELEASE'].includes(v.attributes.state)) {
@@ -248,6 +249,8 @@ async function bild(l, fil) {
   // en bild som aldrig blev uppladdad (t.ex. avbruten körning) räknas inte: ta bort och ladda upp igen
   const klar = har && ['COMPLETE', 'UPLOAD_COMPLETE'].includes(har.attributes?.assetDeliveryState?.state);
   if (klar && !flagga('nya-bilder')) return;
+  // samma storlek = den nya bilden ligger redan där, så en avbruten körning går att starta om
+  if (klar && har.attributes.fileSize === fs.statSync(fil).size) return;
   if (har) { await call('DELETE', `/v2/gameCenterAchievementImages/${har.id}`); console.log(`  - gammal bild borttagen (${l.attributes.locale})`); }
   const data = fs.readFileSync(fil);
   const im = (await call('POST', '/v2/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages', attributes: { fileName: path.basename(fil), fileSize: data.length }, relationships: { localization: rel('gameCenterAchievementLocalizations', l.id) } } })).data;
@@ -257,6 +260,8 @@ async function bild(l, fil) {
     if (!r.ok) throw new Error(`uppladdningen: ${r.status} ${(await r.text()).slice(0, 300)}`);
   }
   await call('PATCH', `/v2/gameCenterAchievementImages/${im.id}`, { data: { type: 'gameCenterAchievementImages', id: im.id, attributes: { uploaded: true } } });
+  // vid ett byte av alla bilder frågas inte Apple per bild (timkvoten): «inskick --fristaende» kollar dem samlat
+  if (flagga('nya-bilder')) { console.log(`  ✓ bild ${path.basename(fil)} (${l.attributes.locale}) uppladdad`); return; }
   for (let i = 0; i < 10; i++) {
     const st = (await call('GET', `/v2/gameCenterAchievementImages/${im.id}`)).data.attributes.assetDeliveryState;
     if (st?.state === 'COMPLETE') { console.log(`  ✓ bild ${path.basename(fil)} (${l.attributes.locale})`); return; }
@@ -288,7 +293,34 @@ async function version() {
 }
 
 // ---------- inskick: GC-versionerna i samma reviewSubmission som appversionen (skickar inte) ----------
+// inskick --fristaende [--skicka]: bara ändrade prestationer/topplistor i ett eget inskick, utan appversion (går när en version med
+// Game Center redan är ute). Skickas bara om varje ändrad prestation har en färdig bild på alla språk.
+async function fristaende() {
+  const gcd = await detalj(false), klara = []; let fel = 0;
+  for (const s of ['lb', 'ach']) for (const res of await finns(gcd, s)) {
+    const vendor = res.attributes.vendorIdentifier;
+    if (!vendor?.startsWith(PREFIX) || res.attributes.archived) continue;
+    const gv = (await versioner(s, res.id)).find((x) => REDIGERBAR.includes(x.attributes.state));
+    if (!gv) { if (s === 'ach') console.log(`- ${vendor}: ingen ny version`); continue; }
+    if (s === 'ach') {
+      const spec = SPEC.achievements.find((a) => PREFIX + a.id === vendor), ls = await lokaler(s, gv.id), storlek = spec && fs.statSync(path.resolve(APP, spec.bild)).size;
+      const daliga = [];
+      for (const l of ls) { const im = await bildAv(l); if (im?.attributes?.assetDeliveryState?.state !== 'COMPLETE' || im.attributes.fileSize !== storlek) daliga.push(`${l.attributes.locale} ${im?.attributes?.assetDeliveryState?.state || 'saknas'}`); }
+      if (!spec || ls.length < Object.keys(spec.namn).length || daliga.length) { fel++; console.log(`✗ ${vendor}: ${ls.length} språk, inte klara: ${daliga.join(', ')}`); continue; }
+    }
+    klara.push([s, gv, vendor]);
+  }
+  console.log(`${klara.length} klara, ${fel} inte klara`);
+  if (fel || !klara.length || !flagga('skicka')) { if (fel) process.exitCode = 1; return; }
+  const rss = await alla(`/v1/reviewSubmissions?filter[app]=${APPID}&filter[platform]=IOS&limit=50`);
+  const rs = rss.find((r) => r.attributes.state === 'READY_FOR_REVIEW') || (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APPID) } } })).data;
+  const med = new Set((await alla(`/v1/reviewSubmissions/${rs.id}/items?limit=50`)).flatMap((i) => [i.relationships?.gameCenterLeaderboardVersion?.data?.id, i.relationships?.gameCenterAchievementVersion?.data?.id]).filter(Boolean));
+  for (const [s, gv, vendor] of klara) if (!med.has(gv.id)) { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), [SLAG[s].item]: rel(SLAG[s].vtyp, gv.id) } } }); console.log(`✓ med i inskicket: ${vendor}`); }
+  const ut = await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
+  console.log(`✓ inskickat ${rs.id}: ${ut.data.attributes.state}`);
+}
 async function inskick() {
+  if (flagga('fristaende')) return fristaende();
   const { v } = await redigerbarVersion();
   if (!v) throw new Error('ingen redigerbar appversion – skapa 1.1 först (asc-app.mjs nyversion --version 1.1)');
   await version();

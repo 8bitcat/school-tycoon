@@ -157,3 +157,5 @@
 - 2026-12-23 App Store-bilderna: `tools/storebilder.mjs` svarar på händelser och elevråd (rutan täckte bilden) och visar sommar i stället för jul. Bara 6,9" och iPad laddas upp. Alumniraden på engelska är omskriven («became a astronomer»).
 - 2026-12-23 `tools/on-prov.mjs` kör skoldagen ut. Sedan a104 går eleven bara till Musiksalen när hen hinner fram, så förmiddagsrasten räckte inte i provet (samma utfall i den gamla koden).
 - 2026-12-23 1.3 (bygge 6) inskickad till App Review (inskick a704ae61, AFTER_APPROVAL): ny appikon, ny startbild och nya App Store-bilder på 15 språk. Medaljerna i Game Center byts efter godkännandet i ett eget inskick. Inga priser är ändrade.
+- 2026-12-23 1.3 är ute i App Store. Ingen ny version behövs: 1.7.0 är redan live. De 28 medaljerna byts i ett eget inskick utan appversion (`asc-gamecenter.mjs inskick --fristaende`).
+- 2026-12-24 De 28 omritade medaljerna är inskickade i ett eget inskick (392bd45f), alla bilder kontrollerade som klara hos Apple.

@@ -1,21 +1,17 @@
-# Överlämning – School Tycoon (2026-12-23 kväll: omritat, 1.7.0 ute, 1.3 väntar på granskning)
+# Överlämning – School Tycoon (2026-12-23 natt: 1.3 är ute, medaljerna väntar på granskning)
 
 ## Läget nu
 - **Omritningen är klar** (Opus 5.6, `claude-opus-5-6`). Före och efter: https://kingensdator.taildec823.ts.net/rapport/school-tycoon-omritning/
   - Grafiken ritas av `tools/pix/ny/*.py` (körs som `python tools/pix/ny/<fil>.py`, `--prov` = bara förhandsbild).
   - Bilder på alla scener: `node tools/omritning.mjs efter`. Tornsidan byggs med `python tools/omritsida.py`.
 - **Självuppdatering 1.7.0 är live** (all ny grafik, plus balansen från 1.6.14).
-- **App Store 1.3 (bygge 6)** är inskickad 23 dec (inskick a704ae61, AFTER_APPROVAL). Den har ny appikon, ny startbild (den gamla visade
-  Cafe Tycoons kopp) och nya bilder på 15 språk. Bygget är IN_BETA_TESTING och Carl är INSTALLED.
+- **App Store 1.3 (bygge 6)** är ute sedan 23 dec kväll (inskick a704ae61), med ny appikon, ny startbild och nya bilder på 15 språk.
 - **In-App Event «Vintersportveckan 2027»** (6850345084) är APPROVED med de gamla händelsebilderna. Den publiceras 31 dec och pågår 7–13 jan.
   De nya bilderna ligger i `app/store/event/`. De är inte uppladdade, så att godkännandet inte rörs.
 
-## Gör när 1.3 är godkänd
-1. **Medaljerna i Game Center:** kolla kvoten (`node C:/GamesProjects/_lock/asc-kvot.mjs`), ladda upp de 28 nya bilderna i `app/gc/` i
-   bakgrunden med `node app/tools/asc-gamecenter.mjs allt --nya-bilder` och skicka dem i ett eget inskick.
-   Medan 1.3 granskas: gör ingen självuppdatering, bygg till TestFlight i stället.
-2. **PPO-testet 7c2e6829:** App Store-bilderna byts när 1.3 går ut. Varianternas bilder visar fortfarande den gamla grafiken, så siffror före och
-   efter det datumet går inte att jämföra. Skriv upp datumet här. Testet är inte stoppat (slut 15 mars). Kolla att det fortfarande är APPROVED.
+## Medaljerna i Game Center
+De 28 omritade medaljerna (15 språk) skickades in 24 dec i ett eget inskick utan appversion: 392bd45f, WAITING_FOR_REVIEW.
+Verktyg: `asc-gamecenter.mjs allt --nya-bilder`, sedan `inskick --fristaende --skicka` (kollar alla bilder först).
 
 ## Väntar på
 - **p101 (PPO):** testet «Kompisar och universitet» (7c2e6829) har gått sedan 15 dec, med 1–2 visningar om dagen.
@@ -23,12 +19,14 @@
     en full skolgård (`app/tools/asc-ppo.mjs`).
   - Kollat 23 dec efter 1.2: APPROVED med start 15 dec och slut 15 mars, alltså inte STOPPED eller COMPLETED. Inte omstartat.
     Kontrollera i tornets statistik (`ppo`) att visningarna ökar efter 23 dec (43 på varianterna då). Gör de inte det: `asc-ppo.mjs starta`.
+  - **App Store-bilderna byttes 23 dec 2026 (1.3).** Varianterna visar fortfarande den gamla grafiken, så jämför inte siffror före och efter.
+    Kollat 23 dec 23:16: testet är fortfarande APPROVED, inte omstartat.
   - Bocka sedan av med `framsteg.mjs --rapport school-tycoon --klar p101`.
 
 ## När du väcks
 1. Kolla PPO-testet (p101, se ovan). Det är det enda som är kvar av rapportens 28 val.
 2. Efter 31 dec: kolla att Vintersportveckan syns i App Store. Inget behöver skickas in.
-3. 1.3 väntar på granskning, se ovan. Inget ligger i byggkön eller på grafikkortet.
+3. Kolla att medaljinskicket är godkänt (`node app/tools/asc-app.mjs inskick`).
 
 ## Öppna frågor
 Inga.
