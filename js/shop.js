@@ -16,7 +16,7 @@ let kopFran = 'okand';
 export const setKopFran = (f) => { kopFran = String(f || 'okand').replace(/[^a-z0-9_]/g, '').slice(0, 20) || 'okand'; };
 const kopat = (k) => { st8('kop'); st8(('kop:' + k + ':' + String(PRODUCTS[k]?.usd || '').replace(/[^0-9.]/g, '')).slice(0, 40)); st8(('kop_fran:' + kopFran).slice(0, 40)); };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
-export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
+export const priceText = (k) => prices[k] || (plug() ? '...' : PRODUCTS[k].usd);   // kopkollen: inget pris förrän App Store har svarat
 // 1.1-köpen (isNew/offer) finns hos Apple först när 1.1 är godkänd. I appen visas de bara när App Store gav ett pris,
 // så att en 1.0-app som fått Kunskapsön som OTA inte visar köp som inte går att göra. Webben och ?testkop=1 visar allt.
 export const forSale = (k) => !(PRODUCTS[k]?.isNew || PRODUCTS[k]?.offer) || !plug() || k in prices;
@@ -69,7 +69,7 @@ export function startShop(onBought) {
   const NP = plug();
   if (!NP) return;
   try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) kopat(k); onBought?.(k); } }); } catch { /* ok */ }
-  NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
+  NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp', vantaTills: true })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } onBought?.(null); })
     .catch(() => {})
     .finally(() => framhavda(onBought));
