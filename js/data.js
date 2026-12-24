@@ -309,7 +309,8 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 4),
     intro: 'Ett stort gymnasium mitt i stan. Matsal och bibliotek – och fnissattacker.',
-    goals: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 45 }, { t: 'cash', n: 100000 }],
+    goals: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 45 }, { t: 'cash', n: 130000 }],
+    goals2: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 45 }, { t: 'cash', n: 100000 }],
     goals0: [{ t: 'students', n: 60 }, { t: 'aTerm', n: 20 }, { t: 'cash', n: 60000 }],
   },
   {
@@ -317,7 +318,8 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 7),
     intro: 'Universitetet! Bygg föreläsningssalar och anställ professorer. Allt ska vara A!',
-    goals: [{ t: 'aTerm', n: 30 }, { t: 'rust', n: 20 }, { t: 'research', n: 10 }],
+    goals: [{ t: 'aTerm', n: 34 }, { t: 'rust', n: 24 }, { t: 'research', n: 10 }],
+    goals2: [{ t: 'aTerm', n: 30 }, { t: 'rust', n: 20 }, { t: 'research', n: 10 }],
     goals0: [{ t: 'aTerm', n: 30 }, { t: 'rep', n: 90 }, { t: 'research', n: 8 }],
   },
   // ---------- Kunskapsön (1.4): en ny värld med två skolor, svårare än staden ----------
@@ -326,7 +328,8 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 6),
     intro: 'Välkommen till Kunskapsön! Konstskolans elever vill måla och spela. Bygg Musiksalen och Bildsalen.',
-    goals: [{ t: 'aTerm', n: 22 }, { t: 'culture', n: 200 }, { t: 'rust', n: 25 }],
+    goals: [{ t: 'aTerm', n: 30 }, { t: 'culture', n: 200 }, { t: 'rust', n: 25 }],
+    goals2: [{ t: 'aTerm', n: 22 }, { t: 'culture', n: 200 }, { t: 'rust', n: 25 }],
     goals0: [{ t: 'aTerm', n: 22 }, { t: 'culture', n: 300 }, { t: 'rep', n: 85 }],
   },
   {
@@ -334,7 +337,8 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'music', 'art', 'observatory'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 7),
     intro: 'Rymdakademin på öns topp. Bygg Observatoriet, forska fram Snurrstopparen och ge studenterna toppbetyg!',
-    goals: [{ t: 'aTerm', n: 36 }, { t: 'research', n: 13 }, { t: 'students', n: 115 }],
+    goals: [{ t: 'aTerm', n: 42 }, { t: 'research', n: 13 }, { t: 'students', n: 128 }],
+    goals2: [{ t: 'aTerm', n: 36 }, { t: 'research', n: 13 }, { t: 'students', n: 115 }],
     goals0: [{ t: 'aTerm', n: 36 }, { t: 'research', n: 10 }, { t: 'students', n: 100 }],
   },
   // ---------- Idrottsön (apprapporten 17 dec, s9): gympasal, simhall, nya krämpor och en idrottsdag varje termin ----------
@@ -343,7 +347,8 @@ export const LEVELS = [
     rooms: ['class', 'toilet', 'nurse', 'staff', 'principal', 'counsel', 'psych', 'lab', 'cafe', 'library', 'gymhall', 'pool'], roles: ['teacher', 'nurse', 'janitor', 'principal', 'counselor', 'psychologist', 'researcher'],
     conds: Object.keys(CONDITIONS).filter((k) => CONDITIONS[k].lvl <= 8),
     intro: 'Välkommen till Idrottsön! Eleverna vill röra på sig. Bygg Gympasalen och Simhallen – idrottsdagen kommer varje termin.',
-    goals: [{ t: 'aTerm', n: 26 }, { t: 'sport', n: 1000 }, { t: 'rust', n: 30 }],
+    goals: [{ t: 'aTerm', n: 50 }, { t: 'sport', n: 1000 }, { t: 'rust', n: 36 }],
+    goals2: [{ t: 'aTerm', n: 26 }, { t: 'sport', n: 1000 }, { t: 'rust', n: 30 }],
     goals0: [{ t: 'aTerm', n: 26 }, { t: 'sport', n: 400 }, { t: 'rep', n: 88 }],
   },
   {
@@ -357,7 +362,8 @@ export const LEVELS = [
 ];
 // Balansrundan 23 dec: högre mål för andra och tredje stjärnan från Norrberg och framåt (första stjärnan, som öppnar nästa skola, är oförändrad).
 // En skola som startades före ändringen behåller sina gamla mål (goals0): sparfilen har malv 2 bara när den skapats med de nya.
-export const goalsFor = (save, i) => (!save || save.malv === 2 ? LEVELS[i].goals : LEVELS[i].goals0 || LEVELS[i].goals);
+// malv 3 (24 dec): högre mål i skola 4–8. En skola som redan är påbörjad (malv 2) behåller goals2.
+export const goalsFor = (save, i) => { const L = LEVELS[i]; return !save || save.malv >= 3 ? L.goals : save.malv === 2 ? L.goals2 || L.goals : L.goals0 || L.goals; };
 // ---------- upprustning (balansrundan 23 dec): varje rum kan rustas upp fyra gånger, nivå 1–5 ----------
 // Det är det spelaren sparar till när allt är byggt. De sista stegen är dyra med flit.
 export const RUST_KR = [500, 2500, 12000, 50000];

@@ -129,7 +129,7 @@ const G = {
     let s = fresh ? null : readJSON(fritt ? frittKey(i) : saveKey(i), null);
     const sparad = s?.sparad || 0;
     if (fritt && (!s || s.v !== 1)) { s = newSave(i); s.fritt = true; s.cash = FRITT_KASSA; s.introShown = true; G.st8('fritt_start'); }
-    if (!s || s.v !== 1) { s = newSave(i); if (g0?.v === 1 && g0.malv !== 2) delete s.malv; claimPendingCash(s); if (i === 0 && !prog.started) { prog.started = true; G.st8('spel_start'); } }
+    if (!s || s.v !== 1) { s = newSave(i); if (g0?.v === 1) s.malv = g0.malv; claimPendingCash(s); if (i === 0 && !prog.started) { prog.started = true; G.st8('spel_start'); } }
     else if (!s.fritt) claimPendingCash(s);
     if (s.min === undefined) s.min = 0;
     G.sim = makeSim(s, { sound: play, researchBoost: () => (owns('research') ? 1.5 : 1), pets: () => petList() });

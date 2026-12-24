@@ -25,7 +25,7 @@ export function newSave(levelIx) {
     world: null, staff: [], students: [], nextId: 1,
     research: { done: [], cur: null, pts: 0 },
     stats: { aBest: 0, cured: 0, studentsMax: 0, terms: [], happyDays: 0, firstClass: false, firstTeacher: false },
-    malv: 2, stars: [false, false, false], tut: 0, cands: null, candDay: 0, seen: {},
+    malv: 3, stars: [false, false, false], tut: 0, cands: null, candDay: 0, seen: {},
   };
 }
 
